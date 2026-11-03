@@ -1,0 +1,51 @@
+{
+  "name": "Topeng Kayu Hudoq Tahariq Dayak Bahau-Busang",
+  "description": "Topeng kayu berukir karakter paruh burung Enggang dan ornamen spiral khas Dayak (kelunan/aso). Digunakan dalam tarian sakral Hudoq untuk memohon kesuburan tanah dan perlindungan hasil panen.",
+  "image": "ipfs://Qmen1vYjtsVe1i87HepEGvrsPkNANZn8MhFjirpuTAWXyc",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/Qmen1vYjtsVe1i87HepEGvrsPkNANZn8MhFjirpuTAWXyc",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/TPG-2301",
+  "artifact_code": "TPG-2301",
+  "final_category": "topeng_tradisional",
+  "creator": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "source_and_license": "CC-BY-SA 4.0 / Arsip Etnografika Museum Mulawarman & Tropenmuseum GLAM",
+  "era_and_origin": "Awal Abad ke-20 — Kutai Kartanegara / Mahakam, Kalimantan Timur",
+  "metadata_version": 1,
+  "parent_token_id": 0,
+  "media_cid": "Qmen1vYjtsVe1i87HepEGvrsPkNANZn8MhFjirpuTAWXyc",
+  "media_raw_sha256": "fe33d421ec87fb5d9a3ea8db30299fc54466865b76ad3f8ee9406c4ff0f4bc65",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "topeng_tradisional",
+    "confidence": 0.9632,
+    "was_corrected_by_curator": false,
+    "inference_report_cid": "QmXEdNQY9n3cYMVu4oJF6hMtvoCCEbNhpKZWKVwupfFz4d",
+    "inference_report_uri": "ipfs://QmXEdNQY9n3cYMVu4oJF6hMtvoCCEbNhpKZWKVwupfFz4d"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "TPG-2301"
+    },
+    {
+      "trait_type": "Category",
+      "value": "topeng_tradisional"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Awal Abad ke-20 — Kutai Kartanegara / Mahakam, Kalimantan Timur"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v1"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Arsip Etnografika Museum Mulawarman & Tropenmuseum GLAM"
+    }
+  ],
+  "frozen_at": "2026-11-03 13:05:08"
+}

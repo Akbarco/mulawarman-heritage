@@ -1,0 +1,15 @@
+{
+  "schema": "MulawarmanHeritage.AIInferenceReport.v1",
+  "artifact_code": "KRG-E2E-001",
+  "timestamp": "2026-11-03 12:51:47",
+  "model_name": "MobileNetV2 (Fine-Tuned)",
+  "model_version": "1.0.0-mulawarman",
+  "predicted_category": "senjata_tradisional",
+  "confidence": 1.0,
+  "baseline_svm_prediction": "senjata_tradisional",
+  "curator_reviewed": true,
+  "curator_corrected": false,
+  "final_approved_category": "senjata_tradisional",
+  "media_cid": "QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+  "media_raw_sha256": "536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912"
+}

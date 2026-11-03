@@ -1,0 +1,104 @@
+{
+  "total_scenarios": 6,
+  "passed_scenarios": 6,
+  "all_passed": true,
+  "scenarios": [
+    {
+      "scenario_id": 1,
+      "name": "Alur Sukses Penuh (Upload -> AI -> Koreksi Kurator -> IPFS CID & SHA-256 -> Siap Mint NFT)",
+      "expected": "Klasifikasi sukses, SHA-256 cocok, bundel IPFS menghasilkan CIDv0 & URI valid",
+      "actual": {
+        "predicted_category": "senjata_tradisional",
+        "confidence": 1.0,
+        "content_hash": "0x536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
+        "token_uri": "ipfs://QmWLhqqFF9SNT1Q3zeTUeZcsfFa98pQXkN3x4PpBdjdvw4",
+        "artifact_code": "KRG-E2E-001"
+      },
+      "passed": true
+    },
+    {
+      "scenario_id": 2,
+      "name": "Input Rusak / Format Salah di Sisi AI",
+      "expected": "Sistem menolak file rusak (HTTP 400) sebelum inferensi AI dan tidak membuat transaksi blockchain",
+      "actual": {
+        "rejected": true,
+        "message": "HTTP 400: Berkas citra rusak atau format tidak didukung (cannot identify image file <_io.BytesIO object at 0x000001FB8B5ECD60>). Proses inferensi dan penerbitan dibatalkan."
+      },
+      "passed": true
+    },
+    {
+      "scenario_id": 3,
+      "name": "Layanan AI Gagal / Timeout",
+      "expected": "Backend mengembalikan HTTP 503 terstruktur dan mencegah minting data kosong ke kontrak pintar",
+      "actual": {
+        "handled_gracefully": true,
+        "detail": "HTTP 503: Simulasi Kegagalan Layanan AI: Model inferensi sedang tidak tersedia (Service Unavailable). Publikasi ke blockchain diblokir hingga layanan pulih."
+      },
+      "passed": true
+    },
+    {
+      "scenario_id": 4,
+      "name": "Prediksi AI Ambigu/OOD & Koreksi Manual Kurator (Human-in-the-Loop Audit Trail)",
+      "expected": "Sistem memberi peringatan low-confidence dan metadata IPFS merekam prediksi awal AI sekaligus label akhir kurator (`was_corrected_by_curator: true`)",
+      "actual": {
+        "predict_status": "warning_low_confidence",
+        "ai_predicted": "keramik_kuno",
+        "curator_final": "topeng_tradisional",
+        "was_corrected_by_curator": true
+      },
+      "passed": true
+    },
+    {
+      "scenario_id": 5,
+      "name": "Transaksi Blockchain Ditolak (UnauthorizedAccount / DuplicateArtifactCode / EmptyInput)",
+      "expected": "Smart contract me-revert transaksi dengan custom error (`UnauthorizedAccount`, `DuplicateArtifactCode`, `ArtifactNotFound`) yang diverifikasi melalui 15 unit test Hardhat",
+      "actual": {
+        "verified_by_hardhat_tests": 15,
+        "coverage_statements_pct": 100.0,
+        "custom_errors_tested": [
+          "UnauthorizedAccount",
+          "DuplicateArtifactCode",
+          "EmptyInput",
+          "InvalidSHA256Hash",
+          "MetadataFrozen",
+          "ArtifactNotFound"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario_id": 6,
+      "name": "Deteksi Manipulasi atau Hilangnya File Off-Chain via Hash SHA-256 & CID On-Chain",
+      "expected": "File asli lolos verifikasi (`integrity_valid: true`), sedangkan file yang dimodifikasi atau di-unpin terdeteksi tidak valid (`integrity_valid: false`)",
+      "actual": {
+        "authentic_check": {
+          "cid": "QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+          "available": true,
+          "integrity_valid": true,
+          "recorded_sha256": "536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
+          "actual_sha256": "536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
+          "recomputed_cid": "QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+          "pin_strategy": "Local Content-Addressable IPFS Node",
+          "reason": "Integritas berkas dan CID cocok dengan catatan penerbitan."
+        },
+        "tampered_check": {
+          "cid": "QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+          "available": true,
+          "integrity_valid": false,
+          "recorded_sha256": "536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
+          "actual_sha256": "b72d5bc81992c42ac4e4a39ef1538bd0d57dcde7a0bbe7b9605b0f2ffd347264",
+          "recomputed_cid": "QmTNcNXza7coE2vT2ELLkKENzLsiBH5qDKZwbqt6GjYraH",
+          "pin_strategy": "Local Content-Addressable IPFS Node",
+          "reason": "PERINGATAN: Hash berkas berubah/dimodifikasi! Tidak sesuai dengan catatan on-chain/IPFS."
+        },
+        "missing_check": {
+          "cid": "QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+          "available": false,
+          "integrity_valid": false,
+          "reason": "SIMULASI MEDIA HILANG: Konten pada gateway tidak dapat diakses (Unpinned/Timeout). Diperlukan re-pinning dari arsip kurator."
+        }
+      },
+      "passed": true
+    }
+  ]
+}

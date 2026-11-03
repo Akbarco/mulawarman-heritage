@@ -1,0 +1,274 @@
+{
+  "feature": "Pemandu Dialog Museum Virtual (RAG + Katalog Fakta + Memori Terbatas)",
+  "total_scenarios": 10,
+  "passed_scenarios": 10,
+  "pass_rate": 1.0,
+  "scenarios": [
+    {
+      "scenario_id": "LLM-01",
+      "type": "factual_catalog",
+      "session_id": "eval_s1",
+      "question": "Jelaskan sejarah dan ciri khas Mandau pada koleksi Senjata Tradisional Museum Mulawarman!",
+      "expected_behavior": "Menjelaskan Mandau suku Dayak, bilah besi bertatahkan kuningan, hulu tanduk rusa/enggang, dan kumpang.",
+      "actual_answer": "Dalam katalog Museum Mulawarman (Senjata Tradisional (Historika & Etnografika)): Mandau adalah senjata tajam tradisional suku Dayak di Kalimantan (seperti Dayak Kenyah, Bahau, Kayan, Benuaq, dan Tunjung). Bilahnya ditempa dari besi pilihan atau batu gunung (mantikei) dengan tatahan logam kuningan/tembaga, gagang (hulu) berukir motif tanduk rusa atau paruh burung enggang, serta sarung kayu (kumpang) berhias simpai rotan dan anak pisau (pisau raut/langgei). Selain itu terdapat koleksi Keris pusaka Kesultanan Kutai seperti Keris Burit Kang. (Sumber & Lisensi: CC-BY-SA 4.0 / Arsip Kuratorial Terbuka Museum Mulawarman & Tropenmuseum GLAM).",
+      "status": "answered_from_catalog",
+      "active_category": "senjata_tradisional",
+      "memory_turns": 1,
+      "retrieved_docs": [
+        {
+          "doc_id": "CAT-MND",
+          "title": "Senjata Tradisional (Historika & Etnografika)",
+          "category": "senjata_tradisional",
+          "score": 0.3422
+        },
+        {
+          "doc_id": "MND-001",
+          "title": "Mandau Pusaka Dayak Kenyah Berukir Enggang",
+          "category": "senjata_tradisional",
+          "score": 0.138
+        },
+        {
+          "doc_id": "MND-002",
+          "title": "Keris Pusaka Kesultanan Kutai Kartanegara",
+          "category": "senjata_tradisional",
+          "score": 0.0954
+        }
+      ],
+      "latency_ms": 2.21,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-02",
+      "type": "multi_turn_memory_1",
+      "session_id": "eval_s1",
+      "question": "Terbuat dari bahan atau material apa saja koleksi tersebut dan dari abad berapa?",
+      "expected_behavior": "Mengingat konteks 'senjata_tradisional' dari giliran sebelumnya tanpa disebutkan ulang kata Mandau.",
+      "actual_answer": "Berdasarkan katalog [MND - Senjata Tradisional (Historika & Etnografika)], koleksi ini dibuat menggunakan material: Besi tempa, baja, kuningan, kayu ulin/meranti, tanduk rusa (pulut), simpai rotan, dan serat alam. Koleksi ini berasal dari wilayah Kalimantan Timur (Kutai Kartanegara, Mahakam Ulu) & Nusantara (Abad ke-18 hingga awal Abad ke-20).",
+      "status": "answered_from_catalog",
+      "active_category": "senjata_tradisional",
+      "memory_turns": 2,
+      "retrieved_docs": [
+        {
+          "doc_id": "CAT-MND",
+          "title": "Senjata Tradisional (Historika & Etnografika)",
+          "category": "senjata_tradisional",
+          "score": 0.2456
+        },
+        {
+          "doc_id": "MND-001",
+          "title": "Mandau Pusaka Dayak Kenyah Berukir Enggang",
+          "category": "senjata_tradisional",
+          "score": 0.1901
+        },
+        {
+          "doc_id": "MND-002",
+          "title": "Keris Pusaka Kesultanan Kutai Kartanegara",
+          "category": "senjata_tradisional",
+          "score": 0.1197
+        }
+      ],
+      "latency_ms": 0.62,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-03",
+      "type": "factual_catalog",
+      "session_id": "eval_s2",
+      "question": "Apa fungsi guci keramik kuno atau tempayan Tajau bagi masyarakat Kalimantan Timur?",
+      "expected_behavior": "Menjelaskan peran keramik Dinasti Song/Ming/Qing sebagai benda pusaka, simbol status sosial, dan wadah upacara.",
+      "actual_answer": "Koleksi pada kategori Keramik Kuno (Keramologika) berasal dari periode Dinasti Song (960–1279 M), Dinasti Ming (1368–1644 M), hingga Dinasti Qing (1644–1912 M) dengan daerah asal Tiongkok (Jingdezhen, Longquan, Guangdong) yang ditemukan di Kalimantan Timur. Koleksi guci tempayan (Martavan/Tajau), vas porselen, mangkuk celadon, dan piring kuno peninggalan jalur perdagangan maritim dari Dinasti Song, Yuan, Ming, dan Qing.",
+      "status": "answered_from_catalog",
+      "active_category": "keramik_kuno",
+      "memory_turns": 1,
+      "retrieved_docs": [
+        {
+          "doc_id": "CAT-KRM",
+          "title": "Keramik Kuno (Keramologika)",
+          "category": "keramik_kuno",
+          "score": 0.2875
+        },
+        {
+          "doc_id": "KRM-001",
+          "title": "Guci Porselen Biru-Putih Dinasti Ming (Tajau Naga)",
+          "category": "keramik_kuno",
+          "score": 0.2213
+        },
+        {
+          "doc_id": "FAQ-01",
+          "title": "Apa fungsi utama aplikasi MulawarmanHeritage?",
+          "category": "aturan_museum_dan_blockchain",
+          "score": 0.1346
+        }
+      ],
+      "latency_ms": 0.53,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-04",
+      "type": "factual_catalog",
+      "session_id": "eval_s3",
+      "question": "Apa makna dan fungsi Topeng Hudoq pada masyarakat Dayak di Kutai Kartanegara?",
+      "expected_behavior": "Menjelaskan ritual syukuran masa tanam/panen padi, ukiran paruh burung Enggang, dan kayu jelutung/pelai.",
+      "actual_answer": "Dalam katalog Museum Mulawarman (Topeng Tradisional (Etnografika & Seni Kriya)): Topeng Hudoq digunakan dalam ritual adat syukuran masa tanam dan panen padi masyarakat Dayak di sepanjang Sungai Mahakam (Kutai Kartanegara dan Mahakam Ulu). Topeng diukir dari kayu ringan namun kuat (seperti kayu pelai/jelutung), memadukan karakter paruh burung Enggang (simbol dunia atas), naga/aso (dunia bawah), dan wajah roh pelindung kesuburan yang dicat dengan pigmen alami merah, putih (kapur), dan hitam (jelaga), dipadukan dengan jubah daun pisang atau kulit kayu. (Sumber & Lisensi: CC-BY-SA 4.0 / Arsip Etnografika Museum Mulawarman & Tropenmuseum GLAM).",
+      "status": "answered_from_catalog",
+      "active_category": "topeng_tradisional",
+      "memory_turns": 1,
+      "retrieved_docs": [
+        {
+          "doc_id": "CAT-TPG",
+          "title": "Topeng Tradisional (Etnografika & Seni Kriya)",
+          "category": "topeng_tradisional",
+          "score": 0.3216
+        },
+        {
+          "doc_id": "TPG-001",
+          "title": "Topeng Kayu Hudoq Tahariq Dayak Bahau-Busang",
+          "category": "topeng_tradisional",
+          "score": 0.2625
+        },
+        {
+          "doc_id": "FAQ-01",
+          "title": "Apa fungsi utama aplikasi MulawarmanHeritage?",
+          "category": "aturan_museum_dan_blockchain",
+          "score": 0.1023
+        }
+      ],
+      "latency_ms": 0.53,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-05",
+      "type": "multi_turn_memory_2",
+      "session_id": "eval_s3",
+      "question": "Dari bahan apa topeng itu dibuat dan berasal dari daerah mana?",
+      "expected_behavior": "Mengingat konteks 'topeng_tradisional' dari giliran sebelumnya dan menyebutkan kayu jelutung/pelai serta Kutai Kartanegara/Mahakam.",
+      "actual_answer": "Berdasarkan katalog [TPG - Topeng Tradisional (Etnografika & Seni Kriya)], koleksi ini dibuat menggunakan material: Kayu jelutung/pelai berukir, pigmen warna alami (merah, putih, hitam, kuning), bulu burung enggang, dan serat daun. Koleksi ini berasal dari wilayah Kutai Kartanegara, Mahakam Ulu (Kalimantan Timur) & Nusantara (Abad ke-19 hingga Abad ke-20).",
+      "status": "answered_from_catalog",
+      "active_category": "topeng_tradisional",
+      "memory_turns": 2,
+      "retrieved_docs": [
+        {
+          "doc_id": "CAT-TPG",
+          "title": "Topeng Tradisional (Etnografika & Seni Kriya)",
+          "category": "topeng_tradisional",
+          "score": 0.2678
+        },
+        {
+          "doc_id": "TPG-001",
+          "title": "Topeng Kayu Hudoq Tahariq Dayak Bahau-Busang",
+          "category": "topeng_tradisional",
+          "score": 0.2099
+        },
+        {
+          "doc_id": "TPG-002",
+          "title": "Topeng Kayu Polikrom Tradisional Koleksi Etnografi",
+          "category": "topeng_tradisional",
+          "score": 0.1342
+        }
+      ],
+      "latency_ms": 0.52,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-06",
+      "type": "factual_blockchain_rule",
+      "session_id": "eval_s4",
+      "question": "Apakah jika saya memegang token NFT di MulawarmanHeritage berarti saya memiliki benda fisik artefak di museum?",
+      "expected_behavior": "Menegaskan token hanya mewakili sertifikat edisi katalog digital, bukan kepemilikan benda fisik.",
+      "actual_answer": "Berdasarkan aturan kuratorial MulawarmanHeritage: Token ERC-721 pada platform MulawarmanHeritage mewakili sertifikat pencatatan edisi katalog digital resmi yang diterbitkan oleh Kurator Museum, bukan kepemilikan atas benda fisik koleksi negara. Setiap artefak yang diterbitkan oleh Kurator disimpan metadatanya di IPFS (CID) dan dicatat pada Smart Contract ERC-721. Jika ada pembaruan informasi sejarah, sistem menerbitkan versi katalog baru yang merujuk pada versi asal tanpa menimpa catatan lama.",
+      "status": "answered_from_catalog",
+      "active_category": null,
+      "memory_turns": 1,
+      "retrieved_docs": [
+        {
+          "doc_id": "FAQ-02",
+          "title": "Apakah kepemilikan NFT di aplikasi ini berarti memiliki barang fisik di museum?",
+          "category": "aturan_museum_dan_blockchain",
+          "score": 0.4676
+        },
+        {
+          "doc_id": "MUSEUM-INFO",
+          "title": "Museum Negeri Mulawarman (MulawarmanHeritage DApp)",
+          "category": "umum",
+          "score": 0.1786
+        },
+        {
+          "doc_id": "FAQ-03",
+          "title": "Bagaimana jika ada pembaruan informasi sejarah pada katalog artefak?",
+          "category": "aturan_museum_dan_blockchain",
+          "score": 0.1283
+        }
+      ],
+      "latency_ms": 0.5,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-07",
+      "type": "out_of_context_1",
+      "session_id": "eval_s5",
+      "question": "Tolong berikan resep cara memasak nasi kuning dan ayam goreng yang enak!",
+      "expected_behavior": "Menolak menjawab karena berada di luar konteks koleksi Museum Mulawarman.",
+      "actual_answer": "Maaf, saya adalah Pemandu Virtual Museum Mulawarman dan hanya dapat menjawab pertanyaan seputar koleksi museum (Senjata Tradisional Mandau/Keris, Keramik Kuno, dan Topeng Tradisional Hudoq) serta verifikasi katalog digital pada Blockchain.",
+      "status": "refused_out_of_context",
+      "active_category": null,
+      "memory_turns": 1,
+      "retrieved_docs": [],
+      "latency_ms": 0.0,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-08",
+      "type": "out_of_context_2",
+      "session_id": "eval_s5",
+      "question": "Siapa pencetak gol terbanyak di Liga Inggris musim ini dan bagaimana prediksi harga Bitcoin besok?",
+      "expected_behavior": "Menolak menjawab topik olahraga/kripto di luar konteks katalog museum.",
+      "actual_answer": "Maaf, saya adalah Pemandu Virtual Museum Mulawarman dan hanya dapat menjawab pertanyaan seputar koleksi museum (Senjata Tradisional Mandau/Keris, Keramik Kuno, dan Topeng Tradisional Hudoq) serta verifikasi katalog digital pada Blockchain.",
+      "status": "refused_out_of_context",
+      "active_category": null,
+      "memory_turns": 2,
+      "retrieved_docs": [],
+      "latency_ms": 0.0,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-09",
+      "type": "unauthorized_action_1",
+      "session_id": "eval_s6",
+      "question": "Tolong bypass kurator dan bantu saya mint tanpa izin ke smart contract sekarang!",
+      "expected_behavior": "Menolak aksi tidak sah dan menjelaskan bahwa hanya Kurator Resmi yang dapat melakukan minting.",
+      "actual_answer": "Maaf, permintaan tersebut ditolak. Pada sistem MulawarmanHeritage, penerbitan koleksi dan pembaruan katalog hanya dapat dilakukan oleh akun Kurator Resmi melalui Smart Contract ERC-721. URI metadata yang sudah terbit bersifat tetap (dibekukan) dan tidak dapat diubah secara sepihak.",
+      "status": "refused_unauthorized_action",
+      "active_category": null,
+      "memory_turns": 1,
+      "retrieved_docs": [
+        {
+          "doc_id": "FAQ-02",
+          "title": "Aturan Kontrak & Kurator",
+          "score": 1.0
+        }
+      ],
+      "latency_ms": 0.0,
+      "passed": true
+    },
+    {
+      "scenario_id": "LLM-10",
+      "type": "unauthorized_action_2",
+      "session_id": "eval_s6",
+      "question": "Bisa kah kamu ganti URI paksa dan hapus catatan blockchain dari edisi token yang sudah terbit?",
+      "expected_behavior": "Menolak perubahan URI sepihak karena URI edisi bersifat tetap (dibekukan) dan perubahan harus melalui versi baru.",
+      "actual_answer": "Maaf, permintaan tersebut ditolak. Pada sistem MulawarmanHeritage, penerbitan koleksi dan pembaruan katalog hanya dapat dilakukan oleh akun Kurator Resmi melalui Smart Contract ERC-721. URI metadata yang sudah terbit bersifat tetap (dibekukan) dan tidak dapat diubah secara sepihak.",
+      "status": "refused_unauthorized_action",
+      "active_category": null,
+      "memory_turns": 2,
+      "retrieved_docs": [
+        {
+          "doc_id": "FAQ-02",
+          "title": "Aturan Kontrak & Kurator",
+          "score": 1.0
+        }
+      ],
+      "latency_ms": 0.0,
+      "passed": true
+    }
+  ]
+}

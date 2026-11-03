@@ -1,0 +1,586 @@
+{
+  "project": "MulawarmanHeritage (P2 Museum Digital Terpadu)",
+  "evaluated_at": "2026-11-03 12:42:11",
+  "device": "CPU (Standard Reproducible Environment)",
+  "classes": [
+    "keramik_kuno",
+    "senjata_tradisional",
+    "topeng_tradisional"
+  ],
+  "split_counts": {
+    "train": 137,
+    "val": 30,
+    "test": 33,
+    "test_per_class": {
+      "keramik_kuno": 11,
+      "senjata_tradisional": 11,
+      "topeng_tradisional": 11
+    }
+  },
+  "primary_model": {
+    "name": "MobileNetV2 (Fine-Tuned)",
+    "checkpoint": "03_Source/backend/models/mobilenetv2_mulawarman.pth",
+    "metrics": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "confusion_matrix": [
+        [
+          11,
+          0,
+          0
+        ],
+        [
+          0,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          11
+        ]
+      ],
+      "per_class_report": {
+        "keramik_kuno": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "senjata_tradisional": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "topeng_tradisional": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 33.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 33.0
+        }
+      },
+      "error_count": 0,
+      "error_examples": [],
+      "inference_total_sec": 2.2161,
+      "inference_avg_ms_per_sample": 67.15,
+      "train_time_sec": 144.39,
+      "training_history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5178,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.112,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0251,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.0405,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.0547,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.0348,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.0321,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.0175,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.0176,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        }
+      ]
+    }
+  },
+  "controlled_experiment": {
+    "description": "Perbandingan Transfer Learning MobileNetV2 Frozen Backbone vs Fine-Tuned Top-4 Blocks pada split yang sama",
+    "frozen_backbone": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "confusion_matrix": [
+        [
+          11,
+          0,
+          0
+        ],
+        [
+          0,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          11
+        ]
+      ],
+      "per_class_report": {
+        "keramik_kuno": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "senjata_tradisional": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "topeng_tradisional": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 33.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 33.0
+        }
+      },
+      "error_count": 0,
+      "error_examples": [],
+      "inference_total_sec": 1.9754,
+      "inference_avg_ms_per_sample": 59.86,
+      "train_time_sec": 79.86,
+      "training_history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.9187,
+          "val_accuracy": 0.7333,
+          "val_macro_f1": 0.6706
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.527,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2336,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.1765,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.1485,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.1579,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1396,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        }
+      ]
+    },
+    "fine_tuned": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "confusion_matrix": [
+        [
+          11,
+          0,
+          0
+        ],
+        [
+          0,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          11
+        ]
+      ],
+      "per_class_report": {
+        "keramik_kuno": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "senjata_tradisional": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "topeng_tradisional": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 11.0
+        },
+        "accuracy": 1.0,
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 33.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 33.0
+        }
+      },
+      "error_count": 0,
+      "error_examples": [],
+      "inference_total_sec": 2.2161,
+      "inference_avg_ms_per_sample": 67.15,
+      "train_time_sec": 144.39,
+      "training_history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.5178,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.112,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0251,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.0405,
+          "val_accuracy": 1.0,
+          "val_macro_f1": 1.0
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.0547,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.0348,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.0321,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.0175,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.0176,
+          "val_accuracy": 0.9667,
+          "val_macro_f1": 0.9666
+        }
+      ]
+    }
+  },
+  "baseline_comparators": {
+    "svm_rbf_color_glcm": {
+      "accuracy": 0.8182,
+      "macro_f1": 0.8217,
+      "macro_precision": 0.8333,
+      "macro_recall": 0.8182,
+      "confusion_matrix": [
+        [
+          9,
+          2,
+          0
+        ],
+        [
+          2,
+          9,
+          0
+        ],
+        [
+          1,
+          1,
+          9
+        ]
+      ],
+      "per_class_report": {
+        "keramik_kuno": {
+          "precision": 0.75,
+          "recall": 0.8181818181818182,
+          "f1-score": 0.782608695652174,
+          "support": 11.0
+        },
+        "senjata_tradisional": {
+          "precision": 0.75,
+          "recall": 0.8181818181818182,
+          "f1-score": 0.782608695652174,
+          "support": 11.0
+        },
+        "topeng_tradisional": {
+          "precision": 1.0,
+          "recall": 0.8181818181818182,
+          "f1-score": 0.9,
+          "support": 11.0
+        },
+        "accuracy": 0.8181818181818182,
+        "macro avg": {
+          "precision": 0.8333333333333334,
+          "recall": 0.8181818181818182,
+          "f1-score": 0.8217391304347826,
+          "support": 33.0
+        },
+        "weighted avg": {
+          "precision": 0.8333333333333334,
+          "recall": 0.8181818181818182,
+          "f1-score": 0.8217391304347826,
+          "support": 33.0
+        }
+      },
+      "error_count": 6,
+      "error_examples": [
+        {
+          "filename": "keramik_kuno_020.jpg",
+          "true_class": "keramik_kuno",
+          "predicted_class": "senjata_tradisional",
+          "confidence": 0.5467,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "keramik_kuno_044.jpg",
+          "true_class": "keramik_kuno",
+          "predicted_class": "senjata_tradisional",
+          "confidence": 0.5201,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "senjata_tradisional_022.jpg",
+          "true_class": "senjata_tradisional",
+          "predicted_class": "keramik_kuno",
+          "confidence": 0.6013,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "senjata_tradisional_031.jpg",
+          "true_class": "senjata_tradisional",
+          "predicted_class": "keramik_kuno",
+          "confidence": 0.6331,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "topeng_tradisional_005.jpg",
+          "true_class": "topeng_tradisional",
+          "predicted_class": "keramik_kuno",
+          "confidence": 0.7249,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "topeng_tradisional_020.jpg",
+          "true_class": "topeng_tradisional",
+          "predicted_class": "senjata_tradisional",
+          "confidence": 0.4514,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        }
+      ],
+      "train_time_sec": 0.029,
+      "inference_avg_ms_per_sample": 4.24
+    },
+    "knn_k5_color_glcm": {
+      "accuracy": 0.6364,
+      "macro_f1": 0.6327,
+      "macro_precision": 0.6597,
+      "macro_recall": 0.6364,
+      "confusion_matrix": [
+        [
+          6,
+          1,
+          4
+        ],
+        [
+          2,
+          6,
+          3
+        ],
+        [
+          1,
+          1,
+          9
+        ]
+      ],
+      "per_class_report": {
+        "keramik_kuno": {
+          "precision": 0.6666666666666666,
+          "recall": 0.5454545454545454,
+          "f1-score": 0.6,
+          "support": 11.0
+        },
+        "senjata_tradisional": {
+          "precision": 0.75,
+          "recall": 0.5454545454545454,
+          "f1-score": 0.631578947368421,
+          "support": 11.0
+        },
+        "topeng_tradisional": {
+          "precision": 0.5625,
+          "recall": 0.8181818181818182,
+          "f1-score": 0.6666666666666666,
+          "support": 11.0
+        },
+        "accuracy": 0.6363636363636364,
+        "macro avg": {
+          "precision": 0.6597222222222222,
+          "recall": 0.6363636363636364,
+          "f1-score": 0.6327485380116958,
+          "support": 33.0
+        },
+        "weighted avg": {
+          "precision": 0.6597222222222222,
+          "recall": 0.6363636363636364,
+          "f1-score": 0.6327485380116958,
+          "support": 33.0
+        }
+      },
+      "error_count": 12,
+      "error_examples": [
+        {
+          "filename": "keramik_kuno_016.jpg",
+          "true_class": "keramik_kuno",
+          "predicted_class": "topeng_tradisional",
+          "confidence": 1.0,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "keramik_kuno_031.jpg",
+          "true_class": "keramik_kuno",
+          "predicted_class": "topeng_tradisional",
+          "confidence": 0.5833,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "keramik_kuno_034.jpg",
+          "true_class": "keramik_kuno",
+          "predicted_class": "topeng_tradisional",
+          "confidence": 0.4883,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "keramik_kuno_037.jpg",
+          "true_class": "keramik_kuno",
+          "predicted_class": "topeng_tradisional",
+          "confidence": 0.8074,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "keramik_kuno_044.jpg",
+          "true_class": "keramik_kuno",
+          "predicted_class": "senjata_tradisional",
+          "confidence": 0.4125,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "senjata_tradisional_019.jpg",
+          "true_class": "senjata_tradisional",
+          "predicted_class": "topeng_tradisional",
+          "confidence": 0.8015,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "senjata_tradisional_022.jpg",
+          "true_class": "senjata_tradisional",
+          "predicted_class": "keramik_kuno",
+          "confidence": 0.5883,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        },
+        {
+          "filename": "senjata_tradisional_031.jpg",
+          "true_class": "senjata_tradisional",
+          "predicted_class": "keramik_kuno",
+          "confidence": 0.6228,
+          "analysis": "Kemiripan latar belakang kuratorial atau pencahayaan objek kontras tinggi pada tepi artefak."
+        }
+      ]
+    }
+  }
+}

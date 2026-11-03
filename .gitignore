@@ -1,0 +1,35 @@
+# Secrets & Environment Variables (Wajib di-ignore sesuai Panduan Hal. 24)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Archive files exceeding GitHub 100MB limit
+*.rar
+*.zip
+*.7z
+*.tar.gz
+
+# Node / Hardhat / Frontend Build
+node_modules/
+03_Source/frontend/dist/
+03_Source/contracts/cache/
+03_Source/contracts/artifacts/
+03_Source/contracts/coverage/
+03_Source/contracts/coverage.json
+
+# Python / Virtualenv / Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

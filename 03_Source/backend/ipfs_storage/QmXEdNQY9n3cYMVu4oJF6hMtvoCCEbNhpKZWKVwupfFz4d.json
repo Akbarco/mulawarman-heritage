@@ -1,0 +1,15 @@
+{
+  "schema": "MulawarmanHeritage.AIInferenceReport.v1",
+  "artifact_code": "TPG-2301",
+  "timestamp": "2026-11-03 13:05:08",
+  "model_name": "MobileNetV2 (Fine-Tuned)",
+  "model_version": "1.0.0-mulawarman",
+  "predicted_category": "topeng_tradisional",
+  "confidence": 0.9632,
+  "baseline_svm_prediction": "topeng_tradisional",
+  "curator_reviewed": true,
+  "curator_corrected": false,
+  "final_approved_category": "topeng_tradisional",
+  "media_cid": "Qmen1vYjtsVe1i87HepEGvrsPkNANZn8MhFjirpuTAWXyc",
+  "media_raw_sha256": "fe33d421ec87fb5d9a3ea8db30299fc54466865b76ad3f8ee9406c4ff0f4bc65"
+}
