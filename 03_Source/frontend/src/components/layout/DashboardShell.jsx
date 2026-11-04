@@ -2,25 +2,19 @@ import React from 'react'
 import {
   Landmark,
   LayoutGrid,
-  Sparkles,
-  Layers,
   ShieldCheck,
   MessageSquare,
   Wallet,
-  BarChart3,
+  Globe,
   SlidersHorizontal,
   LogOut,
-  Globe,
-  CheckCircle2,
   UserCheck,
   Eye,
   Cpu,
-  History,
-  Lock,
+  ChevronRight,
 } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
-import { PillTabs } from '../ui/tabs'
 import { shortenHex, cn } from '../../lib/utils'
 import { NETWORK_CONFIGS, ROLE_ACCOUNTS } from '../../data/museumData'
 
@@ -43,75 +37,155 @@ export function DashboardShell({
   const currentNet = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-zinc-900 flex flex-col">
-      {/* Top Navigation Bar (Finexy / Fingoals Style) */}
-      <header className="sticky top-0 z-30 bg-[#F4F5F7]/90 backdrop-blur-md border-b border-[#EAECEF] px-4 lg:px-8 py-3">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Brand Logo & Role Pill */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onLogout}
-              title="Kembali ke Portal Login Role"
-              className="flex items-center gap-2.5 bg-white border border-[#EAECEF] rounded-full pl-2 pr-4 py-1.5 shadow-2xs hover:border-zinc-300 transition-all cursor-pointer"
-            >
-              <div className="w-8 h-8 rounded-full bg-[#EA580C] text-white flex items-center justify-center shadow-xs">
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex flex-col md:flex-row antialiased">
+      {/* Sidebar Kiri Klasik shadcn */}
+      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-zinc-800 bg-[#0c0c0e] flex flex-col justify-between">
+        <div>
+          {/* Logo & Branding */}
+          <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-900 flex items-center justify-center font-bold">
                 <Landmark className="w-4 h-4" />
               </div>
-              <div className="text-left">
-                <div className="font-display text-xs font-extrabold tracking-tight text-zinc-900 leading-none">
-                  Mulawarman<span className="text-[#EA580C]">Heritage</span>
+              <div>
+                <div className="font-semibold text-sm text-zinc-100 leading-none">
+                  Mulawarman
                 </div>
-                <div className="text-[10px] text-zinc-500 font-medium mt-0.5">
-                  Digital Museum DApp
+                <div className="text-[10px] text-zinc-500 mt-0.5">
+                  Museum Digital DApp
                 </div>
               </div>
-            </button>
-
-            <Badge variant={currentRoleInfo.badgeVariant} dot className="hidden sm:inline-flex py-1.5 px-3">
-              Mode: {currentRoleInfo.label}
+            </div>
+            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-zinc-700">
+              Tema P2
             </Badge>
           </div>
 
-          {/* Center: Workspace Pill Tabs (Finexy Top Pill Bar) */}
-          <div className="order-3 xl:order-2 w-full xl:w-auto flex justify-center overflow-x-auto py-1 xl:py-0">
-            <PillTabs tabs={tabs} activeTab={activeTab} onChange={onTabChange} />
+          {/* Role Status Tag */}
+          <div className="px-4 py-3 border-b border-zinc-800/80 bg-zinc-950/40 flex items-center justify-between">
+            <span className="text-[11px] text-zinc-400 font-medium">Peran Aktif:</span>
+            <Badge variant={activeRole === 'curator' ? 'verified' : activeRole === 'admin' ? 'warning' : 'secondary'} dot>
+              {currentRoleInfo.label}
+            </Badge>
           </div>
 
-          {/* Right: Network Switcher, Quick Role Switcher & Wallet Pill */}
-          <div className="order-2 xl:order-3 flex items-center gap-2">
-            {/* Network Switcher (Local 31337 vs Sepolia 11155111 - Syarat PDF Hal. 25) */}
-            <div className="hidden md:flex items-center bg-white border border-[#EAECEF] rounded-full p-1 text-[11px] font-semibold">
+          {/* Vertical Menu Navigation */}
+          <nav className="p-3 space-y-1">
+            <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+              Menu Navigasi
+            </div>
+            {tabs.map((tab) => {
+              const Icon = tab.icon || LayoutGrid
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => onTabChange(tab.id)}
+                  className={cn(
+                    'w-full flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer',
+                    isActive
+                      ? 'bg-zinc-800 text-zinc-100 shadow-xs'
+                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900'
+                  )}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 shrink-0 text-zinc-400" />
+                    <span>{tab.label}</span>
+                  </div>
+                  {isActive && <ChevronRight className="w-3.5 h-3.5 text-zinc-500" />}
+                </button>
+              )
+            })}
+          </nav>
+        </div>
+
+        {/* Sidebar Footer: Connected Wallet & Logout */}
+        <div className="p-3 border-t border-zinc-800 space-y-2 bg-zinc-950/40">
+          <div className="p-2.5 rounded-lg border border-zinc-800 bg-[#141416] text-xs space-y-1">
+            <div className="flex items-center justify-between text-[11px] text-zinc-400">
+              <span className="flex items-center gap-1.5">
+                <span className={cn('w-1.5 h-1.5 rounded-full', backendHealth?.cnn_loaded ? 'bg-emerald-400' : 'bg-amber-400')} />
+                {backendHealth?.cnn_loaded ? 'AI Node Online' : 'Connecting AI...'}
+              </span>
+              <span className="font-mono text-[10px] text-zinc-500">
+                Chain {currentNet.chainId}
+              </span>
+            </div>
+            <div className="font-mono text-[11px] font-medium text-zinc-300 truncate">
+              {shortenHex(walletAddress, 8, 6)}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 justify-start text-xs border-zinc-800 text-zinc-400 hover:text-zinc-200"
+              onClick={onConnectMetaMask}
+            >
+              <Wallet className="w-3.5 h-3.5" />
+              <span>{walletMode === 'metamask' ? 'MetaMask' : 'Simulasi'}</span>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="px-2 text-zinc-400 hover:text-rose-400"
+              onClick={onLogout}
+              title="Keluar ke Portal Login Role"
+            >
+              <LogOut className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Panel */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Header Bar */}
+        <header className="h-14 border-b border-zinc-800 px-6 flex items-center justify-between bg-[#09090b]/80 backdrop-blur-xs shrink-0">
+          {/* Breadcrumb / Title */}
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-zinc-500 font-medium">Dashboard</span>
+            <span className="text-zinc-600">/</span>
+            <span className="font-semibold text-zinc-200">
+              {currentRoleInfo.label}
+            </span>
+          </div>
+
+          {/* Header Controls: Network Switcher & Quick Role Switcher */}
+          <div className="flex items-center gap-3">
+            {/* Network Selector */}
+            <div className="hidden sm:flex items-center bg-zinc-900 border border-zinc-800 rounded-md p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => onSwitchNetwork('localhost')}
                 className={cn(
-                  'px-2.5 py-1 rounded-full transition-colors cursor-pointer flex items-center gap-1.5',
+                  'px-2.5 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer',
                   networkMode === 'localhost'
-                    ? 'bg-[#18181B] text-white'
-                    : 'text-zinc-500 hover:text-zinc-900'
+                    ? 'bg-zinc-800 text-zinc-100'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 )}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 Local 31337
               </button>
               <button
                 type="button"
                 onClick={() => onSwitchNetwork('sepolia')}
                 className={cn(
-                  'px-2.5 py-1 rounded-full transition-colors cursor-pointer flex items-center gap-1.5',
+                  'px-2.5 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1',
                   networkMode === 'sepolia'
-                    ? 'bg-[#EA580C] text-white'
-                    : 'text-zinc-500 hover:text-zinc-900'
+                    ? 'bg-zinc-800 text-zinc-100'
+                    : 'text-zinc-400 hover:text-zinc-200'
                 )}
               >
                 <Globe className="w-3 h-3" />
-                Sepolia 11155111
+                Sepolia
               </button>
             </div>
 
-            {/* Quick Role Switcher for Fast Lecturer Demo */}
-            <div className="flex items-center bg-white border border-[#EAECEF] rounded-full p-1">
+            {/* Quick Role Switcher */}
+            <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-md p-0.5 text-xs">
               {[
                 { id: 'visitor', label: 'Pengunjung', icon: Eye },
                 { id: 'curator', label: 'Kurator', icon: UserCheck },
@@ -125,100 +199,27 @@ export function DashboardShell({
                     type="button"
                     onClick={() => onSwitchRole(r.id)}
                     className={cn(
-                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer',
+                      'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-medium transition-colors cursor-pointer',
                       isSelected
-                        ? 'bg-[#18181B] text-white shadow-2xs'
-                        : 'text-zinc-500 hover:text-zinc-900'
+                        ? 'bg-zinc-800 text-zinc-100 shadow-xs'
+                        : 'text-zinc-400 hover:text-zinc-200'
                     )}
-                    title={`Beralih cepat ke Workspace ${r.label}`}
                   >
                     <Icon className="w-3 h-3" />
-                    <span className="hidden sm:inline">{r.label}</span>
+                    <span className="hidden lg:inline">{r.label}</span>
                   </button>
                 )
               })}
             </div>
-
-            {/* Connected Wallet Pill */}
-            <button
-              type="button"
-              onClick={onConnectMetaMask}
-              className="flex items-center gap-2.5 bg-white border border-[#EAECEF] hover:border-zinc-300 rounded-full pl-3 pr-3.5 py-1.5 shadow-2xs transition-all cursor-pointer"
-              title="Klik untuk menghubungkan MetaMask atau menyinkronkan akun"
-            >
-              <div className="w-6 h-6 rounded-full bg-zinc-900 text-white flex items-center justify-center">
-                <Wallet className="w-3.5 h-3.5" />
-              </div>
-              <div className="text-left hidden sm:block">
-                <div className="text-[11px] font-bold text-zinc-900 leading-none font-mono">
-                  {shortenHex(walletAddress, 6, 4)}
-                </div>
-                <div className="text-[10px] text-zinc-500 leading-none mt-0.5">
-                  {walletMode === 'metamask' ? 'MetaMask Signer' : `Simulasi (${currentNet.chainId})`}
-                </div>
-              </div>
-            </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Layout Body: Left Icon Rail + Main Bento Canvas */}
-      <div className="max-w-[1440px] w-full mx-auto flex-1 flex gap-6 px-4 lg:px-8 py-6">
-        {/* Left Vertical Icon Sidebar (Finexy Style) */}
-        <aside className="hidden lg:flex flex-col justify-between items-center w-16 shrink-0">
-          <div className="flex flex-col items-center gap-2 bg-white border border-[#EAECEF] rounded-full p-2 shadow-[0_2px_10px_rgba(15,23,42,0.02)]">
-            {tabs.map((t) => {
-              const Icon = t.icon || LayoutGrid
-              const active = activeTab === t.id
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => onTabChange(t.id)}
-                  title={t.label}
-                  className={cn(
-                    'w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer',
-                    active
-                      ? 'bg-[#18181B] text-white shadow-sm'
-                      : 'text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100'
-                  )}
-                >
-                  <Icon className="w-4 h-4" />
-                </button>
-              )
-            })}
+        {/* Content Canvas */}
+        <main className="flex-1 p-6 md:p-8 overflow-y-auto">
+          <div className="max-w-6xl mx-auto w-full">
+            {children}
           </div>
-
-          {/* Bottom System Status & Logout Rail */}
-          <div className="flex flex-col items-center gap-2 bg-white border border-[#EAECEF] rounded-full p-2 shadow-[0_2px_10px_rgba(15,23,42,0.02)]">
-            <div
-              title={
-                backendHealth?.cnn_loaded
-                  ? 'AI Backend & MobileNetV2 Ready'
-                  : 'Menghubungkan ke Backend AI...'
-              }
-              className={cn(
-                'w-10 h-10 rounded-full flex items-center justify-center',
-                backendHealth?.cnn_loaded
-                  ? 'bg-emerald-50 text-emerald-600'
-                  : 'bg-amber-50 text-amber-600'
-              )}
-            >
-              <Cpu className="w-4 h-4" />
-            </div>
-            <button
-              type="button"
-              onClick={onLogout}
-              title="Keluar ke Halaman Login / Pilih Role"
-              className="w-10 h-10 rounded-full flex items-center justify-center text-zinc-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </aside>
-
-        {/* Main Workspace Content Area */}
-        <main className="flex-1 min-w-0">{children}</main>
+        </main>
       </div>
     </div>
   )

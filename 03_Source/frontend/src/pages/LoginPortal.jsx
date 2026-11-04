@@ -1,6 +1,4 @@
-import React, { useRef } from 'react'
-import gsap from 'gsap'
-import { useGSAP } from '@gsap/react'
+import React from 'react'
 import {
   Landmark,
   ShieldCheck,
@@ -8,15 +6,11 @@ import {
   Eye,
   UserCheck,
   SlidersHorizontal,
-  ArrowUpRight,
-  Cpu,
-  Database,
-  Lock,
-  CheckCircle2,
+  ArrowRight,
   Globe,
-  Layers,
+  Cpu,
 } from 'lucide-react'
-import { Card, CardContent } from '../components/ui/card'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/ui/card'
 import { Button } from '../components/ui/button'
 import { Badge } from '../components/ui/badge'
 import { ROLE_ACCOUNTS, NETWORK_CONFIGS } from '../data/museumData'
@@ -32,285 +26,144 @@ export function LoginPortal({
   editionsCount,
   backendHealth,
 }) {
-  const containerRef = useRef(null)
   const currentNet = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
 
-  useGSAP(
-    () => {
-      gsap.from('.login-stagger', {
-        y: 18,
-        opacity: 0,
-        duration: 0.45,
-        stagger: 0.07,
-        ease: 'power3.out',
-      })
-    },
-    { scope: containerRef }
-  )
-
-  const rolesList = [
+  const roles = [
     {
       ...ROLE_ACCOUNTS.visitor,
       icon: Eye,
-      accentBg: 'bg-zinc-900 text-white',
-      features: [
-        'Eksplorasi Galeri Artefak & Riwayat Versi (v1 -> v2)',
-        'Dialog Interaktif AI Museum Docent (ChromaDB RAG)',
-        'Koleksi Sertifikat NFT Pribadi & Transfer ERC-721',
-        'Verifikasi Publik Hash SHA-256 & Uji Keamanan Kontrak',
-      ],
-      ctaLabel: 'Masuk sebagai Pengunjung / Kolektor',
+      hint: 'Eksplorasi katalog, dialog AI RAG, transfer sertifikat, & verifikasi hash',
     },
     {
       ...ROLE_ACCOUNTS.curator,
       icon: UserCheck,
-      accentBg: 'bg-[#EA580C] text-white',
-      highlight: true,
-      features: [
-        'Bento Dashboard Analitik Kuratorial (Gaya Finexy)',
-        '3-Step Guided Wizard: Upload AI -> Kurasi -> Pin IPFS & Mint',
-        'Komparasi Prediksi CNN MobileNetV2 vs Baseline SVM',
-        'Penerbitan Edisi Revisi Berantai (publishNewCatalogVersion)',
-      ],
-      ctaLabel: 'Masuk ke Studio Kurator Resmi',
+      hint: 'Studio kurasi 3-step, inferensi CNN MobileNetV2, IPFS, & minting NFT',
     },
     {
       ...ROLE_ACCOUNTS.admin,
       icon: SlidersHorizontal,
-      accentBg: 'bg-emerald-600 text-white',
-      features: [
-        'Otorisasi Alamat Wallet Kurator (setCuratorAuthorization)',
-        'Manajemen Jaringan Local Hardhat (31337) & Sepolia (11155111)',
-        'Visual Heatmap Confusion Matrix 3x3 (CNN vs SVM vs KNN)',
-        'Audit 6 Skenario Integrasi Lintas MK & Observasi Gas',
-      ],
-      ctaLabel: 'Masuk ke Portal Admin & Evaluator',
+      hint: 'Otorisasi kurator, Confusion Matrix 3x3, evaluasi model, & audit gas',
     },
   ]
 
   return (
-    <div
-      ref={containerRef}
-      className="min-h-screen bg-[#F4F5F7] text-zinc-900 flex flex-col justify-between p-4 sm:p-8"
-    >
-      {/* Top Header */}
-      <div className="max-w-[1360px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 login-stagger">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center shadow-sm">
-            <Landmark className="w-5 h-5" />
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-4 antialiased">
+      <div className="w-full max-w-lg space-y-4">
+        {/* Network & Node Status Pill Bar */}
+        <div className="flex items-center justify-between text-xs px-1">
+          <div className="flex items-center gap-2">
+            <span className={cn('w-2 h-2 rounded-full', backendHealth?.cnn_loaded ? 'bg-emerald-400' : 'bg-amber-400')} />
+            <span className="text-zinc-400 font-medium">
+              {backendHealth?.cnn_loaded ? 'AI Backend Online' : 'AI Backend Standby'}
+            </span>
           </div>
-          <div>
-            <div className="font-display text-base font-extrabold tracking-tight text-zinc-900">
-              Mulawarman<span className="text-[#EA580C]">Heritage</span>
-            </div>
-            <div className="text-xs text-zinc-500">
-              Sistem Terpadu Katalogisasi AI, Pemandu RAG & Sertifikasi NFT ERC-721 (Tema P2)
-            </div>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-2.5">
-          {/* Network Selector */}
-          <div className="flex items-center bg-white border border-[#EAECEF] rounded-full p-1 text-xs font-semibold">
+          <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-md p-0.5">
             <button
               type="button"
               onClick={() => onSwitchNetwork('localhost')}
               className={cn(
-                'px-3 py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5',
-                networkMode === 'localhost'
-                  ? 'bg-[#18181B] text-white'
-                  : 'text-zinc-500 hover:text-zinc-900'
+                'px-2 py-0.5 rounded-sm text-[11px] font-medium transition-colors cursor-pointer',
+                networkMode === 'localhost' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
               )}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              Hardhat Local (31337)
+              Local (31337)
             </button>
             <button
               type="button"
               onClick={() => onSwitchNetwork('sepolia')}
               className={cn(
-                'px-3 py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5',
-                networkMode === 'sepolia'
-                  ? 'bg-[#EA580C] text-white'
-                  : 'text-zinc-500 hover:text-zinc-900'
+                'px-2 py-0.5 rounded-sm text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1',
+                networkMode === 'sepolia' ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
               )}
             >
-              <Globe className="w-3.5 h-3.5" />
-              Sepolia Testnet (11155111)
+              <Globe className="w-3 h-3" />
+              Sepolia
             </button>
           </div>
-
-          <Button variant="default" onClick={onConnectMetaMask}>
-            <Wallet className="w-3.5 h-3.5" />
-            {walletMode === 'metamask'
-              ? `MetaMask: ${shortenHex(walletAddress)}`
-              : 'Hubungkan MetaMask'}
-          </Button>
         </div>
-      </div>
 
-      {/* Center Bento Hero & Role Cards */}
-      <div className="max-w-[1360px] w-full mx-auto my-8 space-y-6">
-        {/* Hero Banner Card */}
-        <Card className="p-6 sm:p-8 login-stagger">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div className="lg:col-span-7 space-y-3">
-              <div className="inline-flex items-center gap-2">
-                <Badge variant="orange" dot>
-                  Arsitektur Multi-Role Web3 & AI
-                </Badge>
-                <Badge variant="verified" dot>
-                  {editionsCount} Edisi Koleksi On-Chain
-                </Badge>
-              </div>
-              <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 leading-tight">
-                Pilih Gerbang Akses Peran & Autentikasi Wallet
-              </h1>
-              <p className="text-sm text-zinc-600 leading-relaxed max-w-2xl">
-                Sesuai spesifikasi sistem <strong>Tema P2: Museum Digital Terpadu</strong>, hak akses
-                dipisahkan secara tegas antara <strong>Pengunjung/Kolektor</strong>,{' '}
-                <strong>Kurator Resmi</strong> (penerbit terotorisasi pada smart contract), dan{' '}
-                <strong>Admin/Evaluator</strong>. Setiap workspace memiliki tata letak khusus yang
-                bersih dan bebas tumpukan.
-              </p>
+        {/* Centered Auth Card */}
+        <Card className="border-zinc-800 bg-[#141417]">
+          <CardHeader className="space-y-2 text-center pb-4">
+            <div className="w-10 h-10 rounded-lg bg-zinc-100 text-zinc-900 mx-auto flex items-center justify-center font-bold mb-1 shadow-sm">
+              <Landmark className="w-5 h-5" />
             </div>
+            <CardTitle className="text-xl font-bold tracking-tight text-zinc-100">
+              MulawarmanHeritage
+            </CardTitle>
+            <CardDescription className="text-zinc-400 text-xs">
+              Sistem Terpadu Katalogisasi AI (MobileNetV2), Pemandu Dialog RAG, dan Sertifikasi NFT ERC-721 (Tema P2)
+            </CardDescription>
+          </CardHeader>
 
-            {/* Live Telemetry Bento Box */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              <div className="bg-[#F8F9FA] border border-[#EAECEF] rounded-2xl p-4">
-                <div className="flex items-center justify-between text-xs text-zinc-500 mb-1">
-                  <span>Model Visi Utama</span>
-                  <Cpu className="w-4 h-4 text-[#EA580C]" />
+          <CardContent className="space-y-4 pt-2">
+            {/* Wallet Connect Strip */}
+            <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/60 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-md bg-zinc-800 flex items-center justify-center text-zinc-300">
+                  <Wallet className="w-4 h-4" />
                 </div>
-                <div className="font-display text-base font-bold text-zinc-900">
-                  MobileNetV2 + SVM
-                </div>
-                <div className="text-[11px] text-emerald-700 font-semibold mt-1">
-                  Test Acc: 100% (CNN) / 81.8% (SVM)
+                <div>
+                  <div className="text-[11px] text-zinc-400">Status Akun Wallet</div>
+                  <div className="font-mono text-xs font-semibold text-zinc-200">
+                    {shortenHex(walletAddress, 8, 6)}
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-[#F8F9FA] border border-[#EAECEF] rounded-2xl p-4">
-                <div className="flex items-center justify-between text-xs text-zinc-500 mb-1">
-                  <span>Kontrak ERC-721 Aktif</span>
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                </div>
-                <div className="font-mono text-xs font-bold text-zinc-900 truncate">
-                  {shortenHex(currentNet.contractAddress, 8, 6)}
-                </div>
-                <div className="text-[11px] text-zinc-500 font-medium mt-1">
-                  {currentNet.name} ({currentNet.chainId})
-                </div>
-              </div>
-
-              <div className="bg-[#F8F9FA] border border-[#EAECEF] rounded-2xl p-4">
-                <div className="flex items-center justify-between text-xs text-zinc-500 mb-1">
-                  <span>Pemandu Dialog RAG</span>
-                  <Database className="w-4 h-4 text-blue-600" />
-                </div>
-                <div className="font-display text-base font-bold text-zinc-900">
-                  21 Dokumen Kuratorial
-                </div>
-                <div className="text-[11px] text-zinc-500 font-medium mt-1">
-                  10/10 Skenario Lulus Uji
-                </div>
-              </div>
-
-              <div className="bg-[#18181B] text-white rounded-2xl p-4">
-                <div className="flex items-center justify-between text-xs text-zinc-400 mb-1">
-                  <span>Status Backend AI</span>
-                  <Lock className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div className="font-display text-base font-bold">
-                  {backendHealth?.status === 'ok' ? 'Online & Siap' : 'Standby Mode'}
-                </div>
-                <div className="text-[11px] text-emerald-400 font-medium mt-1">
-                  SHA-256 + Hybrid IPFS Aktif
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* 3 Role Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {rolesList.map((role) => {
-            const Icon = role.icon
-            return (
-              <Card
-                key={role.roleKey}
-                className={cn(
-                  'p-6 flex flex-col justify-between login-stagger hover:-translate-y-1 transition-all duration-200',
-                  role.highlight && 'ring-2 ring-[#EA580C]/80'
-                )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-zinc-700 text-xs text-zinc-200"
+                onClick={onConnectMetaMask}
               >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className={cn('w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs', role.accentBg)}>
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <Badge variant={role.badgeVariant} dot>
-                      {role.subLabel}
-                    </Badge>
-                  </div>
+                {walletMode === 'metamask' ? 'MetaMask Aktif' : 'Konek MetaMask'}
+              </Button>
+            </div>
 
-                  <div>
-                    <h2 className="font-display text-xl font-extrabold text-zinc-900">
-                      {role.label}
-                    </h2>
-                    <p className="text-xs text-zinc-500 leading-relaxed mt-1.5">
-                      {role.description}
-                    </p>
-                  </div>
-
-                  {/* Assigned Wallet Info Box */}
-                  <div className="bg-[#F8F9FA] border border-[#EAECEF] rounded-2xl p-3">
-                    <div className="flex items-center justify-between text-[11px] text-zinc-500">
-                      <span>Akun Wallet Default Role</span>
-                      <span className="font-semibold text-zinc-700">
-                        {role.isAuthorizedCurator ? 'Authorized' : 'Public Read/Hold'}
-                      </span>
-                    </div>
-                    <div className="font-mono text-xs font-bold text-zinc-900 mt-1 truncate">
-                      {role.address}
-                    </div>
-                  </div>
-
-                  {/* Capabilities List */}
-                  <ul className="space-y-2 pt-1">
-                    {role.features.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs text-zinc-700">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-6 mt-6 border-t border-[#EAECEF]">
-                  <Button
-                    variant={role.highlight ? 'accent' : 'default'}
-                    className="w-full justify-between py-3 h-11"
-                    onClick={() => onSelectRole(role.roleKey)}
+            {/* 3 Role Selection List */}
+            <div className="space-y-2">
+              <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider px-1">
+                Pilih Peran Masuk (Role Gate)
+              </div>
+              {roles.map((r) => {
+                const Icon = r.icon
+                return (
+                  <button
+                    key={r.roleKey}
+                    type="button"
+                    onClick={() => onSelectRole(r.roleKey)}
+                    className="w-full p-3 rounded-lg border border-zinc-800 hover:border-zinc-700 bg-zinc-900/40 hover:bg-zinc-800/60 transition-all text-left flex items-start justify-between gap-3 group cursor-pointer"
                   >
-                    <span>{role.ctaLabel}</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Button>
-                </div>
-              </Card>
-            )
-          })}
-        </div>
-      </div>
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-md bg-zinc-800 flex items-center justify-center text-zinc-300 shrink-0 mt-0.5">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-zinc-100 flex items-center gap-2">
+                          <span>{r.label}</span>
+                          <Badge variant={r.roleKey === 'curator' ? 'verified' : r.roleKey === 'admin' ? 'warning' : 'secondary'} className="text-[10px] px-1.5 py-0">
+                            {r.roleKey}
+                          </Badge>
+                        </div>
+                        <p className="text-[11px] text-zinc-400 mt-0.5 leading-snug">
+                          {r.hint}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors shrink-0 mt-2" />
+                  </button>
+                )
+              })}
+            </div>
+          </CardContent>
 
-      {/* Footer Info */}
-      <div className="max-w-[1360px] w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 border-t border-[#EAECEF] pt-4 login-stagger">
-        <div>
-          Proyek Terpadu AI & Blockchain — Tema P2: Museum Digital Terpadu (MulawarmanHeritage)
-        </div>
-        <div className="font-mono">
-          Contract: {currentNet.contractAddress} | Chain ID: {currentNet.chainId}
-        </div>
+          <CardFooter className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500">
+            <span>Kontrak: {shortenHex(currentNet.contractAddress, 6, 4)}</span>
+            <span>{editionsCount} Koleksi On-Chain</span>
+          </CardFooter>
+        </Card>
       </div>
     </div>
   )

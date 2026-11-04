@@ -2,14 +2,6 @@ import React from 'react'
 import { Check, Clock, Cpu, Wallet, ShieldCheck } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
-/**
- * Komponen Wajib PDF Bagian 8C (Hal. 21):
- * Menampilkan 4 Status Proses secara eksplisit:
- * 1. Menunggu Input
- * 2. Diproses AI
- * 3. Menunggu Tanda Tangan Wallet
- * 4. Terkonfirmasi On-Chain
- */
 export function ProcessStatusStepper({ currentStage = 1, className }) {
   const stages = [
     {
@@ -21,30 +13,30 @@ export function ProcessStatusStepper({ currentStage = 1, className }) {
     {
       id: 2,
       label: 'Diproses AI',
-      desc: 'Ekstraksi fitur & prediksi CNN/SVM + kurasi',
+      desc: 'Ekstraksi fitur & prediksi CNN/SVM',
       icon: Cpu,
     },
     {
       id: 3,
-      label: 'Menunggu Tanda Tangan Wallet',
-      desc: 'Pinning IPFS & otorisasi transaksi ERC-721',
+      label: 'Tanda Tangan Wallet',
+      desc: 'Pinning IPFS & otorisasi ERC-721',
       icon: Wallet,
     },
     {
       id: 4,
       label: 'Terkonfirmasi On-Chain',
-      desc: 'Hash SHA-256 & CID tercatat permanen di blok',
+      desc: 'Hash SHA-256 & CID tercatat permanen',
       icon: ShieldCheck,
     },
   ]
 
   return (
-    <div className={cn('bg-white rounded-3xl border border-[#EAECEF] p-4 shadow-[0_2px_10px_rgba(15,23,42,0.02)]', className)}>
-      <div className="flex items-center justify-between mb-2.5 px-1">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-          Status Pipeline Integrasi AI-ke-Blockchain (Standar Bagian 8C)
+    <div className={cn('rounded-xl border border-zinc-800 bg-[#18181b] p-4 text-zinc-100', className)}>
+      <div className="flex items-center justify-between mb-3 px-1 text-xs">
+        <span className="font-medium text-zinc-400">
+          Status Pipeline Integrasi (Standar PDF Bagian 8C)
         </span>
-        <span className="text-[11px] font-semibold text-zinc-600">
+        <span className="font-semibold text-zinc-300">
           Tahap {currentStage} dari 4
         </span>
       </div>
@@ -57,32 +49,32 @@ export function ProcessStatusStepper({ currentStage = 1, className }) {
             <div
               key={s.id}
               className={cn(
-                'flex items-start gap-3 p-3 rounded-2xl border transition-all duration-200',
+                'flex items-start gap-3 p-3 rounded-lg border transition-colors',
                 isCurrent
-                  ? 'bg-[#18181B] text-white border-[#18181B] shadow-sm'
+                  ? 'bg-zinc-800/80 text-zinc-100 border-zinc-700'
                   : isDone
-                  ? 'bg-emerald-50/70 text-emerald-950 border-emerald-200'
-                  : 'bg-[#F8F9FA] text-zinc-500 border-[#EAECEF]'
+                  ? 'bg-emerald-950/20 text-emerald-300 border-emerald-900/40'
+                  : 'bg-zinc-900/40 text-zinc-500 border-zinc-800/80'
               )}
             >
               <div
                 className={cn(
-                  'w-7 h-7 rounded-xl flex items-center justify-center shrink-0 mt-0.5',
+                  'w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5 text-xs',
                   isCurrent
-                    ? 'bg-[#EA580C] text-white'
+                    ? 'bg-zinc-100 text-zinc-900'
                     : isDone
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-zinc-200/80 text-zinc-500'
+                    : 'bg-zinc-800 text-zinc-500'
                 )}
               >
                 {isDone ? <Check className="w-3.5 h-3.5" /> : <Icon className="w-3.5 h-3.5" />}
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold leading-tight truncate">{s.label}</div>
+                <div className="text-xs font-semibold leading-tight truncate">{s.label}</div>
                 <div
                   className={cn(
-                    'text-[11px] mt-0.5 leading-snug',
-                    isCurrent ? 'text-zinc-300' : isDone ? 'text-emerald-700' : 'text-zinc-400'
+                    'text-[11px] mt-0.5 leading-snug truncate',
+                    isCurrent ? 'text-zinc-300' : isDone ? 'text-emerald-400/80' : 'text-zinc-500'
                   )}
                 >
                   {s.desc}

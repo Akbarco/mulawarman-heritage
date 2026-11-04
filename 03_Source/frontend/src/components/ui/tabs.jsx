@@ -1,11 +1,11 @@
 import React from 'react'
 import { cn } from '../../lib/utils'
 
-export function PillTabs({ tabs, activeTab, onChange, className }) {
+export function Tabs({ tabs, activeTab, onChange, className }) {
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1 p-1.5 rounded-full bg-white border border-[#EAECEF] shadow-[0_2px_10px_rgba(15,23,42,0.03)]',
+        'inline-flex h-9 items-center justify-start rounded-lg bg-zinc-900/90 p-1 text-zinc-400 border border-zinc-800',
         className
       )}
     >
@@ -18,10 +18,10 @@ export function PillTabs({ tabs, activeTab, onChange, className }) {
             type="button"
             onClick={() => onChange(tab.id)}
             className={cn(
-              'inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition-all duration-150 cursor-pointer',
+              'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all cursor-pointer',
               isActive
-                ? 'bg-[#18181B] text-white shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80'
+                ? 'bg-zinc-800 text-zinc-100 shadow-xs'
+                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40'
             )}
           >
             {Icon && <Icon className="w-3.5 h-3.5" />}
@@ -29,8 +29,8 @@ export function PillTabs({ tabs, activeTab, onChange, className }) {
             {tab.count !== undefined && (
               <span
                 className={cn(
-                  'px-1.5 py-0.5 text-[10px] rounded-full leading-none',
-                  isActive ? 'bg-white/20 text-white' : 'bg-zinc-100 text-zinc-600'
+                  'ml-1 px-1.5 py-0.2 rounded-full text-[10px] leading-none',
+                  isActive ? 'bg-zinc-700 text-zinc-200' : 'bg-zinc-800 text-zinc-400'
                 )}
               >
                 {tab.count}
