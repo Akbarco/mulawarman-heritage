@@ -10,7 +10,7 @@
     "raw_file_sha256": "536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
     "pin_strategy": "Local Content-Addressable IPFS Node",
     "pinned": true,
-    "pinned_at": "2026-11-03 12:51:47",
+    "pinned_at": "2026-11-04 10:44:59",
     "note": "Media foto koleksi KRG-E2E-001"
   },
   "Qmc99rmtoRG2P3PcG4HZbP2mWKTYptGhoyDS7Uhq6a8UoE": {
@@ -80,7 +80,7 @@
     "raw_file_sha256": "a541f198095da6ce86b387b10773e6ec88521b446b7e09d81265d401c8f8f827",
     "pin_strategy": "Local Content-Addressable IPFS Node",
     "pinned": true,
-    "pinned_at": "2026-11-03 12:51:47",
+    "pinned_at": "2026-11-04 10:44:59",
     "note": "Media foto koleksi KRG-HITL-004"
   },
   "QmSH2oD23od6bwiqoPXucKPqx5eGYXqrDC2L7Gx1mMWYEW": {
@@ -236,5 +236,61 @@
     "pinned": true,
     "pinned_at": "2026-11-03 23:15:20",
     "note": "Metadata final kuratorial TPG-8916 v1"
+  },
+  "QmWWg4E8KYvingUktP3dNNzowVhx7RroMVGn2TDDHatxaM": {
+    "cid": "QmWWg4E8KYvingUktP3dNNzowVhx7RroMVGn2TDDHatxaM",
+    "ipfs_uri": "ipfs://QmWWg4E8KYvingUktP3dNNzowVhx7RroMVGn2TDDHatxaM",
+    "gateway_url": "http://127.0.0.1:8000/ipfs/QmWWg4E8KYvingUktP3dNNzowVhx7RroMVGn2TDDHatxaM",
+    "filename": "KRG-E2E-001_ai_inference.json",
+    "stored_filename": "QmWWg4E8KYvingUktP3dNNzowVhx7RroMVGn2TDDHatxaM.json",
+    "mime_type": "application/json",
+    "size_bytes": 597,
+    "raw_file_sha256": "d16655f3df6bbf89b7bc0e9ebd16ccb64d7c806ab9d543db3192e4c2a31a3ec8",
+    "pin_strategy": "Local Content-Addressable IPFS Node",
+    "pinned": true,
+    "pinned_at": "2026-11-04 10:44:59",
+    "note": "Laporan inferensi AI untuk KRG-E2E-001"
+  },
+  "QmTbgt3x9UwQE1bsNn8h2tfteR1KE4uC4aqUnNnpCQnMUh": {
+    "cid": "QmTbgt3x9UwQE1bsNn8h2tfteR1KE4uC4aqUnNnpCQnMUh",
+    "ipfs_uri": "ipfs://QmTbgt3x9UwQE1bsNn8h2tfteR1KE4uC4aqUnNnpCQnMUh",
+    "gateway_url": "http://127.0.0.1:8000/ipfs/QmTbgt3x9UwQE1bsNn8h2tfteR1KE4uC4aqUnNnpCQnMUh",
+    "filename": "KRG-E2E-001_v1_metadata.json",
+    "stored_filename": "QmTbgt3x9UwQE1bsNn8h2tfteR1KE4uC4aqUnNnpCQnMUh.json",
+    "mime_type": "application/json",
+    "size_bytes": 1796,
+    "raw_file_sha256": "b15ac2fe446b6535e31344750c8a49069bc1e1eef0950cebf24520ed654fb92a",
+    "pin_strategy": "Local Content-Addressable IPFS Node",
+    "pinned": true,
+    "pinned_at": "2026-11-04 10:44:59",
+    "note": "Metadata final kuratorial KRG-E2E-001 v1"
+  },
+  "QmXjV9yRt9M7KzRMQjpTgRPDvDkLfgUuMvFaGko32EHtTs": {
+    "cid": "QmXjV9yRt9M7KzRMQjpTgRPDvDkLfgUuMvFaGko32EHtTs",
+    "ipfs_uri": "ipfs://QmXjV9yRt9M7KzRMQjpTgRPDvDkLfgUuMvFaGko32EHtTs",
+    "gateway_url": "http://127.0.0.1:8000/ipfs/QmXjV9yRt9M7KzRMQjpTgRPDvDkLfgUuMvFaGko32EHtTs",
+    "filename": "KRG-HITL-004_ai_inference.json",
+    "stored_filename": "QmXjV9yRt9M7KzRMQjpTgRPDvDkLfgUuMvFaGko32EHtTs.json",
+    "mime_type": "application/json",
+    "size_bytes": 590,
+    "raw_file_sha256": "94663cf8193f07b23b595ea5c2ef45619f7b29967d01cdd99a09b8585cccbe62",
+    "pin_strategy": "Local Content-Addressable IPFS Node",
+    "pinned": true,
+    "pinned_at": "2026-11-04 10:44:59",
+    "note": "Laporan inferensi AI untuk KRG-HITL-004"
+  },
+  "Qmc7toY2dk9kRiFMqvuHnVeiGaRq7DiwDS1Xpu2kZoAfpf": {
+    "cid": "Qmc7toY2dk9kRiFMqvuHnVeiGaRq7DiwDS1Xpu2kZoAfpf",
+    "ipfs_uri": "ipfs://Qmc7toY2dk9kRiFMqvuHnVeiGaRq7DiwDS1Xpu2kZoAfpf",
+    "gateway_url": "http://127.0.0.1:8000/ipfs/Qmc7toY2dk9kRiFMqvuHnVeiGaRq7DiwDS1Xpu2kZoAfpf",
+    "filename": "KRG-HITL-004_v1_metadata.json",
+    "stored_filename": "Qmc7toY2dk9kRiFMqvuHnVeiGaRq7DiwDS1Xpu2kZoAfpf.json",
+    "mime_type": "application/json",
+    "size_bytes": 1786,
+    "raw_file_sha256": "b6b29c4e09b6b2102f8bb4a7bb776374375c823cfa14fe61afd64b11f7539d30",
+    "pin_strategy": "Local Content-Addressable IPFS Node",
+    "pinned": true,
+    "pinned_at": "2026-11-04 10:44:59",
+    "note": "Metadata final kuratorial KRG-HITL-004 v1"
   }
 }

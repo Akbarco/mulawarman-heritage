@@ -1,0 +1,51 @@
+{
+  "name": "Artefak Temuan Ekskavasi Sungai Mahakam",
+  "description": "Koreksi manual oleh kurator karena permukaan objek tertutup sedimen.",
+  "image": "ipfs://QmYowhNymtXND1PxDoVSWDmMLLZi8u43c4gVegybW4Ziob",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/QmYowhNymtXND1PxDoVSWDmMLLZi8u43c4gVegybW4Ziob",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/KRG-HITL-004",
+  "artifact_code": "KRG-HITL-004",
+  "final_category": "topeng_tradisional",
+  "creator": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "source_and_license": "CC-BY-SA 4.0 / Museum Mulawarman",
+  "era_and_origin": "Abad ke-18 — Kutai",
+  "metadata_version": 1,
+  "parent_token_id": 0,
+  "media_cid": "QmYowhNymtXND1PxDoVSWDmMLLZi8u43c4gVegybW4Ziob",
+  "media_raw_sha256": "a541f198095da6ce86b387b10773e6ec88521b446b7e09d81265d401c8f8f827",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "keramik_kuno",
+    "confidence": 0.38,
+    "was_corrected_by_curator": true,
+    "inference_report_cid": "QmXjV9yRt9M7KzRMQjpTgRPDvDkLfgUuMvFaGko32EHtTs",
+    "inference_report_uri": "ipfs://QmXjV9yRt9M7KzRMQjpTgRPDvDkLfgUuMvFaGko32EHtTs"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "KRG-HITL-004"
+    },
+    {
+      "trait_type": "Category",
+      "value": "topeng_tradisional"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Abad ke-18 — Kutai"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v1"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Museum Mulawarman"
+    }
+  ],
+  "frozen_at": "2026-11-04 10:44:59"
+}
