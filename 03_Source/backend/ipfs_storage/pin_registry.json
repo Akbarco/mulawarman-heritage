@@ -460,5 +460,47 @@
     "pinned": true,
     "pinned_at": "2026-11-04 12:16:48",
     "note": "Metadata final kuratorial KRM-5805 v1"
+  },
+  "QmPaPnS2kWMze46ebw46RkQGjaZUsGEBzhxwXY6KCaYaLb": {
+    "cid": "QmPaPnS2kWMze46ebw46RkQGjaZUsGEBzhxwXY6KCaYaLb",
+    "ipfs_uri": "ipfs://QmPaPnS2kWMze46ebw46RkQGjaZUsGEBzhxwXY6KCaYaLb",
+    "gateway_url": "http://127.0.0.1:8000/ipfs/QmPaPnS2kWMze46ebw46RkQGjaZUsGEBzhxwXY6KCaYaLb",
+    "filename": "MND-002.jpg",
+    "stored_filename": "QmPaPnS2kWMze46ebw46RkQGjaZUsGEBzhxwXY6KCaYaLb.jpg",
+    "mime_type": "image/jpeg",
+    "size_bytes": 42673,
+    "raw_file_sha256": "17eda08378c14aa0b04ec42f00bfadfb1bc97107f133467a8180eae1bdd69d1f",
+    "pin_strategy": "Local Content-Addressable IPFS Node",
+    "pinned": true,
+    "pinned_at": "2026-11-04 12:29:45",
+    "note": "Media foto koleksi MND-002"
+  },
+  "QmZMT2ndJk1weaw8qbGb52czWsHeaRVKZg16pj3fa9ZxdT": {
+    "cid": "QmZMT2ndJk1weaw8qbGb52czWsHeaRVKZg16pj3fa9ZxdT",
+    "ipfs_uri": "ipfs://QmZMT2ndJk1weaw8qbGb52czWsHeaRVKZg16pj3fa9ZxdT",
+    "gateway_url": "http://127.0.0.1:8000/ipfs/QmZMT2ndJk1weaw8qbGb52czWsHeaRVKZg16pj3fa9ZxdT",
+    "filename": "MND-002_ai_inference.json",
+    "stored_filename": "QmZMT2ndJk1weaw8qbGb52czWsHeaRVKZg16pj3fa9ZxdT.json",
+    "mime_type": "application/json",
+    "size_bytes": 593,
+    "raw_file_sha256": "0644457136dca0e266c4d0a37e0bd404553018eeaff6afaec7ad82841b95d63f",
+    "pin_strategy": "Local Content-Addressable IPFS Node",
+    "pinned": true,
+    "pinned_at": "2026-11-04 12:29:45",
+    "note": "Laporan inferensi AI untuk MND-002"
+  },
+  "QmTeHaXrdsc1GppkZ1qYSNqhyVYyMR8xJ4S6U7wttUs7R8": {
+    "cid": "QmTeHaXrdsc1GppkZ1qYSNqhyVYyMR8xJ4S6U7wttUs7R8",
+    "ipfs_uri": "ipfs://QmTeHaXrdsc1GppkZ1qYSNqhyVYyMR8xJ4S6U7wttUs7R8",
+    "gateway_url": "http://127.0.0.1:8000/ipfs/QmTeHaXrdsc1GppkZ1qYSNqhyVYyMR8xJ4S6U7wttUs7R8",
+    "filename": "MND-002_v1_metadata.json",
+    "stored_filename": "QmTeHaXrdsc1GppkZ1qYSNqhyVYyMR8xJ4S6U7wttUs7R8.json",
+    "mime_type": "application/json",
+    "size_bytes": 2100,
+    "raw_file_sha256": "b5019f0dc26464f3866803ee1eda6f9aca4490ace8402ce33f235d54a749e6da",
+    "pin_strategy": "Local Content-Addressable IPFS Node",
+    "pinned": true,
+    "pinned_at": "2026-11-04 12:29:45",
+    "note": "Metadata final kuratorial MND-002 v1"
   }
 }
