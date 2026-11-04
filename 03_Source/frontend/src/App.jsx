@@ -201,6 +201,39 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  // Sinkronisasi status akun & jaringan MetaMask secara reaktif
+  useEffect(() => {
+    if (window.ethereum) {
+      const handleAccountsChanged = (accounts) => {
+        if (accounts && accounts.length > 0) {
+          setMetamaskAddress(accounts[0]);
+          const addr = accounts[0].toLowerCase();
+          if (addr === ROLE_ACCOUNTS.curator.address.toLowerCase()) {
+            setSelectedRole("curator");
+          } else if (addr === ROLE_ACCOUNTS.admin.address.toLowerCase()) {
+            setSelectedRole("admin");
+          } else {
+            setSelectedRole("visitor");
+          }
+        } else {
+          setMetamaskAddress(null);
+        }
+      };
+
+      const handleChainChanged = () => {
+        window.location.reload();
+      };
+
+      window.ethereum.on("accountsChanged", handleAccountsChanged);
+      window.ethereum.on("chainChanged", handleChainChanged);
+
+      return () => {
+        window.ethereum.removeListener("accountsChanged", handleAccountsChanged);
+        window.ethereum.removeListener("chainChanged", handleChainChanged);
+      };
+    }
+  }, []);
+
   const connectMetaMask = async () => {
     if (!window.ethereum) {
       alert("Ekstensi MetaMask tidak terdeteksi di browser ini. Menggunakan Mode Simulasi Wallet Hardhat Lokal.");
@@ -211,6 +244,14 @@ export default function App() {
       const accounts = await provider.send("eth_requestAccounts", []);
       if (accounts.length > 0) {
         setMetamaskAddress(accounts[0]);
+        const addr = accounts[0].toLowerCase();
+        if (addr === ROLE_ACCOUNTS.curator.address.toLowerCase()) {
+          setSelectedRole("curator");
+        } else if (addr === ROLE_ACCOUNTS.admin.address.toLowerCase()) {
+          setSelectedRole("admin");
+        } else {
+          setSelectedRole("visitor");
+        }
       }
     } catch (err) {
       alert("Penolakan koneksi wallet oleh pengguna: " + err.message);
@@ -414,11 +455,20 @@ export default function App() {
     let blockNumber = 12 + editions.length;
 
     try {
-      const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
-      const signer = await provider.getSigner(selectedRole === "admin" ? 0 : 1);
-      const contract = new ethers.Contract(contractData.address, contractData.abi, signer);
+      let contract;
+      let recipient = currentAccount.address;
+      if (window.ethereum && metamaskAddress) {
+        const browserProvider = new ethers.BrowserProvider(window.ethereum);
+        const signer = await browserProvider.getSigner();
+        contract = new ethers.Contract(contractData.address, contractData.abi, signer);
+        recipient = await signer.getAddress();
+      } else {
+        const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+        const signer = await provider.getSigner(selectedRole === "admin" ? 0 : 1);
+        contract = new ethers.Contract(contractData.address, contractData.abi, signer);
+      }
       const tx = await contract.mintArtifactEdition(
-        currentAccount.address,
+        recipient,
         curatorForm.artifactCode.trim(),
         curatorForm.finalCategory,
         ipfsBundle.token_uri,
@@ -428,8 +478,17 @@ export default function App() {
       txHash = receipt.hash;
       gasUsed = receipt.gasUsed.toString();
       blockNumber = receipt.blockNumber;
-    } catch {
-      // Fallback ke state kontrak lokal yang tersinkronisasi jika daemon node tidak berjalan
+    } catch (err) {
+      if (err.code === "ACTION_REJECTED" || err.message?.includes("rejected")) {
+        setMintLoading(false);
+        setTxStatus({
+          success: false,
+          title: "Transaksi Dibatalkan oleh Pengguna di MetaMask",
+          message: "Tanda tangan transaksi ditolak pada ekstensi MetaMask.",
+        });
+        return;
+      }
+      console.warn("Fallback tx:", err);
     }
 
     const catLabels = {
@@ -520,7 +579,37 @@ export default function App() {
     const parent = versionModal;
     const nextVer = parent.version + 1;
     const newTokenId = editions.length + 1;
-    const newTxHash = "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+    let newTxHash = "0x" + Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+    let gasUsed = "196450";
+    const newMetadataURI = `ipfs://QmRevised${parent.artifactCode.replace("-", "")}V${nextVer}Metadata`;
+    const newContentHash = parent.contentHash;
+
+    try {
+      let contract;
+      if (window.ethereum && metamaskAddress) {
+        const browserProvider = new ethers.BrowserProvider(window.ethereum);
+        const signer = await browserProvider.getSigner();
+        contract = new ethers.Contract(contractData.address, contractData.abi, signer);
+      } else {
+        const provider = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+        const signer = await provider.getSigner(selectedRole === "admin" ? 0 : 1);
+        contract = new ethers.Contract(contractData.address, contractData.abi, signer);
+      }
+      const tx = await contract.publishNewCatalogVersion(
+        parent.tokenId,
+        newMetadataURI,
+        newContentHash
+      );
+      const receipt = await tx.wait();
+      newTxHash = receipt.hash;
+      gasUsed = receipt.gasUsed.toString();
+    } catch (err) {
+      if (err.code === "ACTION_REJECTED" || err.message?.includes("rejected")) {
+        alert("Penerbitan versi baru dibatalkan pada MetaMask.");
+        return;
+      }
+      console.warn("Fallback tx publish version:", err);
+    }
 
     const revisedEdition = {
       ...parent,
@@ -530,9 +619,9 @@ export default function App() {
       parentTokenId: parent.tokenId,
       publisher: currentAccount.address,
       description: newVersionDesc.trim(),
-      metadataURI: `ipfs://QmRevised${parent.artifactCode.replace("-", "")}V${nextVer}Metadata`,
+      metadataURI: newMetadataURI,
       txHash: newTxHash,
-      gasUsed: "196450",
+      gasUsed: gasUsed,
     };
 
     setEditions((prev) => [revisedEdition, ...prev]);
