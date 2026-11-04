@@ -1,0 +1,51 @@
+{
+  "name": "Mandau Pusaka Dayak Kenyah Berukir Enggang",
+  "description": "Mandau asli dengan bilah besi bertatahkan ornamen kuningan motif sulur dan mata kalung. Hulu terbuat dari tanduk rusa berukir paruh burung Enggang, dilengkapi kumpang kayu berbalut anyaman rotan dan pisau langgei.",
+  "image": "ipfs://QmeAmAfRsgw37Dwc1SR25exJaKd9sBBNu1guv62SjNt7at",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/QmeAmAfRsgw37Dwc1SR25exJaKd9sBBNu1guv62SjNt7at",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/MND-7924",
+  "artifact_code": "MND-7924",
+  "final_category": "senjata_tradisional",
+  "creator": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "source_and_license": "CC-BY-SA 4.0 / Arsip Kuratorial Terbuka Museum Mulawarman & Tropenmuseum GLAM",
+  "era_and_origin": "Abad ke-19 (c. 1880) — Hulu Sungai Mahakam, Kalimantan Timur",
+  "metadata_version": 1,
+  "parent_token_id": 0,
+  "media_cid": "QmeAmAfRsgw37Dwc1SR25exJaKd9sBBNu1guv62SjNt7at",
+  "media_raw_sha256": "058fa3259a850e912e8a3daeb968181607b9b19e795e1089f6ed4f8b648cb6ff",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "senjata_tradisional",
+    "confidence": 1.0,
+    "was_corrected_by_curator": false,
+    "inference_report_cid": "QmP8nLAmrup1djFL71fbK8qfcMWgS2sEi23id46ipb6of6",
+    "inference_report_uri": "ipfs://QmP8nLAmrup1djFL71fbK8qfcMWgS2sEi23id46ipb6of6"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "MND-7924"
+    },
+    {
+      "trait_type": "Category",
+      "value": "senjata_tradisional"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Abad ke-19 (c. 1880) — Hulu Sungai Mahakam, Kalimantan Timur"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v1"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Arsip Kuratorial Terbuka Museum Mulawarman & Tropenmuseum GLAM"
+    }
+  ],
+  "frozen_at": "2026-11-03 22:59:02"
+}
