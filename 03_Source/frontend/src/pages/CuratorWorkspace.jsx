@@ -46,7 +46,7 @@ export function CuratorWorkspace({
 
   // Step 2 Form State
   const [draftForm, setDraftForm] = useState({
-    artifact_code: 'MND-002',
+    artifact_code: 'MND-005',
     name: '',
     final_category: 'senjata_tradisional',
     era_and_origin: '',
@@ -54,6 +54,33 @@ export function CuratorWorkspace({
     description: '',
     creator_or_curator: `Kurator Museum Mulawarman (${shortenHex(walletAddress, 6, 4)})`,
   })
+
+  // Logika Pencegahan Duplikasi Kode Artefak (Tema P2)
+  const duplicateEdition = editions?.find(
+    (ed) =>
+      ed.artifactCode?.trim().toLowerCase() === draftForm.artifact_code?.trim().toLowerCase() &&
+      Number(ed.version || 1) === 1
+  )
+  const isDuplicateCode = Boolean(duplicateEdition)
+
+  const generateUniqueArtifactCode = (cat = draftForm.final_category) => {
+    const prefixMap = {
+      senjata_tradisional: 'MND',
+      keramik_kuno: 'KRM',
+      topeng_tradisional: 'TPG',
+    }
+    const prefix = prefixMap[cat] || 'ART'
+    const existingNums =
+      editions
+        ?.map((e) => {
+          const m = e.artifactCode?.match(new RegExp(`^${prefix}-(\\d+)`, 'i'))
+          return m ? parseInt(m[1], 10) : 0
+        })
+        .filter(Boolean) || []
+    const nextNum = (existingNums.length > 0 ? Math.max(...existingNums) : 0) + 1
+    const newCode = `${prefix}-${String(nextNum).padStart(3, '0')}`
+    setDraftForm((prev) => ({ ...prev, artifact_code: newCode, final_category: cat }))
+  }
 
   // Step 3 IPFS & Mint State
   const [pinning, setPinning] = useState(false)
@@ -139,10 +166,27 @@ export function CuratorWorkspace({
       const data = await onRunPrediction(file, simulate503)
       setPredictionResult(data)
       if (data?.suggested_draft) {
+        const cat = data.suggested_draft.category || data.predicted_category || 'senjata_tradisional'
+        const prefixMap = {
+          senjata_tradisional: 'MND',
+          keramik_kuno: 'KRM',
+          topeng_tradisional: 'TPG',
+        }
+        const prefix = prefixMap[cat] || 'ART'
+        const existingNums =
+          editions
+            ?.map((e) => {
+              const m = e.artifactCode?.match(new RegExp(`^${prefix}-(\\d+)`, 'i'))
+              return m ? parseInt(m[1], 10) : 0
+            })
+            .filter(Boolean) || []
+        const nextNum = (existingNums.length > 0 ? Math.max(...existingNums) : 0) + 1
+        const autoCode = `${prefix}-${String(nextNum).padStart(3, '0')}`
+
         setDraftForm({
-          artifact_code: data.suggested_draft.artifact_code || 'ART-005',
+          artifact_code: autoCode,
           name: data.suggested_draft.name || '',
-          final_category: data.suggested_draft.category || data.predicted_category,
+          final_category: cat,
           era_and_origin: data.suggested_draft.era_and_origin || '',
           source_and_license:
             data.suggested_draft.source_and_license ||
@@ -546,13 +590,57 @@ export function CuratorWorkspace({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div className="space-y-1">
-                  <label className="font-medium text-zinc-400">Kode Registrasi Artefak</label>
+                  <div className="flex items-center justify-between">
+                    <label className="font-medium text-zinc-400">Kode Registrasi Artefak</label>
+                    <button
+                      type="button"
+                      onClick={() => generateUniqueArtifactCode(draftForm.final_category)}
+                      className="text-[11px] text-sky-400 hover:text-sky-300 font-mono transition cursor-pointer flex items-center gap-1"
+                      title="Hitung dan masukkan kode unik berikutnya berdasarkan kategori"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Generate Kode Baru</span>
+                    </button>
+                  </div>
                   <input
                     type="text"
                     value={draftForm.artifact_code}
-                    onChange={(e) => setDraftForm({ ...draftForm, artifact_code: e.target.value })}
-                    className="w-full rounded-md bg-zinc-900 border border-zinc-800 px-3 py-1.5 font-mono text-zinc-100"
+                    onChange={(e) => setDraftForm({ ...draftForm, artifact_code: e.target.value.toUpperCase() })}
+                    className={cn(
+                      "w-full rounded-md bg-zinc-900 border px-3 py-1.5 font-mono text-zinc-100 transition-colors uppercase",
+                      isDuplicateCode ? "border-rose-500 focus:ring-1 focus:ring-rose-500 text-rose-300 bg-rose-950/20" : "border-zinc-800"
+                    )}
+                    placeholder="Contoh: MND-005, KRM-003"
                   />
+                  {isDuplicateCode && (
+                    <div className="flex items-start gap-2 p-2.5 rounded-md bg-rose-950/50 border border-rose-800/80 text-[11px] text-rose-300 mt-1">
+                      <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                      <div className="space-y-1">
+                        <p className="font-semibold text-rose-200">
+                          Duplikasi Kode Terdeteksi: "{draftForm.artifact_code}"
+                        </p>
+                        <p className="text-[10px] text-zinc-300 leading-relaxed">
+                          Kode ini sudah terdaftar pada <strong>Token #{duplicateEdition.tokenId} ({duplicateEdition.name})</strong>. Sesuai aturan Smart Contract Tema P2, kode awal v1 wajib unik.
+                        </p>
+                        <div className="flex items-center gap-2 pt-0.5">
+                          <button
+                            type="button"
+                            onClick={() => generateUniqueArtifactCode(draftForm.final_category)}
+                            className="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-[10px] font-medium transition cursor-pointer"
+                          >
+                            Ganti ke Kode Baru Unik
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onTabChange('versioning')}
+                            className="text-[10px] text-rose-400 underline hover:text-rose-300 cursor-pointer"
+                          >
+                            Atau Buat Revisi (v1 → v2)
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-1">
@@ -613,8 +701,17 @@ export function CuratorWorkspace({
                 <Button variant="outline" size="sm" onClick={() => setWizardStep(1)}>
                   Kembali
                 </Button>
-                <Button variant="default" size="sm" onClick={() => setWizardStep(3)}>
-                  <span>Setujui &amp; Lanjut ke Step 3</span>
+                <Button
+                  variant="default"
+                  size="sm"
+                  disabled={isDuplicateCode || !draftForm.artifact_code.trim()}
+                  onClick={() => {
+                    if (isDuplicateCode) return
+                    setWizardStep(3)
+                  }}
+                  title={isDuplicateCode ? "Harap ganti kode artefak yang duplikat terlebih dahulu" : "Lanjut ke tahap IPFS & Minting"}
+                >
+                  <span>{isDuplicateCode ? "Kode Duplikat (Ganti Kode)" : "Setujui & Lanjut ke Step 3"}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </Button>
               </div>

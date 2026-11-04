@@ -227,6 +227,10 @@ export function VisitorWorkspace({
                       src={ed.imageUrl}
                       alt={ed.name}
                       className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = `/api/sample-image/${ed.category}/${ed.category}_016.jpg`;
+                      }}
                     />
                     <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                       <Badge variant="secondary" className="text-[10px]">Token #{ed.tokenId}</Badge>
@@ -693,7 +697,15 @@ export function VisitorWorkspace({
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
             <div className="md:col-span-5 space-y-2">
               <div className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-900 h-52">
-                <img src={selectedEdition.imageUrl} alt={selectedEdition.name} className="w-full h-full object-cover" />
+                <img
+                  src={selectedEdition.imageUrl}
+                  alt={selectedEdition.name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = `/api/sample-image/${selectedEdition.category}/${selectedEdition.category}_016.jpg`;
+                  }}
+                />
               </div>
               <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 space-y-1 text-[11px]">
                 <div className="flex justify-between">

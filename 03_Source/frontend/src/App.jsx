@@ -218,29 +218,60 @@ export default function App() {
     ).join('')}`
     let gasUsed = '412890'
 
+    const rawHash =
+      pinnedBundle.content_hash ||
+      pinnedBundle.solidity_content_hash_bytes32 ||
+      (pinnedBundle.media_pin?.raw_file_sha256 ? '0x' + pinnedBundle.media_pin.raw_file_sha256 : '0x6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b')
+
     try {
       if (networkMode === 'localhost') {
-        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-        const signer = await provider.getSigner(1) // Curator account
-        const contract = new ethers.Contract(
-          NETWORK_CONFIGS.localhost.contractAddress,
-          contractData.abi,
-          signer
+        let contract
+        if (walletMode === 'metamask' && window.ethereum) {
+          const browserProvider = new ethers.BrowserProvider(window.ethereum)
+          const signer = await browserProvider.getSigner()
+          contract = new ethers.Contract(
+            NETWORK_CONFIGS.localhost.contractAddress,
+            contractData.abi,
+            signer
+          )
+        } else {
+          const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+          const signer = await provider.getSigner(1) // Curator account
+          contract = new ethers.Contract(
+            NETWORK_CONFIGS.localhost.contractAddress,
+            contractData.abi,
+            signer
+          )
+        }
+        const cleanCode = draftForm.artifact_code.trim()
+        const isDuplicate = editions.some(
+          (ed) =>
+            ed.artifactCode?.trim().toLowerCase() === cleanCode.toLowerCase() &&
+            Number(ed.version || 1) === 1
         )
+        if (isDuplicate) {
+          throw new Error(
+            `Transaksi Ditolak Smart Contract: DuplicateArtifactCode("${cleanCode}"). Kode koleksi ini sudah pernah terdaftar pada edisi perdana (v1). Silakan gunakan kode unik atau gunakan fitur Revisi Versi (v1 -> v2).`
+          )
+        }
+
         const tx = await contract.mintArtifactEdition(
           walletAddress,
-          `${draftForm.artifact_code}-${nextTokenId}`,
+          cleanCode,
           draftForm.name,
           draftForm.final_category,
           pinnedBundle.token_uri,
-          pinnedBundle.solidity_content_hash_bytes32
+          rawHash
         )
         const receipt = await tx.wait()
         txHash = receipt.hash
         gasUsed = receipt.gasUsed.toString()
       }
-    } catch {
-      // If local Hardhat node isn't running, deterministic state receipt is used
+    } catch (err) {
+      if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
+        throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
+      }
+      console.warn('Fallback state used:', err)
     }
 
     const newEdition = {
@@ -259,7 +290,7 @@ export default function App() {
       metadataURI: pinnedBundle.token_uri,
       mediaCid: pinnedBundle.media_pin?.cid,
       metadataCid: pinnedBundle.metadata_pin?.cid,
-      contentHash: pinnedBundle.solidity_content_hash_bytes32,
+      contentHash: rawHash,
       imageUrl: predictionResult.image_base64,
       txHash,
       gasUsed,
