@@ -1,7 +1,7 @@
 {
   "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
   "chainId": 31337,
-  "networkName": "localhost",
+  "networkName": "hardhat",
   "roles": {
     "admin": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
     "curator": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
@@ -9,31 +9,31 @@
   },
   "gasObservations": {
     "mint_edition_1_MND001": {
-      "txHash": "0x45659dc19c79118773cf61bfc696972cfb8a8e8fb2a27d448da8e59979d9bf83",
+      "txHash": "0x22b41ecf8e6706df5373dcfef4ac11f488e3db9c5ff0461584508f3aaa5201ca",
       "blockNumber": 2,
       "gasUsed": "442493",
       "note": "Mint edisi perdana (inisialisasi storage mapping kode artefak & pemilik)"
     },
     "mint_edition_2_KRM001": {
-      "txHash": "0x352309a3a519d5ad5406c19af6a4ff97264f74aebdcfed9067f1db16a509f95d",
+      "txHash": "0xa6e4db06b32895f48e5ae00e727293a9647d50d7e859caee06dc486f9c68a518",
       "blockNumber": 3,
       "gasUsed": "408221",
       "note": "Mint edisi kedua (biaya warm storage counter _nextTokenId lebih rendah)"
     },
     "mint_edition_3_TPG001": {
-      "txHash": "0x5b15e64ea01ddae1764eaba486b4c51d355c4ee35a8c79cb6a55d886bda897d0",
+      "txHash": "0x39864c93b79436401610889afdbe9480c07d6e2194703150259680849e258650",
       "blockNumber": 4,
       "gasUsed": "408269",
       "note": "Mint edisi ketiga"
     },
     "publish_catalog_version_v2": {
-      "txHash": "0x9fef81e908aec8ec6e4a2d2a90a784008125860763ce6140c54d79e9a0f90273",
+      "txHash": "0xece40d0ffaed2a99d49f7b7a07741d7327e08470b90feac90994d6b9efca05f0",
       "blockNumber": 5,
       "gasUsed": "394259",
       "note": "Penerbitan versi katalog baru (v2) merujuk parentTokenId=1 tanpa menimpa versi 1"
     },
     "transfer_edition_token_1": {
-      "txHash": "0x79f5fc4bd4907fda9f6836afdbc728acf296905ac32568feddaac1054dafa12b",
+      "txHash": "0x7061dbe15e4e1830cb9c5f82b2d4a2866903945dc4c3aff61c0f9c8ab0c6d51a",
       "blockNumber": 6,
       "gasUsed": "59830",
       "note": "Transfer kepemilikan token ERC-721 standar tanpa menulis ulang string metadataURI"
