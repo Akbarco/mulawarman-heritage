@@ -103,7 +103,7 @@ export function VisitorWorkspace({
         caller: walletAddress,
         roleStatus: 'authorizedCurators[caller] == false',
         evmResult: 'REVERTED',
-        errorSignature: `UnauthorizedCurator("${walletAddress}")`,
+        errorSignature: `NotAuthorizedCurator("${walletAddress}")`,
         explanation:
           'Smart contract MulawarmanArtifactNFT menolak panggilan secara deterministik karena alamat Pengunjung tidak terdaftar di mapping authorizedCurators.',
       })
@@ -571,7 +571,7 @@ export function VisitorWorkspace({
                 >
                   {editions.map((ed) => (
                     <option key={ed.tokenId} value={ed.tokenId}>
-                      Token #{ed.tokenId} ({ed.artifactCode}) — CID: {shortenHex(ed.metadataCid, 10, 6)}
+                      Token #{ed.tokenId} ({ed.artifactCode}) — CID: {shortenHex(ed.mediaCid || ed.metadataCid, 10, 6)}
                     </option>
                   ))}
                 </select>
@@ -581,7 +581,7 @@ export function VisitorWorkspace({
                 <div className="bg-zinc-900/60 border border-zinc-800 rounded-md p-3 space-y-1.5 text-xs font-mono">
                   <div className="flex justify-between">
                     <span className="text-zinc-500">Metadata CID:</span>
-                    <span className="text-zinc-300">{shortenHex(selectedVerifyEdition.metadataCid, 12, 8)}</span>
+                    <span className="text-zinc-300">{shortenHex(selectedVerifyEdition.mediaCid || selectedVerifyEdition.metadataCid, 12, 8)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-zinc-500">On-Chain Hash:</span>
@@ -595,7 +595,7 @@ export function VisitorWorkspace({
                   variant="default"
                   size="sm"
                   disabled={verifyingCid}
-                  onClick={() => selectedVerifyEdition && onVerifyCid(selectedVerifyEdition.metadataCid, false, false)}
+                  onClick={() => selectedVerifyEdition && onVerifyCid(selectedVerifyEdition.mediaCid || selectedVerifyEdition.metadataCid, false, false)}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                   Verifikasi Normal
@@ -604,7 +604,7 @@ export function VisitorWorkspace({
                   variant="secondary"
                   size="sm"
                   disabled={verifyingCid}
-                  onClick={() => selectedVerifyEdition && onVerifyCid(selectedVerifyEdition.metadataCid, true, false)}
+                  onClick={() => selectedVerifyEdition && onVerifyCid(selectedVerifyEdition.mediaCid || selectedVerifyEdition.metadataCid, true, false)}
                 >
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
                   Simulasi Manipulasi 1-Byte
@@ -613,7 +613,7 @@ export function VisitorWorkspace({
                   variant="outline"
                   size="sm"
                   disabled={verifyingCid}
-                  onClick={() => selectedVerifyEdition && onVerifyCid(selectedVerifyEdition.metadataCid, false, true)}
+                  onClick={() => selectedVerifyEdition && onVerifyCid(selectedVerifyEdition.mediaCid || selectedVerifyEdition.metadataCid, false, true)}
                 >
                   <XCircle className="w-3.5 h-3.5 text-rose-400" />
                   Simulasi Unpinned

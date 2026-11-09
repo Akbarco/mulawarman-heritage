@@ -195,6 +195,9 @@ export default function App() {
     formData.append('svm_prediction', payload.svm_prediction || '')
     formData.append('metadata_version', String(payload.metadata_version || 1))
     formData.append('parent_token_id', String(payload.parent_token_id || 0))
+    if (payload.existing_media_cid) {
+      formData.append('existing_media_cid', payload.existing_media_cid)
+    }
     if (payload.image_base64) {
       formData.append('image_base64', payload.image_base64)
     }
@@ -221,40 +224,50 @@ export default function App() {
     const rawHash =
       pinnedBundle.content_hash ||
       pinnedBundle.solidity_content_hash_bytes32 ||
-      (pinnedBundle.media_pin?.raw_file_sha256 ? '0x' + pinnedBundle.media_pin.raw_file_sha256 : '0x6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b')
+      (pinnedBundle.media_pin?.raw_file_sha256
+        ? '0x' + pinnedBundle.media_pin.raw_file_sha256
+        : '0x058fa3259a850e912e8a3daeb968181607b9b19e795e1089f6ed4f8b648cb6ff')
+
+    const cleanCode = draftForm.artifact_code.trim()
+    const isDuplicate = editions.some(
+      (ed) =>
+        ed.artifactCode?.trim().toLowerCase() === cleanCode.toLowerCase() &&
+        Number(ed.version || 1) === 1
+    )
+    if (isDuplicate) {
+      throw new Error(
+        `Transaksi Ditolak Smart Contract: DuplicateArtifactCode("${cleanCode}"). Kode koleksi ini sudah pernah terdaftar pada edisi perdana (v1). Silakan gunakan kode unik atau gunakan fitur Revisi Versi (v1 -> v2).`
+      )
+    }
 
     try {
-      if (networkMode === 'localhost') {
-        let contract
-        if (walletMode === 'metamask' && window.ethereum) {
-          const browserProvider = new ethers.BrowserProvider(window.ethereum)
-          const signer = await browserProvider.getSigner()
-          contract = new ethers.Contract(
-            NETWORK_CONFIGS.localhost.contractAddress,
-            contractData.abi,
-            signer
-          )
-        } else {
-          const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-          const signer = await provider.getSigner(1) // Curator account
-          contract = new ethers.Contract(
-            NETWORK_CONFIGS.localhost.contractAddress,
-            contractData.abi,
-            signer
-          )
-        }
-        const cleanCode = draftForm.artifact_code.trim()
-        const isDuplicate = editions.some(
-          (ed) =>
-            ed.artifactCode?.trim().toLowerCase() === cleanCode.toLowerCase() &&
-            Number(ed.version || 1) === 1
+      const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
+      if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+        const browserProvider = new ethers.BrowserProvider(window.ethereum)
+        const signer = await browserProvider.getSigner()
+        const contract = new ethers.Contract(
+          activeNetwork.contractAddress,
+          contractData.abi,
+          signer
         )
-        if (isDuplicate) {
-          throw new Error(
-            `Transaksi Ditolak Smart Contract: DuplicateArtifactCode("${cleanCode}"). Kode koleksi ini sudah pernah terdaftar pada edisi perdana (v1). Silakan gunakan kode unik atau gunakan fitur Revisi Versi (v1 -> v2).`
-          )
-        }
-
+        const tx = await contract.mintArtifactEdition(
+          walletAddress,
+          cleanCode,
+          draftForm.final_category,
+          pinnedBundle.token_uri,
+          rawHash
+        )
+        const receipt = await tx.wait()
+        txHash = receipt.hash
+        gasUsed = receipt.gasUsed.toString()
+      } else if (networkMode === 'localhost') {
+        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+        const signer = await provider.getSigner(1) // Curator account
+        const contract = new ethers.Contract(
+          NETWORK_CONFIGS.localhost.contractAddress,
+          contractData.abi,
+          signer
+        )
         const tx = await contract.mintArtifactEdition(
           walletAddress,
           cleanCode,
@@ -270,12 +283,17 @@ export default function App() {
       if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
         throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
       }
+      if (walletMode === 'metamask') {
+        throw new Error(
+          `Transaksi On-Chain Ditolak: ${err.shortMessage || err.reason || err.message}`
+        )
+      }
       console.warn('Fallback state used:', err)
     }
 
     const newEdition = {
       tokenId: nextTokenId,
-      artifactCode: draftForm.artifact_code,
+      artifactCode: cleanCode,
       name: draftForm.name,
       category: draftForm.final_category,
       categoryLabel: CATEGORY_LABELS[draftForm.final_category] || draftForm.final_category,
@@ -301,7 +319,7 @@ export default function App() {
     return newEdition
   }
 
-  // Publish New Catalog Version (v1 -> v2)
+  // Publish New Catalog Version (v1 -> v2+)
   const handlePublishNewVersion = async ({ parentEdition, revisionNotes, revisionEra }) => {
     const nextVersion = (parentEdition.version || 1) + 1
     const nextTokenId = editions.length + 1
@@ -319,43 +337,49 @@ export default function App() {
       svm_prediction: parentEdition.category,
       metadata_version: nextVersion,
       parent_token_id: parentEdition.tokenId,
+      existing_media_cid: parentEdition.mediaCid,
     }).catch(() => ({
       token_uri: `ipfs://QmMulawarmanRevisionV${nextVersion}Token${nextTokenId}`,
       metadata_pin: { cid: `QmMulawarmanRevisionV${nextVersion}Token${nextTokenId}` },
       media_pin: { cid: parentEdition.mediaCid },
-      solidity_content_hash_bytes32:
-        '0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+      content_hash: parentEdition.contentHash,
+      solidity_content_hash_bytes32: parentEdition.contentHash,
     }))
 
     let txHash = '0x9fef81e908aec8ec6e4a2d2a90a784008125860763ce6140c54d79e9a0f90273'
     let gasUsed = '394259'
+    const rawV2Hash =
+      bundle.content_hash ||
+      bundle.solidity_content_hash_bytes32 ||
+      parentEdition.contentHash
 
     try {
-      if (networkMode === 'localhost') {
-        let contract
-        if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
-          const browserProvider = new ethers.BrowserProvider(window.ethereum)
-          const signer = await browserProvider.getSigner()
-          contract = new ethers.Contract(
-            NETWORK_CONFIGS.localhost.contractAddress,
-            contractData.abi,
-            signer
-          )
-        } else {
-          const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-          const signer = await provider.getSigner(1) // Curator account
-          contract = new ethers.Contract(
-            NETWORK_CONFIGS.localhost.contractAddress,
-            contractData.abi,
-            signer
-          )
-        }
-
-        const rawV2Hash =
-          bundle.solidity_content_hash_bytes32 ||
-          bundle.content_hash ||
-          '0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'
-
+      const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
+      if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+        const browserProvider = new ethers.BrowserProvider(window.ethereum)
+        const signer = await browserProvider.getSigner()
+        const contract = new ethers.Contract(
+          activeNetwork.contractAddress,
+          contractData.abi,
+          signer
+        )
+        const tx = await contract.publishNewCatalogVersion(
+          parentEdition.tokenId,
+          parentEdition.owner || walletAddress,
+          bundle.token_uri,
+          rawV2Hash
+        )
+        const receipt = await tx.wait()
+        txHash = receipt.hash
+        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '394259'
+      } else if (networkMode === 'localhost') {
+        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+        const signer = await provider.getSigner(1) // Curator account
+        const contract = new ethers.Contract(
+          NETWORK_CONFIGS.localhost.contractAddress,
+          contractData.abi,
+          signer
+        )
         const tx = await contract.publishNewCatalogVersion(
           parentEdition.tokenId,
           parentEdition.owner || walletAddress,
@@ -369,6 +393,11 @@ export default function App() {
     } catch (err) {
       if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
         throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
+      }
+      if (walletMode === 'metamask') {
+        throw new Error(
+          `Transaksi Revisi Katalog Ditolak: ${err.shortMessage || err.reason || err.message}`
+        )
       }
       console.warn('Fallback on-chain publish v2 ke simulasi state:', err)
     }
@@ -389,7 +418,7 @@ export default function App() {
       metadataURI: bundle.token_uri,
       mediaCid: parentEdition.mediaCid,
       metadataCid: bundle.metadata_pin?.cid,
-      contentHash: bundle.solidity_content_hash_bytes32 || '0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+      contentHash: rawV2Hash,
       imageUrl: parentEdition.imageUrl,
       txHash,
       gasUsed,
@@ -443,7 +472,7 @@ export default function App() {
             `Gagal transfer on-chain: Dompet MetaMask Anda bukan pemilik sah (owner) dari Token #${tokenId} di smart contract.`
           )
         }
-        console.warn('Fallback on-chain transfer ke simulasi state:', err)
+        throw new Error(`Gagal transfer on-chain: ${err.shortMessage || err.reason || err.message}`)
       }
     }
 
@@ -506,7 +535,7 @@ export default function App() {
           text: data.answer || 'Maaf, terjadi kendala saat mengambil jawaban.',
           isOutOfDomain: Boolean(data.is_out_of_domain),
           retrievalScore: data.retrieval_score,
-          citations: data.citations || [],
+          citations: data.citations || data.retrieved_docs || [],
         },
       ])
     } catch {
@@ -523,8 +552,42 @@ export default function App() {
     }
   }
 
-  // Admin Toggle Curator Authorization
+  // Admin Toggle Curator Authorization (On-Chain + Registry State)
   const handleToggleCuratorAuth = async (address, status, label = 'Kurator Baru') => {
+    try {
+      const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
+      if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+        const browserProvider = new ethers.BrowserProvider(window.ethereum)
+        const signer = await browserProvider.getSigner()
+        const contract = new ethers.Contract(
+          activeNetwork.contractAddress,
+          contractData.abi,
+          signer
+        )
+        const tx = await contract.setCurator(address, status)
+        await tx.wait()
+      } else if (networkMode === 'localhost') {
+        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+        const signer = await provider.getSigner(0) // Admin deployer account
+        const contract = new ethers.Contract(
+          NETWORK_CONFIGS.localhost.contractAddress,
+          contractData.abi,
+          signer
+        )
+        const tx = await contract.setCurator(address, status)
+        await tx.wait()
+      }
+    } catch (err) {
+      if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
+        throw new Error('Transaksi otorisasi kurator dibatalkan di MetaMask oleh pengguna.')
+      }
+      if (walletMode === 'metamask') {
+        throw new Error(
+          `Gagal mengubah otorisasi kurator on-chain: ${err.shortMessage || err.reason || err.message}`
+        )
+      }
+    }
+
     setCuratorRegistry((prev) => {
       const exists = prev.some((x) => x.address.toLowerCase() === address.toLowerCase())
       if (exists) {
@@ -534,7 +597,7 @@ export default function App() {
       }
       return [...prev, { label, address, authorized: status }]
     })
-    return { mode: 'On-Chain setCuratorAuthorization' }
+    return { mode: 'On-Chain setCurator' }
   }
 
   // Render Dedicated Login Portal if activeRole === 'login'
@@ -554,6 +617,9 @@ export default function App() {
   }
 
   const currentTabs = ROLE_TABS[activeRole] || ROLE_TABS.visitor
+  const isWalletAuthorizedCurator = curatorRegistry.some(
+    (c) => c.address.toLowerCase() === walletAddress?.toLowerCase() && c.authorized
+  )
 
   return (
     <DashboardShell
@@ -593,7 +659,7 @@ export default function App() {
           editions={editions}
           catalogSamples={catalogSamples}
           walletAddress={walletAddress}
-          isAuthorizedCurator={true}
+          isAuthorizedCurator={isWalletAuthorizedCurator}
           onRunPrediction={handleRunPrediction}
           onPinToIpfs={handlePinToIpfs}
           onMintNft={handleMintNft}
