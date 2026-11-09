@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentasi 10 Slide — MulawarmanHeritage (Tema P2)</title>
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --card: #FFFFFF;
+      --dark: #18181B;
+      --orange: #EA580C;
+      --emerald: #10B981;
+      --border: #EAECEF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      padding: 32px;
+      line-height: 1.5;
+    }
+    .header-bar {
+      max-width: 1120px;
+      margin: 0 auto 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px 24px;
+      border-radius: 999px;
+    }
+    .slide-deck {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      gap: 28px;
+    }
+    .slide {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+    .slide-num {
+      display: inline-block;
+      background: var(--dark);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .slide h2 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    .slide p {
+      color: #52525B;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .box {
+      background: #F8F9FA;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .box.orange {
+      background: linear-gradient(135deg, #F97316, #EA580C);
+      color: #fff;
+      border: none;
+    }
+    .box.orange p { color: rgba(255,255,255,0.9); }
+    .box h4 { font-size: 15px; margin-bottom: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th { background: #F8F9FA; color: #71717A; font-size: 11px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <div><strong>MulawarmanHeritage</strong> — Dek Presentasi Sidang Proyek Terpadu (10 Halaman)</div>
+    <div style="font-size:12px;color:#71717A;">Tema P2: Museum Digital Terpadu (ML + DL + Blockchain)</div>
+  </div>
+
+  <div class="slide-deck">
+    <section class="slide">
+      <span class="slide-num">SLIDE 01 / 10</span>
+      <h2>MulawarmanHeritage: Museum Digital Terpadu Berbasis AI &amp; Blockchain</h2>
+      <p>Integrasi Klasifikasi Visi CNN MobileNetV2 &amp; SVM, Pemandu Dialog RAG Anti-Halusinasi, dan Sertifikasi Koleksi NFT ERC-721 Berantai.</p>
+      <div class="grid-3">
+        <div class="box orange"><h4>Machine Learning Klasik</h4><p>Ekstraksi Fitur Warna HSV/RGB &amp; Tekstur GLCM + Pembanding Baseline KNN (63,6%) &amp; SVM RBF (81,8%).</p></div>
+        <div class="box"><h4>Deep Learning &amp; RAG</h4><p>Transfer Learning MobileNetV2 Fine-Tuned (100% Test Acc) + Pemandu RAG 21 Dokumen Kuratorial.</p></div>
+        <div class="box"><h4>Smart Contract ERC-721</h4><p>Pencatatan Digest SHA-256 &amp; CID IPFS, Kontrol Akses Kurator, dan Silsilah Versi v1 -&gt; v2.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 02 / 10</span>
+      <h2>Latar Belakang Masalah &amp; Solusi Rekayasa</h2>
+      <div class="grid-3">
+        <div class="box"><h4>1. Katalogisasi Lambat</h4><p>Identifikasi awal ratusan artefak secara manual memakan waktu; diselesaikan dengan draf otomatis AI + Human-in-the-Loop Kurator.</p></div>
+        <div class="box"><h4>2. Risiko Halusinasi Informasi</h4><p>Chatbot generik sering mengarang fakta sejarah; diselesaikan dengan arsitektur RAG berbasis sitasi dokumen &amp; Guardrail Out-of-Domain.</p></div>
+        <div class="box"><h4>3. Manipulasi Arsip Digital</h4><p>Berkas gambar/metadata di server terpusat mudah diubah; diselesaikan dengan hash SHA-256 on-chain &amp; IPFS Content Addressing.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 03 / 10</span>
+      <h2>Arsitektur Multi-Role Web3 &amp; Pemisahan 3 Workspace</h2>
+      <div class="grid-3">
+        <div class="box"><h4>Workspace 1: Pengunjung &amp; Kolektor</h4><p>Eksplorasi galeri terverifikasi, tanya-jawab AI Museum Docent, transfer kepemilikan NFT ERC-721, serta verifikasi hash SHA-256 publik.</p></div>
+        <div class="box orange"><h4>Workspace 2: Kurator Resmi</h4><p>Bento Overview bergaya Finexy, 3-Step Guided Cataloging &amp; Minting Studio, serta manajer revisi katalog berantai (v1 -&gt; v2).</p></div>
+        <div class="box"><h4>Workspace 3: Admin &amp; Evaluator</h4><p>Manajemen izin wallet kurator (setCuratorAuthorization), pemisahan mode Local 31337 vs Sepolia 11155111, &amp; laboratorium evaluasi AI.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 04 / 10</span>
+      <h2>Pipeline Dataset &amp; Evaluasi Machine Learning Klasik</h2>
+      <p>Dataset 200 citra artefak dibagi secara stratified tanpa kebocoran data: 137 Train (68,5%), 30 Validation (15,0%), dan 33 Test (16,5%).</p>
+      <table>
+        <thead><tr><th>Model Klasifikasi</th><th>Fitur Masukan</th><th>Test Accuracy</th><th>Macro F1</th><th>Jumlah Error Uji</th></tr></thead>
+        <tbody>
+          <tr><td>Baseline KNN (k=5)</td><td>HSV Histogram + GLCM Texture</td><td>63,64%</td><td>0,6327</td><td>12 / 33 sampel</td></tr>
+          <tr><td>Baseline SVM (RBF Kernel)</td><td>HSV Histogram + GLCM Texture</td><td>81,82%</td><td>0,8217</td><td>6 / 33 sampel</td></tr>
+          <tr><td><strong>CNN MobileNetV2 (Fine-Tuned)</strong></td><td>Tensor RGB 224x224 Terstandarisasi</td><td><strong>100,00%</strong></td><td><strong>1,0000</strong></td><td><strong>0 / 33 sampel</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 05 / 10</span>
+      <h2>Eksperimen Terkontrol Deep Learning &amp; Analisis Error</h2>
+      <p>Perbandingan Frozen Backbone vs Fine-Tuned Top-4 Inverted Residual Blocks pada split yang identik:</p>
+      <div class="grid-3">
+        <div class="box"><h4>Frozen Backbone</h4><p>Val Acc Epoch 1: 73,33% | Waktu Latih: 79,86 dtk | Inferensi: 59,86 ms/citra.</p></div>
+        <div class="box orange"><h4>Fine-Tuned Top-4 Blocks</h4><p>Val Acc Epoch 1: 100,00% | Waktu Latih: 144,39 dtk | Inferensi: 67,15 ms/citra.</p></div>
+        <div class="box"><h4>Analisis Error SVM vs CNN</h4><p>SVM terkecoh pantulan cahaya latar pada keramik_kuno_020.jpg, sedangkan CNN mengenali geometri bentuk arca/guci secara utuh.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 06 / 10</span>
+      <h2>Pemandu Dialog RAG &amp; Evaluasi 10 Skenario</h2>
+      <p>Menghubungkan korpus pengetahuan kuratorial (21 dokumen) dan edisi NFT yang baru di-mint secara dinamis ke mesin tanya-jawab pengunjung.</p>
+      <div class="grid-3">
+        <div class="box"><h4>8 Skenario Kuratorial &amp; Lintas-Dokumen</h4><p>Menjawab sejarah Mandau, Guci Ming, Topeng Hudoq, dan cara verifikasi blockchain lengkap dengan sitasi kode dokumen.</p></div>
+        <div class="box"><h4>2 Skenario Out-of-Domain</h4><p>Menolak pertanyaan harga saham/kripto dan resep masakan secara aman ketika skor kemiripan &lt; ambang batas (0,14).</p></div>
+        <div class="box orange"><h4>Tingkat Kelulusan RAG</h4><p>10 dari 10 skenario lulus uji otomatis (Pass Rate: 100%).</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 07 / 10</span>
+      <h2>Desain Smart Contract ERC-721 &amp; Penyimpanan Hybrid IPFS</h2>
+      <div class="grid-3">
+        <div class="box"><h4>Hemat Gas (Off-Chain vs On-Chain)</h4><p>Citra &amp; JSON lengkap di-pin ke IPFS; kontrak hanya menyimpan metadataURI dan bytes32 contentHash (SHA-256).</p></div>
+        <div class="box"><h4>Kontrol Akses Kurator</h4><p>Modifier onlyCurator menolak transaksi dari wallet pengunjung dengan custom error UnauthorizedCurator(address).</p></div>
+        <div class="box"><h4>Versioning Berantai (v1 -&gt; v2)</h4><p>Fungsi publishNewCatalogVersion mencetak token revisi v2 dengan parentTokenId = 1 tanpa menimpa sejarah v1.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 08 / 10</span>
+      <h2>Verifikasi 6 Skenario Integrasi Lintas MK &amp; Audit Gas</h2>
+      <table>
+        <thead><tr><th>Operasi Smart Contract</th><th>Block</th><th>Gas Used</th><th>Keterangan</th></tr></thead>
+        <tbody>
+          <tr><td>mint_edition_1_MND001 (Genesis v1)</td><td>#2</td><td>442.493 gas</td><td>Inisialisasi storage mapping kode artefak &amp; pemilik</td></tr>
+          <tr><td>mint_edition_2_KRM001 &amp; #3 TPG001</td><td>#3 - #4</td><td>408.221 gas</td><td>Warm storage write pada counter token</td></tr>
+          <tr><td>publish_catalog_version_v2 (MND-001 v2)</td><td>#5</td><td>394.259 gas</td><td>Mencetak Token #4 merujuk parentTokenId = 1</td></tr>
+          <tr><td>transfer_edition_token_1 (ERC-721)</td><td>#6</td><td>59.830 gas</td><td>Memindahkan kepemilikan tanpa menulis ulang metadataURI</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 09 / 10</span>
+      <h2>Standar UI/UX Bagian 8C &amp; Usability Testing 3 Pengguna</h2>
+      <div class="grid-3">
+        <div class="box"><h4>4-Stage Process Stepper</h4><p>Menampilkan indikator eksplisit: 1. Menunggu Input -&gt; 2. Diproses AI -&gt; 3. Menunggu Tanda Tangan Wallet -&gt; 4. Terkonfirmasi On-Chain.</p></div>
+        <div class="box"><h4>Desain Bento Finexy/Fingoals</h4><p>Komponen modular shadcn/ui, micro-animation GSAP, dan 100% bebas emoji untuk keterbacaan tingkat profesional.</p></div>
+        <div class="box orange"><h4>Hasil Usability 3 Pengguna</h4><p>100% keberhasilan penyelesaian 3 tugas utama dengan rata-rata skor kepuasan 94,1 / 100.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="slide-num">SLIDE 10 / 10</span>
+      <h2>Kesimpulan &amp; Peta Jalan Pengembangan</h2>
+      <p>MulawarmanHeritage membuktikan bahwa sinergi Deep Learning (MobileNetV2 + RAG) dan Smart Contract ERC-721 mampu menciptakan ekosistem museum digital yang cerdas, transparan, dan tahan manipulasi.</p>
+    </section>
+  </div>
+</body>
+</html>

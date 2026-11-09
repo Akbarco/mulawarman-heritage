@@ -12,37 +12,37 @@
     "visitor_collector": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
   },
   "deploymentReceipt": {
-    "transactionHash": "0x4ba36269f6a3158695ff7227e54a549149cc27d817d3dd7270ed00c36a44effe",
+    "transactionHash": "0x5b390ba7304e6515673a75435f163c4177982ade04e93645a90fe9a90f9f12b4",
     "blockNumber": 1,
-    "gasUsed": "2063030"
+    "gasUsed": "2063018"
   },
   "gasObservations": {
     "mint_edition_1_MND001": {
-      "txHash": "0x27a782d39a79cc0d67f659ac8c7afebec60d6ccb015092893eb9258206bac819",
+      "txHash": "0x22b41ecf8e6706df5373dcfef4ac11f488e3db9c5ff0461584508f3aaa5201ca",
       "blockNumber": 2,
       "gasUsed": "442493",
       "note": "Mint edisi perdana (inisialisasi storage mapping kode artefak & pemilik)"
     },
     "mint_edition_2_KRM001": {
-      "txHash": "0x146cc8a3f81869033da5c421a0622042932d86eb75d22093370e5b5b5d405fe1",
+      "txHash": "0xa6e4db06b32895f48e5ae00e727293a9647d50d7e859caee06dc486f9c68a518",
       "blockNumber": 3,
       "gasUsed": "408221",
       "note": "Mint edisi kedua (biaya warm storage counter _nextTokenId lebih rendah)"
     },
     "mint_edition_3_TPG001": {
-      "txHash": "0x3580a4ea23c8089d7aa038139ecbc74fe97aa86be2c144b16c2deaa58964b02f",
+      "txHash": "0x39864c93b79436401610889afdbe9480c07d6e2194703150259680849e258650",
       "blockNumber": 4,
       "gasUsed": "408269",
       "note": "Mint edisi ketiga"
     },
     "publish_catalog_version_v2": {
-      "txHash": "0x2a379cce44a679b1586ef0e97132bb786fed48ce3f7fe8d663b1f7c7e65369aa",
+      "txHash": "0xece40d0ffaed2a99d49f7b7a07741d7327e08470b90feac90994d6b9efca05f0",
       "blockNumber": 5,
       "gasUsed": "394259",
       "note": "Penerbitan versi katalog baru (v2) merujuk parentTokenId=1 tanpa menimpa versi 1"
     },
     "transfer_edition_token_1": {
-      "txHash": "0x2d0251529feac034a4113f7db98da25c1a1616251a310178aecb6a76a583d086",
+      "txHash": "0x7061dbe15e4e1830cb9c5f82b2d4a2866903945dc4c3aff61c0f9c8ab0c6d51a",
       "blockNumber": 6,
       "gasUsed": "59830",
       "note": "Transfer kepemilikan token ERC-721 standar tanpa menulis ulang string metadataURI"
@@ -53,5 +53,5 @@
     "targetChainId": 11155111,
     "note": "Pengembangan dan verifikasi otomatis dijalankan pada Hardhat Local Network (Chain ID 31337). Siap dideploy ke Sepolia (Chain ID 11155111) dengan mengisi SEPOLIA_PRIVATE_KEY pada .env dan menjalankan 'npm run deploy:sepolia'."
   },
-  "deployedAt": "2026-11-03T04:43:19.764Z"
+  "deployedAt": "2026-11-08T12:40:07.832Z"
 }

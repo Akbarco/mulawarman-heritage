@@ -143,10 +143,23 @@ def get_catalog():
 def get_sample_image(category: str, filename: str):
     if category not in CLASSES:
         raise HTTPException(status_code=404, detail="Kategori tidak ditemukan")
-    fpath = os.path.join(SPLITS_DIR, "test", category, filename)
-    if not os.path.exists(fpath):
-        raise HTTPException(status_code=404, detail="Berkas sampel tidak ditemukan")
-    return FileResponse(fpath, media_type="image/jpeg")
+    search_dirs = [
+        os.path.join(SPLITS_DIR, "test", category),
+        os.path.join(SPLITS_DIR, "train", category),
+        os.path.join(SPLITS_DIR, "val", category),
+        os.path.join(PROJECT_ROOT, "02_Data_dan_Aset", "curated_museum", category),
+    ]
+    for d in search_dirs:
+        fpath = os.path.join(d, filename)
+        if os.path.exists(fpath):
+            return FileResponse(fpath, media_type="image/jpeg")
+    # Fallback jika nama berkas tidak spesifik: ambil gambar pertama di test split
+    test_cat_dir = os.path.join(SPLITS_DIR, "test", category)
+    if os.path.exists(test_cat_dir):
+        files = [f for f in os.listdir(test_cat_dir) if f.lower().endswith((".jpg", ".jpeg", ".png"))]
+        if files:
+            return FileResponse(os.path.join(test_cat_dir, files[0]), media_type="image/jpeg")
+    raise HTTPException(status_code=404, detail=f"Berkas sampel {filename} tidak ditemukan")
 
 
 @app.get("/api/evaluation")

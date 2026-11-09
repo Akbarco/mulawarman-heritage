@@ -1,0 +1,51 @@
+{
+  "name": "Mandau Pusaka Kutai Kartanegara",
+  "description": "Koleksi senjata tradisional terverifikasi kurator utama.",
+  "image": "ipfs://QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/KRG-E2E-001",
+  "artifact_code": "KRG-E2E-001",
+  "final_category": "senjata_tradisional",
+  "creator": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+  "source_and_license": "CC-BY-SA 4.0 / Museum Mulawarman",
+  "era_and_origin": "Abad ke-19 — Kutai Kartanegara",
+  "metadata_version": 1,
+  "parent_token_id": 0,
+  "media_cid": "QmcqL9w4BapvGfsnhK3fewJ8hqtCjdCqPVecVtSmR94zBC",
+  "media_raw_sha256": "536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "senjata_tradisional",
+    "confidence": 1.0,
+    "was_corrected_by_curator": false,
+    "inference_report_cid": "QmWWg4E8KYvingUktP3dNNzowVhx7RroMVGn2TDDHatxaM",
+    "inference_report_uri": "ipfs://QmWWg4E8KYvingUktP3dNNzowVhx7RroMVGn2TDDHatxaM"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "KRG-E2E-001"
+    },
+    {
+      "trait_type": "Category",
+      "value": "senjata_tradisional"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Abad ke-19 — Kutai Kartanegara"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v1"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Museum Mulawarman"
+    }
+  ],
+  "frozen_at": "2026-11-04 10:44:59"
+}
