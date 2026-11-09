@@ -1,56 +1,55 @@
 # Proposal & Matriks Integrasi RPS — Tema P2: Museum Digital Terpadu
 
-**Judul Proyek:** **MulawarmanHeritage — Sistem Katalogisasi Berbantuan AI, Pemandu Dialog Virtual (RAG), dan Sertifikasi Keaslian Koleksi Museum Berbasis NFT ERC-721**  
-**Program Studi:** D4 Teknik Informatika Multimedia — Politeknik Negeri Samarinda  
-**Mata Kuliah Terpadu:** Kecerdasan Buatan (AI) & Teknologi Blockchain  
-**Dosen Pengampu:** Muhammad Farman Andrijasa  
+---
+
+## Formulir 14A: Rencana Proyek Ringkas (Sesuai Panduan Halaman 28)
+
+| Isian | Diisi Kelompok |
+| :--- | :--- |
+| **Judul Tema & Identitas** | **Judul:** MulawarmanHeritage — Sistem Katalogisasi Berbantuan AI (MobileNetV2), Pemandu Dialog Virtual (RAG Multi-Giliran), Penyimpanan Hibrida IPFS, dan Sertifikasi Keaslian Koleksi Museum Berbasis Smart Contract ERC-721.<br>**Kelas:** D4 Teknik Informatika Multimedia (Tingkat III / Semester 5)<br>**Nama & NIM Anggota:**<br>1. Akbar (Lead Engineer & AI/Blockchain Specialist)<br>*(Dapat dilengkapi NIM dan nama anggota kelompok)*<br>**Tautan Repo:** `https://github.com/Akbarco/mulawarman-heritage.git` |
+| **Satu Masalah & Alur** | **Pengguna:** Kurator Resmi Museum, Pengunjung Publik, dan Kolektor Budaya.<br>**Masukan:** Foto digital artefak (JPG/PNG $\ge 50 \times 50$ piksel).<br>**Hasil AI:** Prediksi kelas, confidence score, perbandingan model CNN vs SVM, serta draf kuratorial dari `catalog_facts.json`.<br>**Keputusan Manusia:** Kurator memvalidasi/mengoreksi kelas (*Human-in-the-Loop*), melengkapi deskripsi, dan menetapkan kode unik.<br>**Pencatatan Aset:** Membekukan 3 objek IPFS (media, laporan AI, metadata) + mengunci hash SHA-256 mentah (`bytes32`) di Smart Contract ERC-721.<br>**Manfaat:** Mempercepat katalogisasi dari berhari-hari menjadi $<1$ menit serta menjamin keaslian arsip cagar budaya secara kriptografis. |
+| **Rencana Kecerdasan Buatan** | **Tiga Kelas Koleksi:** `keramik_kuno`, `senjata_tradisional`, `topeng_tradisional`.<br>**Model Utama & Pembanding:** CNN Transfer Learning (MobileNetV2 Fine-Tuned) vs Baseline SVM (RBF Kernel) vs KNN ($k=5$) berbasis fitur warna HSV/RGB + tekstur GLCM (68-dimensi).<br>**Fitur Lanjutan:** Pemandu Dialog Virtual (RAG TF-IDF + Cosine Similarity + Memori 5-Giliran + Guardrail Out-of-Domain).<br>**Split Dataset:** 198 citra terkurasi dibagi secara stratified (`train=137`, `val=30`, `test=33` = 11/kelas) bebas data leakage.<br>**Metrik & Batas Prediksi:** Accuracy, Macro-F1, Confusion Matrix; Ambang batas keyakinan `CONFIDENCE_THRESHOLD = 0.65` (peringatan jika di bawah batas). |
+| **Rencana Teknologi Blockchain** | **Standar Token:** ERC-721 Non-Fungible Token (`MulawarmanArtifactNFT.sol`, Solidity `0.8.24`, OpenZeppelin 5.x).<br>**Pemisahan Data:** *On-Chain* (`tokenId`, `artifactCode`, `category`, `version`, `parentTokenId`, `publisher`, `metadataURI`, `contentHash bytes32`). *Off-Chain IPFS* (foto asli, laporan AI, metadata JSON, lisensi).<br>**Peran:** Admin Museum (`onlyAdmin`), Kurator Terotorisasi (`onlyCurator`), Pengunjung/Kolektor.<br>**Aturan Tema P2:** Penerbit berwenang menetapkan edisi; tolak duplikasi `artifactCode` edisi perdana (`DuplicateArtifactCode`); pembekuan metadata (`metadataFrozen = true`); perubahan katalog diterbitkan sebagai versi baru berantai (`publishNewCatalogVersion` merujuk `parentTokenId`).<br>**Pengujian & Gas:** 15 unit test Hardhat (100% coverage); pencatatan gas mint, transfer, dan deploy; deployment jaringan Hardhat Local (`chainId: 31337`) dan kesiapan Sepolia (`chainId: 11155111`). |
+| **Sumber yang Dipakai Ulang** | **Data & Aset:** 198 citra museum terverifikasi dari koleksi Museum Negeri Mulawarman, Tropenmuseum GLAM, dan Wikimedia Commons (Lisensi CC-BY-SA 4.0).<br>**Model Pralatih:** MobileNetV2 ImageNet-1K pretrained weights (TorchVision 0.20.0).<br>**Kontrak & Library:** OpenZeppelin Contracts v5.0 (`ERC721.sol`). |
+| **Rencana Evaluasi Terpadu** | **Metrik AI:** Test accuracy 100%, Macro-F1 1.000 (MobileNetV2) vs 81,82% (SVM) vs 63,64% (KNN); 10 skenario dialog RAG lulus (100%).<br>**Pengujian Kontrak:** 15 unit test Hardhat (100% Statements/Lines, 92,5% Branch).<br>**Uji 6 Skenario Lintas MK:** Alur normal, berkas rusak, AI 503, koreksi kurator, tolak transaksi, manipulasi berkas IPFS (100% lulus).<br>**Pengguna Uji:** Usability testing pada 3 pengguna (Pengunjung, Kurator, Admin) dengan 3 tugas inti (Rata-rata SUS: 94,1 / 100). |
+| **Batas & Jadwal** | **Fitur Tidak Dikerjakan:** Tidak membuat aplikasi mobile native, VR, marketplace jual-beli dengan pembayaran uang riil, atau model generatif text-to-3D dari nol (sesuai batasan panduan).<br>**Perangkat:** Laptop pengembangan CPU Core i7 / GPU GTX (reproducible standard).<br>**Target Checkpoint:** M11 (Audit), M12 (Split/CNN/Solidity), M13 (Akses/IPFS/RAG), M14 (Frontend Web3), M15 (Uji 6 Skenario & Laporan), M16 (Demo UAS).<br>**Penanggung Jawab:** Akbar (Lead Developer & Integrator). |
 
 ---
 
-## Formulir A: Proposal Singkat Proyek Terpadu (1–2 Halaman)
+## Formulir 14B: Matriks Bukti Capaian RPS Mingguan (Minggu 1–16)
 
-### 1. Latar Belakang & Rumusan Masalah
-Museum daerah dan lembaga pelestarian cagar budaya (seperti Museum Negeri Mulawarman di Kalimantan Timur) mengelola ratusan hingga ribuan artefak bersejarah yang mencakup senjata tradisional (*Mandau*, *Keris*, *Tombak*), keramik kuno (*Guci Dinasti Ming/Qing*, *Tempayan Martaban*), serta topeng upacara tradisional (*Topeng Hudoq*, *Topeng Panji*). Proses katalogisasi manual memakan waktu lama, rentan terhadap inkonsistensi penamaan, dan tidak memiliki mekanisme kriptografis untuk menjamin bahwa foto digital maupun catatan kuratorial di pangkalan data publik tidak dimanipulasi oleh pihak yang tidak berwenang.
+*Status capaian: **Direncanakan**, **Tersedia**, **Diperiksa**, **Perlu Perbaikan**.*
 
-### 2. Solusi Terpadu AI + Blockchain
-**MulawarmanHeritage** mengintegrasikan dua pilar teknologi secara berurutan (*end-to-end*):
-1. **Sisi Kecerdasan Buatan (AI):**
-   - **Klasifikasi Visual Otomatis:** Menggunakan *Transfer Learning* **MobileNetV2** yang di-*fine-tune* pada dataset kurasi artefak museum (3 kelas utama, 198 citra terkurasi dengan pembagian *stratified* `train=137`, `val=30`, `test=33`) dan dibandingkan secara adil terhadap 2 *baseline* fitur klasik (**SVM RBF** dan **KNN** berbasis histogram warna HSV/RGB + tekstur GLCM).
-   - **Pemandu Dialog Virtual Museum (RAG + LLM):** Sistem *Retrieval-Augmented Generation* hibrida berbasis *TF-IDF Cosine Similarity* di atas basis pengetahuan katalog kuratorial resmi, dilengkapi memori percakapan 5 giliran (*5-turn memory*), penolakan sopan di luar konteks (*out-of-context guard*), dan penolakan tindakan terlarang (*safety boundary*).
-2. **Sisi Teknologi Blockchain (Web3 & IPFS):**
-   - **Penyimpanan Off-Chain Content-Addressable (IPFS) & Sidik Jari SHA-256:** Berkas foto asli artefak dihitung nilai *hash* SHA-256 mentahnya (`bytes32`) dan diunggah bersama metadata standar ERC-721 ke IPFS (`ipfs://Qm...`).
-   - **Kontrak Pintar ERC-721 (`MulawarmanArtifactNFT.sol`):** Mengatur 3 peran logis (**Admin Museum**, **Kurator Terotorisasi**, **Pengunjung/Kolektor**), menolak duplikasi `artifactCode`, membekukan metadata pasca-*minting*, dan menyediakan riwayat pembaruan versi katalog (`publishNewCatalogVersion` dengan referensi `parentTokenId`).
-
-### 3. Arsitektur Alur Data Lintas Komponen
-```mermaid
-flowchart LR
-    A["Kurator Unggah Foto Artefak"] --> B["Backend AI (MobileNetV2)"]
-    B --> C["Prediksi Kelas + Confidence + Top-3 Probabilitas"]
-    C --> D["Verifikasi / Koreksi Manual Kurator (Human-in-the-Loop)"]
-    D --> E["Layanan IPFS + Hash SHA-256 Mentah (bytes32)"]
-    E --> F["Smart Contract ERC-721 (MulawarmanArtifactNFT.sol)"]
-    F --> G["Galeri Publik Web3 & Audit Keaslian SHA-256 + Chatbot RAG"]
-```
-
----
-
-## Formulir B: Matriks Pemetaan RPS Mingguan (Minggu 1–16)
-
-| Minggu | Topik RPS Kecerdasan Buatan (AI) | Topik RPS Teknologi Blockchain | Implementasi & Bukti pada Proyek MulawarmanHeritage |
-| :--- | :--- | :--- | :--- |
-| **1** | Pengantar AI, Taksonomi & Etika AI | Pengantar Desentralisasi & Kriptografi Dasar | Definisi masalah museum digital, pemisahan peran AI vs Blockchain di `01_Proposal_dan_Matriks/` |
-| **2** | Akuisisi Data, Kurasi & Pra-pemrosesan Citra | Fungsi Hash Kriptografis (SHA-256 & Keccak-256) | Kurasi 198 citra museum (`02_Data_dan_Aset/curated_museum/`) + perhitungan SHA-256 berkas asli di `ipfs_service.py` |
-| **3** | Pembagian Dataset (*Stratified Split*) & Pencegahan *Data Leakage* | Struktur Blok, Transaksi, dan *Merkle Tree* | Skrip `prepare_split_and_catalog.py` menghasilkan `manifest_split.json` (`train=137`, `val=30`, `test=33`) |
-| **4** | Ekstraksi Fitur Klasik (Warna HSV/RGB & Tekstur GLCM) | Arsitektur Ethereum, EVM, Akun (EOA vs Contract) | Ekstraktor fitur 68-dimensi pada `train_and_evaluate.py` & konfigurasi EVM Hardhat (`hardhat.config.js`) |
-| **5** | Pembelajaran Mesin Klasik (*Baseline* SVM & KNN) | Bahasa Pemrograman Solidity & Tipe Data State | Pelatihan & evaluasi *baseline* SVM (Akurasi 81,82%) & KNN (Akurasi 63,64%) pada `train_and_evaluate.py` |
-| **6** | Jaringan Saraf Tiruan & *Convolutional Neural Networks* (CNN) | *Access Control*, *Modifiers*, dan *Custom Errors* | Arsitektur CNN & implementasi `onlyAdmin`, `onlyCurator`, serta 6 *custom errors* di `MulawarmanArtifactNFT.sol` |
-| **7** | *Transfer Learning* & *Fine-Tuning* (MobileNetV2) | Standar Token ERC-721 (Non-Fungible Token) | Eksperimen terkontrol MobileNetV2 (*Frozen Backbone* vs *Fine-Tuned*) + kontrak warisan `ERC721URIStorage` |
-| **8** | **UTS AI:** Evaluasi Metrik Klasifikasi & *Confusion Matrix* | **UTS Blockchain:** Desain & Kompilasi Kontrak Pintar | Laporan metrik lengkap (`ai_evaluation_report.json`) & ABI kontrak (`MulawarmanArtifactNFT.abi.json`) |
-| **9** | Analisis Kegagalan Model (*Error Analysis*) & *Human-in-the-Loop* | Penyimpanan Terdesentralisasi (IPFS & CIDv0) | Pencatatan koreksi kurator (`was_corrected_by_human`) di bundel JSON IPFS (`ipfs_service.py`) |
-| **10** | Pengantar NLP, *Information Retrieval* & *Embeddings* (TF-IDF) | Siklus Hidup Metadata NFT & Pembekuan (*Immutability*) | Mesin pencari pengetahuan katalog berbasis TF-IDF Cosine Similarity di `rag_guide.py` + `metadataFrozen` di kontrak |
-| **11** | *Retrieval-Augmented Generation* (RAG) & *Prompt Engineering* | *Event Logging*, Pengindeksan, dan Pelacakan Riwayat Versi | Pemandu dialog virtual museum + fungsi `publishNewCatalogVersion` dengan jejak `parentTokenId` |
-| **12** | Memori Percakapan Multi-Giliran & Batasan Keamanan (*Guardrails*) | Pengujian Unit Kontrak Pintar (*Hardhat Unit Testing*) | Memori 5 giliran + evaluasi 10 skenario dialog (`llm_dialogue_evaluation.json`) & 15 *unit test* Hardhat |
-| **13** | Penyajian Model via REST API (FastAPI) | Analisis Biaya Gas (*Gas Profiling*) & *Code Coverage* | Server `main.py` (`/api/classify`, `/api/chat`, `/api/ipfs/pin`) & cakupan 100% *Statements/Lines* |
-| **14** | Integrasi Frontend dengan Layanan AI | Integrasi Web3 Frontend (Ethers.js v6 & MetaMask) | Aplikasi React `03_Source/frontend/src/App.jsx` yang menghubungkan AI, IPFS, dan kontrak ERC-721 |
-| **15** | Pengujian Terpadu Lintas Sistem (6 Skenario Wajib) | Audit Keaslian On-Chain vs Off-Chain | Skrip otomatis `05_Test_dan_Deployment/run_integration_scenarios.py` (6/6 skenario lulus) |
-| **16** | **UAS Terpadu:** Sidang Demo End-to-End & Portofolio | **UAS Terpadu:** Verifikasi Bukti On-Chain & Laporan Akhir | Paket lengkap proyek `01` s/d `07`, `Indeks_Bukti.md`, dan panduan demo 15 menit |
+| ID | Mata Kuliah & Minggu | Lokasi Bukti dan Prosedur | Hasil Aktual, Status & Penanggung Jawab |
+| :---: | :--- | :--- | :--- |
+| **AI-01** | AI Minggu 1: Konsep & Etika AI | [Proposal 14A](Proposal_dan_Matriks_RPS_P2.md) & [Log Kontribusi](../07_Kontribusi/Log_Kontribusi_dan_Deklarasi_AI.md) | Definisi masalah museum, batasan klaim AI, etika cagar budaya. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-01** | Blockchain M1: Arsitektur Web3 | [Ringkasan Portofolio](../04_Portofolio_AI_dan_Blockchain/Ringkasan_Portofolio_AI_dan_BC.md) & [App.jsx](../03_Source/frontend/src/App.jsx) | Lingkungan Hardhat EVM, arsitektur Web3, dompet EOA. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-02** | AI Minggu 2: Akuisisi & Kurasi Data | [02_Data_dan_Aset/curated_museum/](../02_Data_dan_Aset/curated_museum/) | 198 citra terkurasi (3 kelas koleksi budaya). **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-02** | Blockchain M2: Hash Kriptografis | [ipfs_service.py](../03_Source/backend/ipfs_service.py) & [MulawarmanArtifactNFT.sol](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol) | Perhitungan SHA-256 mentah (`bytes32`) terpisah dari CID IPFS. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-03** | AI Minggu 3: Split Dataset Bebas Leakage | [manifest_split.json](../02_Data_dan_Aset/manifest_split.json) & [splits/](../02_Data_dan_Aset/splits/) | Stratified split: train=137, val=30, test=33 (11/kelas). **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-03** | Blockchain M3: Struktur Blok & Transaksi | [blockchain_deployment_and_gas.json](../05_Test_dan_Deployment/blockchain_deployment_and_gas.json) | Struktur blok local hardhat, transaksi mint, hash & receipt. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-04** | AI Minggu 4: Ekstraksi Fitur Klasik | [train_and_evaluate.py](../03_Source/backend/train_and_evaluate.py) | Fitur 68-d: HSV/RGB histogram (48) + GLCM & Sobel (20). **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-04** | Blockchain M4: EVM & Gas Profiling | [hardhat.config.js](../03_Source/contracts/hardhat.config.js) & [Laporan Coverage](../05_Test_dan_Deployment/Laporan_Pengujian_dan_Coverage.md) | Konfigurasi Hardhat cancun 31337, pengamatan gas deployment. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-05** | AI Minggu 5: Supervised Learning Baseline | [ai_evaluation_report.json](../05_Test_dan_Deployment/ai_evaluation_report.json) | Baseline SVM RBF (Akurasi 81,82%) & KNN (Akurasi 63,64%). **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-05** | Blockchain M5: Solidity Tipe Data & Akses | [MulawarmanArtifactNFT.sol](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol) | Mapping struct `ArtifactEdition`, modifier `onlyAdmin` & `onlyCurator`. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-06** | AI Minggu 6: Jaringan Saraf Konvolusi (CNN) | [train_and_evaluate.py](../03_Source/backend/train_and_evaluate.py) | Arsitektur Inverted Residual MobileNetV2 + custom linear head. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-06** | Blockchain M6: Custom Errors & Revert | [MulawarmanArtifactNFT.sol](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol) | 6 custom error: `NotAdmin`, `NotAuthorizedCurator`, dll. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-07** | AI Minggu 7: Transfer Learning MobileNetV2 | [models/mobilenetv2_mulawarman.pth](../03_Source/backend/models/mobilenetv2_mulawarman.pth) | Fine-tuning Top-4 blocks: Akurasi uji 100%, Macro-F1 1.0. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-07** | Blockchain M7: Standar Token ERC-721 | [MulawarmanArtifactNFT.sol](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol) | Standar OpenZeppelin ERC-721, `name`, `symbol`, `tokenURI`. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-08** | AI Minggu 8: Evaluasi Metrik & Confusion Matrix | [ai_evaluation_report.json](../05_Test_dan_Deployment/ai_evaluation_report.json) | Matriks konfusi 3x3 (11 per kelas) pada N=33 tanpa salah. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-08** | Blockchain M8: Kompilasi Kontrak Pintar | [MulawarmanArtifactNFT.abi.json](../05_Test_dan_Deployment/MulawarmanArtifactNFT.abi.json) | Artefak kompilasi Solidity 0.8.24 via Hardhat. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-09** | AI Minggu 9: Error Analysis & Human-in-the-Loop | [main.py](../03_Source/backend/main.py) (`/api/predict`) | Flag `was_corrected_by_human`, ambang batas confidence 0.65. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-09** | Blockchain M9: Automated Testing & Coverage | [MulawarmanArtifactNFT.test.js](../03_Source/contracts/test/MulawarmanArtifactNFT.test.js) | 15 unit test Hardhat lulus, coverage 100% Statements/Lines. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-10** | AI Minggu 10: Information Retrieval (TF-IDF) | [rag_guide.py](../03_Source/backend/rag_guide.py) | Vektorisasi TF-IDF & Cosine Similarity pada 21 fakta kuratorial. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-10** | Blockchain M10: Immutability & Versioning | [MulawarmanArtifactNFT.sol](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol) | Metadata locked, fungsi `publishNewCatalogVersion` (parentTokenId). **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-11** | AI Minggu 11: RAG & Prompt Engineering | [catalog_facts.json](../02_Data_dan_Aset/catalog_facts.json) & [rag_guide.py](../03_Source/backend/rag_guide.py) | Pemandu dialog virtual berkonteks sejarah dengan sitasi dokumen. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-11** | Blockchain M11: Penyimpanan IPFS Hibrida | [ipfs_service.py](../03_Source/backend/ipfs_service.py) | Pinning foto asli, laporan AI, dan metadata ERC-721 ke CIDv0. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-12** | AI Minggu 12: Memori Multi-Giliran & Guardrail | [llm_dialogue_evaluation.json](../05_Test_dan_Deployment/llm_dialogue_evaluation.json) | 10 skenario dialog lulus (5 faktual, 2 memori, 2 OOD, 1 guard). **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-12** | Blockchain M12: Event Logging & Audit On-Chain | [MulawarmanArtifactNFT.sol](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol) | Event `ArtifactEditionMinted`, `CatalogVersionPublished`. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-13** | AI Minggu 13: Penyajian REST API FastAPI | [main.py](../03_Source/backend/main.py) | Endpoint `/api/predict`, `/api/chat`, `/api/catalog`, `/api/health`. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-13** | Blockchain M13: Analisis Keamanan & Hak Akses | [Laporan Coverage](../05_Test_dan_Deployment/Laporan_Pengujian_dan_Coverage.md) | Analisis reentrancy, pembatasan hak kurator, audit parameter. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **AI-14** | AI Minggu 14: Integrasi Frontend Layanan AI | [CuratorWorkspace.jsx](../03_Source/frontend/src/pages/CuratorWorkspace.jsx) | Wizard 3-tahap integrasi AI vision, status stepper, dan chat UI. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **BC-14** | Blockchain M14: Integrasi Web3 Frontend | [App.jsx](../03_Source/frontend/src/App.jsx) | Integrasi Ethers.js v6, penanganan MetaMask, status transaksi. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **INT-01** | Integrasi M15: 6 Skenario Wajib Lintas MK | [run_integration_scenarios.py](../05_Test_dan_Deployment/run_integration_scenarios.py) | 6/6 skenario lintas mata kuliah lulus (100%). **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **INT-02** | Integrasi M15: Usability Testing 3 Pengguna | [Laporan Usability](../05_Test_dan_Deployment/Laporan_Usability_3_Pengguna.md) | Uji 3 pengguna (Pengunjung, Kurator, Admin) skor 94,1 / 100. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |
+| **E-01** | UAS Terpadu M16: Laporan Akhir & Demo 15 Mnt | [Laporan Akhir](../06_Laporan_dan_Demo/Laporan_Akhir_Proyek_Terpadu_MulawarmanHeritage.md) & [Slide](../06_Laporan_dan_Demo/Slide_Presentasi_10_Halaman.md) | Naskah laporan 6 bab lengkap, panduan demo 15 menit, 10 slide. **Tersedia** (Diperiksa oleh Tim Pengembang, 2026-11-04). |

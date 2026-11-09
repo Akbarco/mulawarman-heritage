@@ -7,15 +7,15 @@ Dokumen ini merangkum seluruh artefak eksperimen AI, evaluasi komparatif *baseli
 ## Bagian I: Portofolio Kecerdasan Buatan (AI)
 
 ### 1. Kurasi Dataset & Pembagian *Stratified Split* Tanpa *Data Leakage*
-- **Lokasi Dataset Terkurasi:** [`02_Data_dan_Aset/curated_museum/`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/curated_museum) (198 citra koleksi museum terverifikasi; folder [`02_Data_dan_Aset/raw/`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/raw) tetap dipertahankan utuh sesuai instruksi).
+- **Lokasi Dataset Terkurasi:** [`02_Data_dan_Aset/curated_museum/`](../02_Data_dan_Aset/curated_museum) (198 citra koleksi museum terverifikasi; folder [`02_Data_dan_Aset/raw/`](../02_Data_dan_Aset/raw) tetap dipertahankan utuh sesuai instruksi).
 - **Pembagian Dataset (`02_Data_dan_Aset/splits/`):**
   - **Train:** 137 citra (`keramik_kuno`: 47, `senjata_tradisional`: 45, `topeng_tradisional`: 45)
   - **Validation:** 30 citra (10 per kelas)
   - **Test Independen:** **33 citra** (11 per kelas — memenuhi syarat minimum $\ge 30$ sampel uji independen dan $\ge 10$ per kelas).
-- **Bukti Manifest:** [`02_Data_dan_Aset/manifest_split.json`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/manifest_split.json) mencatat *hash* SHA-256 setiap berkas untuk menjamin tidak ada duplikasi lintas *split*.
+- **Bukti Manifest:** [`02_Data_dan_Aset/manifest_split.json`](../02_Data_dan_Aset/manifest_split.json) mencatat *hash* SHA-256 setiap berkas untuk menjamin tidak ada duplikasi lintas *split*.
 
 ### 2. Perbandingan Model Utama (CNN Transfer Learning) vs 2 Pembanding Klasik (*Baseline*)
-Semua model dievaluasi pada himpunan uji independen yang **sama persis (`N = 33`)**. Bukti lengkap tersimpan di [`05_Test_dan_Deployment/ai_evaluation_report.json`](file:///d:/KULIAH/AI%20BC/05_Test_dan_Deployment/ai_evaluation_report.json).
+Semua model dievaluasi pada himpunan uji independen yang **sama persis (`N = 33`)**. Bukti lengkap tersimpan di [`05_Test_dan_Deployment/ai_evaluation_report.json`](../05_Test_dan_Deployment/ai_evaluation_report.json).
 
 | Model | Pendekatan Fitur / Arsitektur | Accuracy (%) | Precision (Macro) | Recall (Macro) | F1-Score (Macro) | Waktu Inferensi / Citra |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -30,9 +30,9 @@ Semua model dievaluasi pada himpunan uji independen yang **sama persis (`N = 33`
 - Untuk mencegah kesalahan pada citra di luar kategori museum (*Out-of-Distribution* / anomali), sistem menerapkan ambang batas keyakinan (`CONFIDENCE_THRESHOLD = 0.65`) serta validasi variansi warna/piksel. Bila keyakinan rendah, sistem mengeluarkan status `warning_low_confidence` dan mewajibkan kurator melakukan verifikasi/koreksi manual sebelum dipin ke IPFS.
 
 ### 3. Fitur AI Lanjut: Pemandu Dialog Virtual Museum (RAG + Memori 5 Giliran)
-- **Implementasi:** [`03_Source/backend/rag_guide.py`](file:///d:/KULIAH/AI%20BC/03_Source/backend/rag_guide.py)
-- **Basis Pengetahuan:** [`02_Data_dan_Aset/catalog_facts.json`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/catalog_facts.json) ditambah indeks dinamis setiap kali ada NFT baru yang di-*mint*.
-- **Evaluasi 10 Skenario Dialog:** Tercatat di [`05_Test_dan_Deployment/llm_dialogue_evaluation.json`](file:///d:/KULIAH/AI%20BC/05_Test_dan_Deployment/llm_dialogue_evaluation.json) dengan hasil **10/10 skenario lulus (100%)**, mencakup:
+- **Implementasi:** [`03_Source/backend/rag_guide.py`](../03_Source/backend/rag_guide.py)
+- **Basis Pengetahuan:** [`02_Data_dan_Aset/catalog_facts.json`](../02_Data_dan_Aset/catalog_facts.json) ditambah indeks dinamis setiap kali ada NFT baru yang di-*mint*.
+- **Evaluasi 10 Skenario Dialog:** Tercatat di [`05_Test_dan_Deployment/llm_dialogue_evaluation.json`](../05_Test_dan_Deployment/llm_dialogue_evaluation.json) dengan hasil **10/10 skenario lulus (100%)**, mencakup:
   - 5 pertanyaan faktual lintas kategori koleksi,
   - 2 skenario tindak lanjut multi-giliran (*multi-turn context memory*),
   - 2 penolakan sopan untuk pertanyaan di luar konteks museum (*out-of-context refusal*),
@@ -43,7 +43,7 @@ Semua model dievaluasi pada himpunan uji independen yang **sama persis (`N = 33`
 ## Bagian II: Portofolio Teknologi Blockchain & IPFS
 
 ### 1. Rancangan Kontrak Pintar ERC-721 (`MulawarmanArtifactNFT.sol`)
-- **Lokasi Kode Sumber:** [`03_Source/contracts/contracts/MulawarmanArtifactNFT.sol`](file:///d:/KULIAH/AI%20BC/03_Source/contracts/contracts/MulawarmanArtifactNFT.sol)
+- **Lokasi Kode Sumber:** [`03_Source/contracts/contracts/MulawarmanArtifactNFT.sol`](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol)
 - **Standar & Keamanan:** Menggunakan OpenZeppelin 5.x (`ERC721URIStorage`, `ReentrancyGuard`) pada Solidity `0.8.24` (`evmVersion: "cancun"`).
 - **3 Peran Logis (*Role-Based Access Control*):**
   1. **Admin Museum (`admin`):** Mengelola izin kurator (`setCuratorAuthorization`).
@@ -55,7 +55,7 @@ Semua model dievaluasi pada himpunan uji independen yang **sama persis (`N = 33`
   - Setiap token yang telah terbit memiliki `metadataFrozen = true`; pembaruan data kuratorial wajib menggunakan `publishNewCatalogVersion` yang menciptakan token versi baru (`v2`, `v3`, dst.) dengan tautan `parentTokenId` ke token pendahulunya.
 
 ### 2. Penyimpanan Hibrida IPFS & Pemisahan CID vs SHA-256
-- **Implementasi:** [`03_Source/backend/ipfs_service.py`](file:///d:/KULIAH/AI%20BC/03_Source/backend/ipfs_service.py)
+- **Implementasi:** [`03_Source/backend/ipfs_service.py`](../03_Source/backend/ipfs_service.py)
 - Setiap penerbitan menghasilkan **3 objek IPFS terpisah**:
   1. **Media Foto Artefak** (`image/jpeg`) $\rightarrow$ menghasilkan `media_cid` (`Qm...`) dan `raw_file_sha256` (`bytes32`).
   2. **Laporan Inferensi AI** (`application/json`) $\rightarrow$ menyimpan prediksi awal AI, *confidence*, pembanding SVM, dan status koreksi kurator.

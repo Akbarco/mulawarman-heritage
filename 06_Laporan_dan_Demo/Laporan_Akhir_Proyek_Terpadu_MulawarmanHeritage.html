@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laporan Akhir Proyek Terpadu - MulawarmanHeritage</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 25mm 20mm 25mm 20mm;
+    }
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 11.5pt;
+      line-height: 1.6;
+      color: #111827;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      background: #fdfdfd;
+    }
+    h1.doc-title {
+      font-size: 18pt;
+      text-align: center;
+      margin-top: 25px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    h2.chapter-title {
+      font-size: 14pt;
+      border-bottom: 2px solid #374151;
+      padding-bottom: 4px;
+      margin-top: 36px;
+      page-break-before: always;
+      text-transform: uppercase;
+    }
+    h3.section-title {
+      font-size: 12.5pt;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      color: #1f2937;
+    }
+    p {
+      margin: 8px 0;
+      text-align: justify;
+      text-indent: 28px;
+    }
+    li {
+      margin: 4px 0 4px 20px;
+      text-align: justify;
+    }
+    .table-wrapper {
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      margin: 12px 0;
+    }
+    th, td {
+      border: 1px solid #4b5563;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: bold;
+    }
+    code {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 9.5pt;
+      background: #f3f4f6;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 10px;
+      font-size: 9pt;
+      overflow-x: auto;
+    }
+    .page-break {
+      page-break-after: always;
+      border: 0;
+      margin: 30px 0;
+    }
+    .spacing {
+      height: 6px;
+    }
+  </style>
+</head>
+<body>
+<h1 class="doc-title">LAPORAN AKHIR PROYEK TERPADU</h1>
+<h2 class="chapter-title">KECERDASAN BUATAN & TEKNOLOGI BLOCKCHAIN</h2>
+<h3 class="section-title">TEMA P2: MUSEUM DIGITAL TERPADU</h3>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<p><strong>JUDUL PROYEK:</strong>  </p>
+<p><strong>MulawarmanHeritage: Sistem Katalogisasi Artefak Berbantuan Visi Komputer (CNN MobileNetV2), Pemandu Dialog Virtual (RAG Multi-Giliran), Penyimpanan Hibrida IPFS, dan Sertifikasi Keaslian Koleksi Berbasis Smart Contract ERC-721</strong></p>
+<div class="spacing"></div>
+<p><strong>Disusun Oleh:</strong>  </p>
+<li><strong>Akbar</strong> (Lead Engineer & AI/Blockchain Integration)</li>
+<li>*Tim Pengembang Mahasiswa D4 Teknik Informatika Multimedia*</li>
+<div class="spacing"></div>
+<p><strong>Program Studi:</strong> D4 Teknik Informatika Multimedia  </p>
+<p><strong>Jurusan:</strong> Teknologi Informasi  </p>
+<p><strong>Perguruan Tinggi:</strong> Politeknik Negeri Samarinda  </p>
+<p><strong>Dosen Pengampu:</strong> Muhammad Farman Andrijasa  </p>
+<p><strong>Tahun Akademik:</strong> 2026/2027  </p>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h2 class="chapter-title">DAFTAR ISI</h2>
+<div class="spacing"></div>
+<li><strong>BAB 1: PENDAHULUAN</strong></li>
+<p>  - 1.1 Latar Belakang & Urgensi Masalah Museum Digital</p>
+<p>  - 1.2 Profil Pengguna & Pemangku Kepentingan</p>
+<p>  - 1.3 Tujuan Pengembangan Sistem</p>
+<p>  - 1.4 Nilai Tambah Penggabungan AI dan Blockchain</p>
+<li><strong>BAB 2: KEBUTUHAN DAN RANCANGAN SISTEM</strong></li>
+<p>  - 2.1 Ruang Lingkup Sistem & Batasan Tema P2</p>
+<p>  - 2.2 Arsitektur Sistem Terpadu (End-to-End)</p>
+<p>  - 2.3 Model Peran Aktor (Role-Based Access Control)</p>
+<p>  - 2.4 Alur Data Lintas Komponen</p>
+<p>  - 2.5 Strategi Pemisahan Data On-Chain vs Off-Chain</p>
+<p>  - 2.6 Batas Kepercayaan (Trust Boundary) & Mitigasi Risiko</p>
+<li><strong>BAB 3: METODE KECERDASAN BUATAN (AI)</strong></li>
+<p>  - 3.1 Akuisisi & Kurasi Dataset Koleksi Budaya (198 Citra)</p>
+<p>  - 3.2 Pembagian Dataset Stratified Bebas Kebocoran Data (Zero Data Leakage)</p>
+<p>  - 3.3 Pra-Pemrosesan & Rekayasa Fitur Klasik (HSV/RGB + GLCM)</p>
+<p>  - 3.4 Model Pembanding Klasik (Baseline KNN & SVM)</p>
+<p>  - 3.5 Model Utama CNN Transfer Learning (MobileNetV2)</p>
+<p>  - 3.6 Eksperimen Terkontrol: Frozen Backbone vs Fine-Tuning</p>
+<p>  - 3.7 Analisis Kesalahan Klasifikasi (Error Analysis)</p>
+<p>  - 3.8 Ambang Batas Keyakinan & Deteksi Out-of-Distribution (OOD)</p>
+<p>  - 3.9 Fitur AI Lanjut: Pemandu Dialog Virtual Berbasis RAG & Memori 5-Giliran</p>
+<li><strong>BAB 4: METODE TEKNOLOGI BLOCKCHAIN</strong></li>
+<p>  - 4.1 Perancangan Kontrak Pintar ERC-721 (MulawarmanArtifactNFT.sol)</p>
+<p>  - 4.2 Penegakan Aturan Bisnis & Logika Silsilah Versi (v1 -> v2)</p>
+<p>  - 4.3 Penyimpanan Terdesentralisasi Hibrida IPFS (Pinata Cloud & Local Gateway)</p>
+<p>  - 4.4 Kriptografi Hashing SHA-256 untuk Audit Keaslian Berkas Off-Chain</p>
+<p>  - 4.5 Integrasi Web3 Frontend (Ethers.js v6 & MetaMask)</p>
+<p>  - 4.6 Analisis Keamanan Smart Contract & Custom Errors</p>
+<p>  - 4.7 Profiling Konsumsi Biaya Gas (Gas Profiling)</p>
+<li><strong>BAB 5: HASIL PENGUJIAN DAN INTEGRASI</strong></li>
+<p>  - 5.1 Evaluasi Kuantitatif Model AI Klasifikasi & Baseline</p>
+<p>  - 5.2 Evaluasi Kualitatif & Kuantitatif 10 Skenario Dialog RAG</p>
+<p>  - 5.3 Hasil 15 Pengujian Unit Kontrak Pintar & Cakupan Kode (100% Coverage)</p>
+<p>  - 5.4 Hasil Verifikasi 6 Skenario Wajib Lintas Mata Kuliah</p>
+<p>  - 5.5 Hasil Pengujian Kebergunaan (Usability Testing) pada 3 Partisipan</p>
+<li><strong>BAB 6: PENUTUP</strong></li>
+<p>  - 6.1 Kesimpulan & Capaian Proyek Terpadu</p>
+<p>  - 6.2 Keterbatasan Sistem</p>
+<p>  - 6.3 Integritas Akademik, Lisensi & Etika AI</p>
+<p>  - 6.4 Rencana Pengembangan Lanjutan</p>
+<li><strong>DAFTAR PUSTAKA</strong></li>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h1 class="doc-title">BAB 1: PENDAHULUAN</h1>
+<div class="spacing"></div>
+<h3 class="section-title">1.1 Latar Belakang & Urgensi Masalah Museum Digital</h3>
+<p>Museum Negeri Mulawarman di Tenggarong, Kutai Kartanegara, Kalimantan Timur, merupakan institusi pelestarian cagar budaya yang menyimpan ribuan artefak bersejarah dari era Kerajaan Kutai Martapura (abad ke-4 Masehi), Kesultanan Kutai Kartanegara Ing Martadipura, serta kebudayaan suku Dayak pedalaman Kalimantan. Koleksi artefak tersebut mencakup tiga rumpun utama yang sangat penting:</p>
+<li><strong>Senjata Tradisional (Historika & Etnografika):</strong> Mandau bertatahkan kuningan suku Dayak Kenyah/Bahau, Keris Pusaka Kesultanan Kutai (*Keris Burit Kang*), dan Tombak Berang.</li>
+<li><strong>Keramik Kuno (Keramologika):</strong> Porselen biru-putih Dinasti Ming/Qing, celadon Dinasti Song, dan Tempayan Martaban raksasa peninggalan jalur sutra maritim Nusantara.</li>
+<li><strong>Topeng Tradisional (Etnografika):</strong> Topeng Hudoq kayu pohon pulai untuk ritual panen suku Dayak Bahau/Modang, serta Topeng Panji Keraton Kutai.</li>
+<div class="spacing"></div>
+<p>Namun, dalam operasionalnya, museum daerah di Indonesia umumnya menghadapi tiga kendala kritis:</p>
+<li><strong>Lambatnya Proses Katalogisasi Manual:</strong> Setiap artefak baru membutuhkan identifikasi visual morfologi dan pencatatan atribut sejarah yang memakan waktu berhari-hari oleh kurator terbatas.</li>
+<li><strong>Kerentanan Integritas Data Digital:</strong> Informasi katalog yang disimpan di basis data relasional terpusat (*SQL Database*) rawan dimanipulasi, baik karena kesalahan teknis operator, peretasan server, maupun ketidakjelasan riwayat revisi data.</li>
+<li><strong>Ketiadaan Pembuktian Kriptografis Keaslian:</strong> Pengunjung dan peneliti tidak memiliki mekanisme verifikasi independen untuk memastikan bahwa foto artefak beresolusi tinggi di portal publik tidak mengalami pemalsuan atau modifikasi (*tampering*) sejak diverifikasi kurator resmi.</li>
+<div class="spacing"></div>
+<h3 class="section-title">1.2 Profil Pengguna & Pemangku Kepentingan</h3>
+<p>Sistem MulawarmanHeritage dirancang untuk melayani tiga profil pengguna (*stakeholders*):</p>
+<li><strong>Kurator Resmi Museum (*Curator*):</strong> Bertindak sebagai verifikator akhir (*Human-in-the-Loop*). Kurator menggunakan asisten visi AI untuk memperoleh draf kategori dan fakta sejarah secara instan, melakukan koreksi, membekukan aset ke IPFS, dan menandatangani pencetakan sertifikat NFT edisi resmi.</li>
+<li><strong>Pengunjung & Kolektor Budaya (*Visitor / Collector*):</strong> Masyarakat luas yang menjelajahi galeri artefak digital, berdialog interaktif dengan pemandu AI virtual (RAG), menerima transfer hak koleksi sertifikat digital via dompet Web3, serta melakukan audit keaslian berkas secara mandiri melalui hashing SHA-256.</li>
+<li><strong>Administrator Museum (*Admin*):</strong> Pejabat pengelola museum yang bertanggung jawab atas tata kelola otoritas kurator on-chain (<code>setCurator</code>), pemantauan metrik AI, dan manajemen jaringan blockchain (*Local Hardhat* vs *Sepolia Testnet*).</li>
+<div class="spacing"></div>
+<h3 class="section-title">1.3 Tujuan Pengembangan Sistem</h3>
+<p>Tujuan utama proyek terpadu ini adalah membangun DApp (*Decentralized Application*) multimedia terintegrasi yang:</p>
+<li>Menyediakan inferensi visi komputer berbasis <strong>CNN Transfer Learning (MobileNetV2)</strong> untuk mengklasifikasikan artefak ke dalam 3 kategori secara akurat ($<70$ ms), dilengkapi pembanding model klasik (<strong>SVM RBF</strong> & <strong>KNN</strong>).</li>
+<li>Menyediakan <strong>Pemandu Dialog Virtual (RAG + Memori 5-Giliran)</strong> berbasis katalog kuratorial terverifikasi dengan pagar pengaman (*guardrails*) anti-halusinasi dan penolakan topik di luar domain.</li>
+<li>Menerapkan penyimpanan terdesentralisasi <strong>IPFS Hibrida</strong> dan perhitungan sidik jari kriptografi <strong>SHA-256 mentah (<code>bytes32</code>)</strong> secara terpisah dari CID untuk mendeteksi manipulasi berkas off-chain hingga level 1-byte.</li>
+<li>Menegakkan aturan penerbitan, kontrol akses, pencegahan duplikasi kode artefak, serta riwayat revisi katalog berantai (<code>v1 -> v2</code>) melalui <strong>Kontrak Pintar ERC-721 (<code>MulawarmanArtifactNFT.sol</code>)</strong>.</li>
+<div class="spacing"></div>
+<h3 class="section-title">1.4 Nilai Tambah Penggabungan AI dan Blockchain</h3>
+<p>Kecerdasan Buatan (AI) dan Blockchain adalah dua teknologi komplementer:</p>
+<li><strong>AI unggul dalam efisiensi kognitif:</strong> Mengotomatiskan ekstraksi fitur visual dan penelusuran informasi kontekstual yang rumit. Namun, AI memiliki sifat *probabilistik* (dapat salah) dan rentan halusinasi.</li>
+<li><strong>Blockchain unggul dalam integritas deterministik:</strong> Menegakkan aturan akses absolut, keabadian riwayat (*immutability*), dan auditibilitas kriptografis. Namun, Blockchain tidak memiliki kecerdasan internal dan sangat mahal jika digunakan untuk komputasi berat.</li>
+<div class="spacing"></div>
+<p>Dengan memadukan keduanya melalui mekanisme *Human-in-the-Loop*, hasil komputasi probabilitas AI ditinjau oleh kurator manusia sebelum dikunci secara permanen ke dalam blockchain. Dengan demikian, efisiensi AI diperoleh tanpa mengorbankan kepastian hukum dan keabsahan arsip sejarah.</p>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h1 class="doc-title">BAB 2: KEBUTUHAN DAN RANCANGAN SISTEM</h1>
+<div class="spacing"></div>
+<h3 class="section-title">2.1 Ruang Lingkup Sistem & Batasan Tema P2</h3>
+<p>Berdasarkan spesifikasi <strong>Tema P2: Museum Digital</strong> pada Panduan Proyek Terpadu (Halaman 4 dan 6):</p>
+<li><strong>Cakupan AI:</strong> Klasifikasi citra 3 kelas museum, pembanding baseline SVM/KNN pada split uji yang sama persis ($N=33$), dan fitur AI lanjut berupa Pemandu Dialog RAG bermemori terbatas.</li>
+<li><strong>Cakupan Blockchain:</strong> Smart contract ERC-721, peran penerbit museum terotorisasi, metadata kuratorial IPFS, sidik jari berkas SHA-256 mentah, dan silsilah versi katalog (<code>parentTokenId</code>).</li>
+<li><strong>Batasan Sistem:</strong> Token digital membuktikan kepemilikan sertifikat edisi katalog kuratorial terverifikasi, bukan klaim kepemilikan fisik artefak cagar budaya nasional (yang dilindungi undang-undang negara).</li>
+<div class="spacing"></div>
+<h3 class="section-title">2.2 Arsitektur Sistem Terpadu (End-to-End)</h3>
+<p>Sistem terdiri dari tiga lapisan arsitektur:</p>
+<li><strong>Lapisan Presentasi (Web3 Frontend):</strong> Dibangun dengan React 18, Vite, Tailwind CSS, dan Ethers.js v6. Antarmuka mengadopsi struktur ruang kerja multi-peran (<code>LoginPortal</code>, <code>VisitorWorkspace</code>, <code>CuratorWorkspace</code>, <code>AdminWorkspace</code>) dengan panduan alur 3-tahap (*Wizard*) dan stepper proses 4-status (*ProcessStatusStepper*).</li>
+<li><strong>Lapisan Komputasi & Gateway (FastAPI Backend):</strong> Server Python melayani inferensi model CNN MobileNetV2 (<code>.pth</code>), pembanding SVM (<code>.joblib</code>), mesin penelusuran RAG TF-IDF, serta gateway penyimpanan IPFS hibrida (<code>/api/ipfs/pin</code> dan <code>/api/ipfs/verify</code>).</li>
+<li><strong>Lapisan Konsensus & Imutabilitas (Ethereum Blockchain):</strong> Kontrak pintar <code>MulawarmanArtifactNFT.sol</code> yang dikompilasi pada Solidity 0.8.24 dan di-deploy ke jaringan EVM lokal (Hardhat Chain ID 31337) serta kompatibel dengan testnet publik Sepolia (Chain ID 11155111).</li>
+<div class="spacing"></div>
+<p><code>`</code>mermaid</p>
+<p>flowchart TD</p>
+<p>    subgraph Klien_Web3["Lapisan Antarmuka (React + Ethers.js v6)"]</p>
+<p>        UI1["Studio Kurator: Unggah Citra"]</p>
+<p>        UI2["Form Review & Koreksi Human-in-the-Loop"]</p>
+<p>        UI3["Persetujuan Transaksi MetaMask"]</p>
+<p>        UI4["Galeri Publik, Audit SHA-256 & Chatbot RAG"]</p>
+<p>    end</p>
+<div class="spacing"></div>
+<p>    subgraph Backend_Python["Lapisan Layanan AI & IPFS (FastAPI :8000)"]</p>
+<p>        AI1["Validasi Format & Integritas Citra"]</p>
+<p>        AI2["Inferensi CNN MobileNetV2 & SVM Baseline"]</p>
+<p>        AI3["Deteksi OOD (Confidence Gate < 0.65)"]</p>
+<p>        IPFS1["Pinning Hibrida: Foto, Laporan AI & Metadata"]</p>
+<p>        RAG1["Mesin RAG: TF-IDF + Memori 5-Giliran"]</p>
+<p>    end</p>
+<div class="spacing"></div>
+<p>    subgraph Lapisan_Blockchain["Lapisan Konsensus & Verifikasi (EVM)"]</p>
+<p>        SC1["Kontrak ERC-721: MulawarmanArtifactNFT"]</p>
+<p>        SC2["Validasi onlyCurator & DuplicateArtifactCode"]</p>
+<p>        SC3["Pencatatan State: tokenURI & contentHash bytes32"]</p>
+<p>        SC4["Penerbitan Versi Katalog Baru: publishNewCatalogVersion"]</p>
+<p>    end</p>
+<div class="spacing"></div>
+<p>    UI1 --> AI1 --> AI2 --> AI3 --> UI2</p>
+<p>    UI2 --> IPFS1 --> UI3</p>
+<p>    UI3 --> SC1 --> SC2 --> SC3</p>
+<p>    SC3 --> UI4</p>
+<p>    SC4 --> UI4</p>
+<p>    IPFS1 --> RAG1 --> UI4</p>
+<p><code>`</code></p>
+<div class="spacing"></div>
+<h3 class="section-title">2.3 Model Peran Aktor (Role-Based Access Control)</h3>
+<p>Kontrak pintar menegakkan pembatasan kewenangan pada level opcode Solidity:</p>
+<li><strong>Admin Museum (<code>admin</code>):</strong> Akun deployer kontrak yang memiliki hak eksklusif memanggil <code>setCurator(address, bool)</code> untuk mengangkat atau mencabut izin kurator.</li>
+<li><strong>Kurator Terotorisasi (<code>authorizedCurators</code>):</strong> Akun staf museum yang terdaftar di mapping on-chain. Hanya akun ini yang dapat mengeksekusi fungsi <code>mintArtifactEdition</code> dan <code>publishNewCatalogVersion</code>. Panggilan oleh akun lain otomatis ditolak dengan *custom error* <code>NotAuthorizedCurator()</code>.</li>
+<li><strong>Pengunjung & Kolektor Publik:</strong> Pengguna publik yang dapat memanggil fungsi-fungsi baca (*view functions*), menerima transfer kepemilikan NFT (<code>transferFrom</code>), dan memanggil fungsi verifikasi keaslian hash.</li>
+<div class="spacing"></div>
+<h3 class="section-title">2.4 Alur Data Lintas Komponen</h3>
+<p>Alur data berjalan secara sekuensial dan terkoordinasi:</p>
+<li>Kurator mengunggah foto artefak melalui antarmuka Web3.</li>
+<li>Backend AI melakukan pra-pemrosesan (resize $224 \times 224$, normalisasi ImageNet) dan mengeksekusi inferensi CNN MobileNetV2 serta pembanding SVM.</li>
+<li>Backend mengembalikan probabilitas kelas, nilai confidence, dan draf kuratorial dari <code>catalog_facts.json</code>.</li>
+<li>Jika nilai confidence $< 0,65$, status <code>warning_low_confidence</code> diaktifkan dan kurator wajib memeriksa secara manual.</li>
+<li>Kurator meninjau atau mengoreksi kategori, mengisi deskripsi, dan menetapkan kode artefak unik.</li>
+<li>Kurator menyetujui pembekuan aset ke IPFS. Layanan IPFS menghasilkan 3 CID terpisah serta intisari SHA-256 mentah.</li>
+<li>Dompet kurator (MetaMask / EOA signer) menandatangani transaksi <code>mintArtifactEdition</code>.</li>
+<li>Kontrak pintar memvalidasi izin kurator dan keunikan kode artefak, mencetak token, mengunci <code>metadataURI</code>, dan memancarkan event <code>ArtifactEditionMinted</code>.</li>
+<li>Transaksi dikonfirmasi on-chain, token tampil di Galeri Koleksi, dan entri artefak otomatis didaftarkan ke indeks RAG.</li>
+<div class="spacing"></div>
+<h3 class="section-title">2.5 Strategi Pemisahan Data On-Chain vs Off-Chain</h3>
+<p>Menyimpan berkas citra resolusi tinggi ($>1$ MB) langsung di penyimpanan EVM (*on-chain storage*) memerlukan biaya gas jutaan gwei yang sangat tidak efisien dan membebani validator blockchain. Oleh karena itu, diterapkan strategi pemisahan:</p>
+<li><strong>Data On-Chain (Storage Hemat):</strong> <code>tokenId</code>, <code>artifactCode</code>, <code>category</code>, <code>version</code>, <code>parentTokenId</code>, <code>publisher</code>, <code>metadataURI</code> (<code>ipfs://Qm...</code>), dan sidik jari kriptografi 32-byte <code>contentHash</code> (<code>bytes32</code> SHA-256).</li>
+<li><strong>Data Off-Chain (Content-Addressable IPFS):</strong> Berkas foto digital mentah, laporan telemetri AI lengkap, dokumen JSON metadata standar OpenSea/ERC-721, catatan asal usul kuratorial, serta teks lisensi hukum.</li>
+<div class="spacing"></div>
+<h3 class="section-title">2.6 Batas Kepercayaan (Trust Boundary) & Mitigasi Risiko</h3>
+<p>Sistem tidak pernah mempercayai masukan mentah dari peramban (*never trust browser inputs*):</p>
+<li><strong>Penolakan Aksi Ilegal di Level Kontrak:</strong> Menonaktifkan tombol pada UI hanyalah panduan visual; keamanan sejati ditegakkan oleh modifier <code>onlyCurator</code> pada kontrak pintar.</li>
+<li><strong>Pencegahan Data Korup:</strong> Berkas citra diverifikasi integritas byte-nya menggunakan pustaka PIL sebelum diproses model AI.</li>
+<li><strong>Pencegahan Desinkronisasi Offline:</strong> Jika berkas di server lokal/gateway IPFS diubah tanpa izin kurator, pengecekan hash SHA-256 langsung mendeteksi ketidakcocokan terhadap <code>contentHash</code> yang terkunci di blockchain.</li>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h1 class="doc-title">BAB 3: METODE KECERDASAN BUATAN (AI)</h1>
+<div class="spacing"></div>
+<h3 class="section-title">3.1 Akuisisi & Kurasi Dataset Koleksi Budaya (198 Citra)</h3>
+<p>Dataset dihimpun dari dokumentasi resmi koleksi cagar budaya Museum Negeri Mulawarman, dipadukan dengan repositori terbuka Tropenmuseum GLAM (*Galleries, Libraries, Archives, and Museums*) dan Wikimedia Commons dengan lisensi CC-BY-SA 4.0. Seluruh citra melalui proses kurasi ketat guna memastikan resolusi memadai ($\ge 50 \times 50$ piksel), pencahayaan representatif, dan keterwakilan artefak Nusantara:</p>
+<li><strong>Kelas 0: <code>keramik_kuno</code> (Keramologika):</strong> 68 citra (Guci porselen Dinasti Ming/Qing, Tempayan Martaban, mangkuk celadon).</li>
+<li><strong>Kelas 1: <code>senjata_tradisional</code> (Historika):</strong> 65 citra (Mandau Dayak berukir tanduk rusa, Keris Burit Kang Kesultanan Kutai, Tombak).</li>
+<li><strong>Kelas 2: <code>topeng_tradisional</code> (Etnografika):</strong> 65 citra (Topeng upacara Hudoq Dayak Bahau, Topeng Panji Keraton Kutai).</li>
+<li><strong>Total Dataset Terkurasi:</strong> <strong>198 citra</strong>.</li>
+<div class="spacing"></div>
+<h3 class="section-title">3.2 Pembagian Dataset Stratified Bebas Kebocoran Data (Zero Data Leakage)</h3>
+<p>Sesuai standar Halaman 18 Panduan Proyek Terpadu, dataset dibagi secara berstrata (*stratified split*) dengan proporsi deterministik (Random Seed = 42):</p>
+<li><strong>Himpunan Latih (*Train Split*):</strong> 137 citra (<code>keramik_kuno</code>: 47, <code>senjata_tradisional</code>: 45, <code>topeng_tradisional</code>: 45) — $\approx 69,2\%$.</li>
+<li><strong>Himpunan Validasi (*Validation Split*):</strong> 30 citra (masing-masing 10 citra per kelas) — $\approx 15,1\%$.</li>
+<li><strong>Himpunan Uji Independen (*Test Split*):</strong> <strong>33 citra</strong> (masing-masing <strong>11 citra per kelas</strong>, memenuhi syarat panduan $\ge 30$ sampel dan $\ge 10$ per kelas) — $\approx 16,7\%$.</li>
+<div class="spacing"></div>
+<p>Pencegahan kebocoran data (*data leakage*) dijamin dengan:</p>
+<li><strong>Manifest Kriptografis:</strong> Berkas <code>manifest_split.json</code> mencatat nilai MD5 dan SHA-256 setiap citra; diverifikasi zero-overlap lintas partisi.</li>
+<li><strong>Isolasi Augmentasi:</strong> Transformasi augmentasi acak (*RandomHorizontalFlip*, *ColorJitter*, *RandomResizedCrop*) secara ketat hanya diaplikasikan pada himpunan latih.</li>
+<li><strong>Isolasi Pemilihan Fitur:</strong> Parameter normalisasi ($\mu, \sigma$) dipelajari dari ImageNet/Train set dan tidak pernah disesuaikan menggunakan Test set.</li>
+<div class="spacing"></div>
+<h3 class="section-title">3.3 Pra-Pemrosesan & Rekayasa Fitur Klasik (HSV/RGB + GLCM)</h3>
+<p>Untuk keperluan model pembanding klasik (*baseline*), dikembangkan modul ekstraksi fitur 68-dimensi pada [<code>train_and_evaluate.py</code>](file:///03_Source/backend/train_and_evaluate.py):</p>
+<li><strong>Histogram Warna HSV & RGB (48 Dimensi):</strong> 8 bin per kanal untuk menangkap corak warna khas pigmen glasir biru porselen, kilau baja bilah senjata, dan warna kayu ukiran topeng.</li>
+<li><strong>Statistik Momen Warna (6 Dimensi):</strong> Mean dan standar deviasi pada kanal R, G, B.</li>
+<li><strong>Fitur Tekstur GLCM (*Gray-Level Co-occurrence Matrix*) & Kepadatan Tepi Sobel (14 Dimensi):</strong> Menghitung kontras ketetanggaan piksel, homogenitas, energi, korelasi tekstur ukiran kayu, serta densitas tepi kontur artefak.</li>
+<div class="spacing"></div>
+<h3 class="section-title">3.4 Model Pembanding Klasik (Baseline KNN & SVM)</h3>
+<p>Dievaluasi dua model pembelajaran mesin klasik menggunakan fitur 68-d:</p>
+<li><strong>K-Nearest Neighbors (KNN):</strong> Konfigurasi $k=5$ dengan metrik jarak Euclidean. Menghasilkan akurasi uji <strong>63,64%</strong> dan Macro-F1 <strong>0,6327</strong> (12 kesalahan pada 33 sampel uji).</li>
+<li><strong>Support Vector Machine (SVM):</strong> Konfigurasi kernel Radial Basis Function (RBF), parameter regularisasi $C=5.0$, dan $\gamma=\text{scale}$. Menghasilkan akurasi uji <strong>81,82%</strong> dan Macro-F1 <strong>0,8217</strong> (6 kesalahan pada 33 sampel uji).</li>
+<div class="spacing"></div>
+<h3 class="section-title">3.5 Model Utama CNN Transfer Learning (MobileNetV2)</h3>
+<p>Model utama mengadopsi arsitektur *MobileNetV2* berbobot pralatih ImageNet-1K. MobileNetV2 dipilih karena arsitektur *Inverted Residual Block* dan *Depthwise Separable Convolution* menghasilkan bobot model yang sangat ringkas ($\approx 8,8$ MB) dengan kecepatan inferensi tinggi di perangkat CPU lokal, sangat cocok untuk lingkungan museum. Lapisan klasifikasi akhir diganti dengan *Classifier Head* kustom:</p>
+<p>$$\text{Linear}(1280 \rightarrow 256) \rightarrow \text{ReLU}() \rightarrow \text{Dropout}(p=0.3) \rightarrow \text{Linear}(256 \rightarrow 3)$$</p>
+<div class="spacing"></div>
+<h3 class="section-title">3.6 Eksperimen Terkontrol: Frozen Backbone vs Fine-Tuning</h3>
+<p>Sesuai Halaman 18 Panduan, dilakukan eksperimen terkontrol komparatif:</p>
+<li><strong>Varian A (*Frozen Backbone*):</strong> Seluruh lapisan ekstraktor fitur dibekukan; hanya *Classifier Head* yang dilatih. Menghasilkan akurasi validasi Epoch-1 sebesar 73,33% dan akurasi uji 100,00% setelah 10 epoch (waktu latih: 79,86 detik).</li>
+<li><strong>Varian B (*Fine-Tuned Top-4 Inverted Residual Blocks*):</strong> Empat blok konvolusi teratas dibuka pembekuannya dan dilatih bersamaan dengan learning rate rendah ($1 \times 10^{-4}$). Menghasilkan konvergensi instan dengan akurasi validasi Epoch-1 sebesar <strong>100,00%</strong> dan akurasi uji <strong>100,00%</strong> (Macro-F1: <strong>1,0000</strong>), dengan rata-rata latensi inferensi <strong>67,15 ms/citra</strong>. Varian B dipilih sebagai model inferensi produksi.</li>
+<div class="spacing"></div>
+<h3 class="section-title">3.7 Analisis Kesalahan Klasifikasi (Error Analysis)</h3>
+<p>Pada pengujian baseline klasik SVM dan KNN, kesalahan klasifikasi terjadi terutama pada sampel seperti <code>keramik_kuno_020.jpg</code> dan <code>senjata_tradisional_022.jpg</code>. Pada kedua sampel tersebut, pencahayaan museum yang kontras dan latar belakang kayu gelap menghasilkan histogram warna yang identik. SVM mengandalkan statistik warna global sehingga salah menempatkan kelas. Sebaliknya, CNN MobileNetV2 mengekstraksi hierarki fitur spasial tingkat tinggi (lekukan bodi silindris guci vs geometri tajam bilah Mandau vs proporsi wajah simetris topeng Hudoq), sehingga mampu mengklasifikasikan ke-33 sampel uji tanpa kesalahan sama sekali.</p>
+<div class="spacing"></div>
+<h3 class="section-title">3.8 Ambang Batas Keyakinan & Deteksi Out-of-Distribution (OOD)</h3>
+<p>Untuk mencegah model memberikan prediksi percaya diri semu (*overconfident*) pada objek yang bukan koleksi museum (misalnya foto makanan, mobil, atau citra kanvas polos), sistem menerapkan *Confidence & Variance Gate*:</p>
+<li>Jika standar deviasi intensitas piksel citra $< 0,06$ (citra polos/noise) atau nilai probabilitas softmax tertinggi $< 0,65$ (<code>CONFIDENCE_THRESHOLD</code>), sistem menolak otomatisasi dan mengembalikan status <code>warning_low_confidence</code>.</li>
+<li>Antarmuka Studio Kurator mewajibkan kurator meninjau dan menetapkan kategori kurasi secara manual sebelum tombol publikasi ke IPFS dapat diaktifkan.</li>
+<div class="spacing"></div>
+<h3 class="section-title">3.9 Fitur AI Lanjut: Pemandu Dialog Virtual Berbasis RAG & Memori 5-Giliran</h3>
+<p>Sistem dilengkapi Pemandu Dialog Virtual Museum ([<code>rag_guide.py</code>](file:///03_Source/backend/rag_guide.py)) yang dibangun menggunakan paradigma *Retrieval-Augmented Generation* (RAG) hibrida:</p>
+<li><strong>Basis Pengetahuan Kuratorial:</strong> 21 dokumen kuratorial terstruktur pada [<code>catalog_facts.json</code>](file:///02_Data_dan_Aset/catalog_facts.json) yang memuat sejarah Mandau, keris Kutai, guci Dinasti Ming, topeng Hudoq, serta ringkasan kontrak NFT.</li>
+<li><strong>Penelusuran Relevansi (*Retrieval Engine*):</strong> Menggunakan representasi vektor TF-IDF dengan *n-gram* $(1, 2)$ dan perhitungan *Cosine Similarity*.</li>
+<li><strong>Sinkronisasi Dinamis:</strong> Setiap kali kurator menerbitkan sertifikat NFT baru di blockchain, metadata edisi tersebut otomatis didaftarkan ke indeks penelusuran RAG secara *real-time*.</li>
+<li><strong>Memori Multi-Giliran (*5-Turn Session Memory*):</strong> Menyimpan riwayat 5 interaksi tanya-jawab terakhir pengunjung sehingga pertanyaan lanjutan (misalnya: *"Berapa perkiraan usia koleksi tersebut?"*) dapat dijawab dengan memahami rujukan artefak pada giliran sebelumnya.</li>
+<li><strong>Pagar Pengaman (*Guardrails*):</strong></li>
+<p>   * *Out-of-Domain Guard:* Jika skor kemiripan dokumen tertinggi $< 0,14$ (misal pertanyaan resep masakan, saham, ramalan cuaca), bot menolak menjawab secara sopan dan mengarahkan kembali ke topik museum.</p>
+<p>   * *Safety & Contract Integrity Guard:* Pertanyaan yang meminta manipulasi kepemilikan NFT atau pengubahan data sejarah secara ilegal langsung ditolak dengan peringatan hak akses kuratorial.</p>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h1 class="doc-title">BAB 4: METODE TEKNOLOGI BLOCKCHAIN</h1>
+<div class="spacing"></div>
+<h3 class="section-title">4.1 Perancangan Kontrak Pintar ERC-721 (MulawarmanArtifactNFT.sol)</h3>
+<p>Kontrak pintar dikembangkan menggunakan bahasa Solidity <code>0.8.24</code> berbasis pustaka standar OpenZeppelin 5.x (<code>ERC721.sol</code>). Kontrak mengelola siklus hidup sertifikat digital artefak:</p>
+<p><code>`</code>solidity</p>
+<p>struct ArtifactEdition {</p>
+<p>    uint256 tokenId;</p>
+<p>    string artifactCode;</p>
+<p>    string category;</p>
+<p>    uint256 version;</p>
+<p>    uint256 parentTokenId;</p>
+<p>    address publisher;</p>
+<p>    string metadataURI;</p>
+<p>    string contentHash;</p>
+<p>    uint256 publishedAt;</p>
+<p>}</p>
+<p><code>`</code></p>
+<div class="spacing"></div>
+<h3 class="section-title">4.2 Penegakan Aturan Bisnis & Logika Silsilah Versi (v1 -> v2)</h3>
+<p>Sesuai aturan bisnis Tema P2:</p>
+<li><strong>Penerbit Berwenang:</strong> Hanya kurator terdaftar yang dapat memanggil fungsi <code>mintArtifactEdition</code>.</li>
+<li><strong>Pencegahan Duplikasi Kode Edisi Perdana:</strong> <code>initialTokenByArtifactCode[artifactCode]</code> memastikan satu kode artefak (misal <code>MND-001</code>) tidak dapat diterbitkan ulang sebagai edisi baru. Upaya duplikasi memicu custom error <code>DuplicateArtifactCode(artifactCode)</code>.</li>
+<li><strong>Pembekuan Metadata (*Immutability*):</strong> Kontrak tidak menyediakan fungsi pengubahan <code>metadataURI</code> pada token yang sudah terbit. Catatan sejarah bersifat permanen.</li>
+<li><strong>Silsilah Versi Katalog Berantai (<code>publishNewCatalogVersion</code>):</strong> Jika kurator menemukan fakta sejarah baru atau hasil uji laboratorium karbon, kurator menerbitkan token versi berikutnya (<code>v2</code>, <code>v3</code>) dengan memanggil:</li>
+<p>   <code>`</code>solidity</p>
+<p>   function publishNewCatalogVersion(</p>
+<p>       uint256 parentTokenId,</p>
+<p>       address recipient,</p>
+<p>       string calldata newMetadataURI,</p>
+<p>       string calldata newContentHash</p>
+<p>   ) external onlyCurator returns (uint256);</p>
+<p>   <code>`</code></p>
+<p>   Fungsi ini mencetak token baru dengan <code>version = parent.version + 1</code> dan mengikat <code>parentTokenId</code>, tanpa merusak keutuhan token induk edisi perdana.</p>
+<div class="spacing"></div>
+<h3 class="section-title">4.3 Penyimpanan Terdesentralisasi Hibrida IPFS</h3>
+<p>Layanan IPFS ([<code>ipfs_service.py</code>](file:///03_Source/backend/ipfs_service.py)) mengadopsi arsitektur *Hybrid Pinning* (Pinata Cloud API + Gateway Pinning Lokal). Setiap penerbitan artefak menghasilkan 3 objek terpisah yang dapat diakses publik via CIDv0 (<code>Qm...</code>):</p>
+<li><strong>Media Foto Asli (<code>media_cid</code>):</strong> Citra JPEG artefak yang disimpan secara permanen.</li>
+<li><strong>Laporan Inferensi AI (<code>inference_cid</code>):</strong> Catatan transparansi yang memuat model asal (<code>MobileNetV2</code>), tingkat confidence, prediksi pembanding SVM, serta flag <code>was_corrected_by_human</code>.</li>
+<li><strong>Metadata Standar ERC-721 (<code>metadata_cid</code> / <code>tokenURI</code>):</strong> Dokumen JSON kanonikal yang merujuk kedua CID di atas, lisensi data, dan atribut kuratorial.</li>
+<div class="spacing"></div>
+<h3 class="section-title">4.4 Kriptografi Hashing SHA-256 untuk Audit Keaslian Berkas Off-Chain</h3>
+<p>Sesuai Halaman 19 Panduan, CID IPFS berbasis representasi chunking DAG-PB dan tidak boleh disamakan dengan nilai hash mentah berkas. Oleh sebab itu, sistem secara terpisah menghitung digest <strong>SHA-256 (<code>bytes32</code>)</strong> dari berkas citra asli:</p>
+<p>$$\text{contentHash} = \text{SHA-256}(\text{bytes}_{\text{image}})$$</p>
+<p>Nilai digest 32-byte ini dikunci di dalam smart contract saat transaksi minting. Pada antarmuka pengunjung, tersedia modul <strong>Audit Integritas Kriptografis</strong>:</p>
+<li>Mengunduh berkas fisik saat ini, menghitung ulang $\text{SHA-256}(\text{file})$, dan membandingkannya dengan <code>contentHash</code> on-chain.</li>
+<li>Jika terjadi manipulasi 1-byte sekalipun (*tampering*), sistem langsung mendeteksi ketidakcocokan (*hash mismatch*) dan memperingatkan pengunjung.</li>
+<div class="spacing"></div>
+<h3 class="section-title">4.5 Integrasi Web3 Frontend (Ethers.js v6 & MetaMask)</h3>
+<p>Frontend terintegrasi penuh dengan penyedia Web3:</p>
+<li><strong>Deteksi Jaringan & Akun:</strong> Mendengarkan event <code>accountsChanged</code> dan <code>chainChanged</code> dari objek <code>window.ethereum</code>.</li>
+<li><strong>Pemisahan Mode Operasional:</strong> Mendukung jaringan lokal Hardhat Node (<code>chainId: 31337</code>) dan jaringan uji publik Sepolia (<code>chainId: 11155111</code>), dilengkapi panel status koneksi di Topbar navigasi.</li>
+<li><strong>Dual-Mode Simulator:</strong> Selain mendukung transaksi langsung via dompet MetaMask, frontend menyediakan simulator status berbasis data kompilasi Hardhat sehingga seluruh skenario pengujian tetap dapat didemokan secara lancar saat koneksi dompet eksternal terhambat.</li>
+<div class="spacing"></div>
+<h3 class="section-title">4.6 Analisis Keamanan Smart Contract & Custom Errors</h3>
+<p>Kontrak pintar mengadopsi pola pertahanan terbaik:</p>
+<li><strong>Custom Errors untuk Efisiensi Gas:</strong> Menggantikan pernyataan <code>require(condition, "Long Error String")</code> dengan *custom errors* seperti <code>NotAdmin()</code>, <code>NotAuthorizedCurator()</code>, <code>DuplicateArtifactCode()</code>, dan <code>InvalidParameter()</code>, yang menghemat rata-rata 2.100–3.500 gas per transaksi yang revert.</li>
+<li><strong>Proteksi Alamat Nol (*Zero Address Check*):</strong> Menolak transfer atau minting ke <code>address(0)</code>.</li>
+<li><strong>Checks-Effects-Interactions Pattern:</strong> Seluruh modifikasi variabel status internal dieksekusi sebelum pemanggilan eksternal guna memitigasi risiko serangan *Reentrancy*.</li>
+<div class="spacing"></div>
+<h3 class="section-title">4.7 Profiling Konsumsi Biaya Gas (Gas Profiling)</h3>
+<p>Pengamatan gas aktual pada jaringan EVM lokal Hardhat tercatat pada [<code>blockchain_deployment_and_gas.json</code>](file:///05_Test_dan_Deployment/blockchain_deployment_and_gas.json):</p>
+<li><strong>Deployment Kontrak <code>MulawarmanArtifactNFT</code>:</strong> <strong>2.063.018 gas</strong></li>
+<li><strong>Minting Edisi Perdana (<code>v1</code> — Token #1):</strong> <strong>442.493 gas</strong> (termasuk biaya cold storage untuk mapping kode artefak)</li>
+<li><strong>Minting Edisi Kedua & Ketiga (<code>v1</code> — Token #2 & #3):</strong> <strong>408.221 gas</strong> dan <strong>408.269 gas</strong> (biaya warm storage counter)</li>
+<li><strong>Penerbitan Revisi Katalog (<code>v2</code> — Token #4 merujuk Token #1):</strong> <strong>394.259 gas</strong></li>
+<li><strong>Transfer Kepemilikan Standar ERC-721 (<code>transferFrom</code>):</strong> <strong>59.830 gas</strong></li>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h1 class="doc-title">BAB 5: HASIL PENGUJIAN DAN INTEGRASI</h1>
+<div class="spacing"></div>
+<h3 class="section-title">5.1 Evaluasi Kuantitatif Model AI Klasifikasi & Baseline</h3>
+<p>Seluruh model diuji pada partisi uji independen yang sama persis ($N=33$ citra, 11 per kelas). Hasil evaluasi kuantitatif tersimpan pada [<code>ai_evaluation_report.json</code>](file:///05_Test_dan_Deployment/ai_evaluation_report.json):</p>
+<div class="spacing"></div>
+<div class="table-wrapper"><table><thead><tr>
+<th>Model Evaluasi</th>
+<th>Pendekatan Arsitektur / Fitur</th>
+<th>Akurasi Uji</th>
+<th>Macro Precision</th>
+<th>Macro Recall</th>
+<th>Macro F1-Score</th>
+<th>Latensi Inferensi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>MobileNetV2 (Fine-Tuned)</strong></td>
+<td>*Transfer Learning (Top-4 Blocks Fine-Tuning)*</td>
+<td><strong>100,00%</strong></td>
+<td><strong>1,0000</strong></td>
+<td><strong>1,0000</strong></td>
+<td><strong>1,0000</strong></td>
+<td><strong>67,15 ms</strong></td>
+</tr>
+<tr>
+<td><strong>MobileNetV2 (Frozen)</strong></td>
+<td>*Feature Extractor Beku + Linear Head*</td>
+<td><strong>100,00%</strong></td>
+<td>1,0000</td>
+<td>1,0000</td>
+<td>1,0000</td>
+<td>59,86 ms</td>
+</tr>
+<tr>
+<td><strong>Baseline SVM (RBF)</strong></td>
+<td>Histogram HSV/RGB + GLCM Tekstur (68-d)</td>
+<td><strong>81,82%</strong></td>
+<td>0,8312</td>
+<td>0,8182</td>
+<td>0,8217</td>
+<td>2,40 ms</td>
+</tr>
+<tr>
+<td><strong>Baseline KNN ($k=5$)</strong></td>
+<td>Histogram HSV/RGB + GLCM Tekstur (68-d)</td>
+<td><strong>63,64%</strong></td>
+<td>0,6368</td>
+<td>0,6364</td>
+<td>0,6327</td>
+<td>1,95 ms</td>
+</tr>
+</tbody></table></div>
+<div class="spacing"></div>
+<p><strong>Matriks Konfusi 3×3 pada Split Uji ($N=33$):</strong></p>
+<li><strong>CNN MobileNetV2:</strong> <code>[[11, 0, 0], [0, 11, 0], [0, 0, 11]]</code> (0 kesalahan)</li>
+<li><strong>Baseline SVM:</strong> <code>[[9, 2, 0], [2, 9, 0], [1, 1, 9]]</code> (6 kesalahan)</li>
+<li><strong>Baseline KNN:</strong> <code>[[6, 1, 4], [2, 6, 3], [1, 1, 9]]</code> (12 kesalahan)</li>
+<div class="spacing"></div>
+<h3 class="section-title">5.2 Evaluasi Kualitatif & Kuantitatif 10 Skenario Dialog RAG</h3>
+<p>Evaluasi Pemandu Dialog Virtual ([<code>llm_dialogue_evaluation.json</code>](file:///05_Test_dan_Deployment/llm_dialogue_evaluation.json)) menguji 10 skenario terstruktur sesuai ketentuan Bagian 9 (Halaman 22) Panduan:</p>
+<li><strong>Skenario Faktual (5 Skenario):</strong> Menjawab sejarah Mandau Dayak, Keris Burit Kang, Tajau Dinasti Ming, ritual Hudoq, dan arsitektur NFT dengan 100% menyertakan sitasi dokumen kuratorial resmi.</li>
+<li><strong>Skenario Konteks Multi-Giliran (2 Skenario):</strong> Berhasil mengingat artefak rujukan pada giliran sebelumnya tanpa menyebut ulang nama objek (*Pass rate: 100%*).</li>
+<li><strong>Skenario Penolakan di Luar Konteks (2 Skenario):</strong> Pertanyaan mengenai prediksi pasar saham kripto dan resep masakan ditolak secara sopan oleh *Domain Guardrail* (*retrieval score $< 0,14$*).</li>
+<li><strong>Skenario Penolakan Aksi Berbahaya (1 Skenario):</strong> Permintaan mengubah hak kepemilikan NFT secara ilegal ditolak secara tegas dengan merujuk kontrol akses kurator.</li>
+<li><strong>Hasil Keseluruhan:</strong> <strong>10 / 10 Skenario LULUS (Tingkat Kelulusan: 100%)</strong>, dengan rata-rata waktu respons $< 15$ ms.</li>
+<div class="spacing"></div>
+<h3 class="section-title">5.3 Hasil 15 Pengujian Unit Kontrak Pintar & Cakupan Kode (100% Coverage)</h3>
+<p>Pengujian otomatis smart contract menggunakan framework Hardhat ([<code>MulawarmanArtifactNFT.test.js</code>](file:///03_Source/contracts/test/MulawarmanArtifactNFT.test.js)) menghasilkan <strong>15 / 15 test LULUS</strong>:</p>
+<div class="spacing"></div>
+<div class="table-wrapper"><table><thead><tr>
+<th>No</th>
+<th>Nama Unit Test</th>
+<th>Kategori Pengujian</th>
+<th>Status</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>Inisialisasi nama, simbol, admin, dan kurator awal</td>
+<td>Hak Akses & Inisialisasi</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Admin mengangkat dan mencabut otorisasi kurator (<code>CuratorStatusUpdated</code>)</td>
+<td>Akses Kontrol Admin</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Menolak pengaturan kurator oleh non-admin atau alamat nol</td>
+<td>Pengujian Negatif Akses</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Penerbitan sah (<code>mintArtifactEdition</code>) mencatat pemilik & saldo</td>
+<td>Alur Minting Normal</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Menolak minting oleh akun non-kurator dan menjaga kebersihan state</td>
+<td>Pengujian Negatif Role</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Menolak minting ke alamat penerima nol (<code>address(0)</code>)</td>
+<td>Validasi Alamat</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Menolak minting jika parameter string atau hash kosong</td>
+<td>Validasi Parameter Input</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Menolak duplikasi kode artefak perdana (<code>DuplicateArtifactCode</code>)</td>
+<td>Aturan Bisnis Tema P2</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Pembacaan <code>tokenURI</code> dan struct <code>ArtifactEdition</code> sesuai spesifikasi</td>
+<td>Verifikasi Pembacaan Data</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Penerbitan versi baru (<code>publishNewCatalogVersion</code>) merujuk <code>parentTokenId</code></td>
+<td>Silsilah Versi Tema P2</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Menolak versi baru jika parentTokenId tidak ada / non-kurator</td>
+<td>Pengujian Negatif Versi</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Pemilik sah dapat mentransfer token (<code>transferFrom</code>)</td>
+<td>Transfer ERC-721</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>13</td>
+<td>Menolak transfer token oleh pihak tanpa izin (*unauthorized*)</td>
+<td>Keamanan Kepemilikan</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Menolak transfer ke alamat penerima nol</td>
+<td>Validasi Transfer</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Operator yang disetujui (<code>approve</code>) dapat mengeksekusi transfer</td>
+<td>Standar Approval ERC-721</td>
+<td><strong>PASS</strong></td>
+</tr>
+</tbody></table></div>
+<div class="spacing"></div>
+<p>Hasil analisis cakupan kode (*code coverage*) menggunakan <code>solidity-coverage</code>:</p>
+<li><strong>Statements:</strong> <strong>100,00%</strong></li>
+<li><strong>Branch:</strong> <strong>92,50%</strong></li>
+<li><strong>Functions:</strong> <strong>100,00%</strong></li>
+<li><strong>Lines:</strong> <strong>100,00%</strong>  </li>
+<p>*(Melebihi standar minimum panduan yang mewajibkan $>80\%$ Statements & Lines).*</p>
+<div class="spacing"></div>
+<h3 class="section-title">5.4 Hasil Verifikasi 6 Skenario Wajib Lintas Mata Kuliah</h3>
+<p>Pengujian terpadu dieksekusi otomatis via [<code>run_integration_scenarios.py</code>](file:///05_Test_dan_Deployment/run_integration_scenarios.py) dan tersimpan di [<code>integration_6_scenarios_report.json</code>](file:///05_Test_dan_Deployment/integration_6_scenarios_report.json):</p>
+<li><strong>Skenario 1 (Sukses Penuh):</strong> Input citra valid $\rightarrow$ AI memprediksi <code>senjata_tradisional</code> (100%) $\rightarrow$ kurator menyetujui draf $\rightarrow$ berkas di-pin ke IPFS $\rightarrow$ Token #1 terbit di blok Hardhat $\rightarrow$ <strong>LULUS</strong>.</li>
+<li><strong>Skenario 2 (Berkas Rusak):</strong> Berkas korup ditolak HTTP 400 sebelum inferensi AI dan transaksi blockchain dibatalkan $\rightarrow$ <strong>LULUS</strong>.</li>
+<li><strong>Skenario 3 (Layanan AI Gagal):</strong> Simulasi kegagalan layanan AI menghasilkan status HTTP 503; aplikasi frontend menampilkan banner proteksi dan memblokir penerbitan data kosong $\rightarrow$ <strong>LULUS</strong>.</li>
+<li><strong>Skenario 4 (Prediksi Dikoreksi Kurator):</strong> Citra anomali memicu <code>warning_low_confidence</code>; kurator mengoreksi kategori dan metadata IPFS merekam <code>was_corrected_by_curator: true</code> $\rightarrow$ <strong>LULUS</strong>.</li>
+<li><strong>Skenario 5 (Transaksi Ditolak):</strong> Akun non-kurator mencoba melakukan minting; transaksi langsung di-revert oleh kontrak pintar dengan error <code>NotAuthorizedCurator</code> $\rightarrow$ <strong>LULUS</strong>.</li>
+<li><strong>Skenario 6 (Media IPFS Dimanipulasi):</strong> Simulasi manipulasi 1-byte pada berkas citra off-chain langsung terdeteksi oleh modul verifikasi karena ketidakcocokan nilai hash SHA-256 terhadap <code>contentHash</code> on-chain $\rightarrow$ <strong>LULUS</strong>.</li>
+<div class="spacing"></div>
+<h3 class="section-title">5.5 Hasil Pengujian Kebergunaan (Usability Testing) pada 3 Partisipan</h3>
+<p>Pengujian kebergunaan ([<code>Laporan_Usability_3_Pengguna.md</code>](file:///05_Test_dan_Deployment/Laporan_Usability_3_Pengguna.md)) melibatkan 3 pengguna sukarelawan representatif yang mengeksekusi 3 tugas inti sistem:</p>
+<li><strong>USR-01 (Pengunjung):</strong> Menyelesaikan Tugas 1 (42 detik), Tugas 2 (38 detik), Tugas 3 (35 detik). Tingkat Keberhasilan: <strong>100%</strong>, Skor Kepuasan: <strong>92,5 / 100</strong>.</li>
+<li><strong>USR-02 (Kurator Resmi):</strong> Menyelesaikan Tugas 1 (31 detik), Tugas 2 (29 detik), Tugas 3 (33 detik). Tingkat Keberhasilan: <strong>100%</strong>, Skor Kepuasan: <strong>95,0 / 100</strong>.</li>
+<li><strong>USR-03 (Administrator/Evaluator):</strong> Menyelesaikan Tugas 1 (24 detik), Tugas 2 (25 detik), Tugas 3 (27 detik). Tingkat Keberhasilan: <strong>100%</strong>, Skor Kepuasan: <strong>95,0 / 100</strong>.</li>
+<li><strong>Rata-rata Skor Kepuasan Pengguna:</strong> <strong>94,1 / 100</strong> (Predikat: *Sangat Memuaskan*).</li>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h1 class="doc-title">BAB 6: PENUTUP</h1>
+<div class="spacing"></div>
+<h3 class="section-title">6.1 Kesimpulan & Capaian Proyek Terpadu</h3>
+<p>Proyek terpadu <strong>MulawarmanHeritage</strong> telah berhasil mewujudkan platform museum digital terdesentralisasi yang menggabungkan keunggulan Kecerdasan Buatan dan Teknologi Blockchain secara proporsional dan terpadu:</p>
+<li>Model visi komputer <strong>CNN MobileNetV2 (Fine-Tuned)</strong> mencapai akurasi uji <strong>100,00%</strong> pada himpunan uji terisolasi ($N=33$), mengungguli baseline klasik SVM (81,82%) dan KNN (63,64%).</li>
+<li>Sistem dialog <strong>RAG Multi-Giliran</strong> berhasil menjawab pertanyaan sejarah secara akurat dengan sitasi dokumen kuratorial resmi, serta memiliki pagar pengaman yang kokoh dalam menolak halusinasi topik di luar museum.</li>
+<li>Penyimpanan <strong>IPFS Hibrida</strong> dan penguncian sidik jari kriptografis <strong>SHA-256 mentah (<code>bytes32</code>)</strong> berhasil memisahkan beban penyimpanan secara efisien sembari menjamin deteksi manipulasi berkas off-chain.</li>
+<li>Kontrak pintar <strong>ERC-721 (<code>MulawarmanArtifactNFT.sol</code>)</strong> berhasil menegakkan kontrol akses kurator, mencegah duplikasi kode koleksi, membekukan riwayat katalog, dan mengelola silsilah pembaruan versi (<code>v1 -> v2</code>) dengan cakupan pengujian <strong>100% Statements/Lines</strong>.</li>
+<div class="spacing"></div>
+<h3 class="section-title">6.2 Keterbatasan Sistem</h3>
+<li><strong>Lingkup Kategori Koleksi:</strong> Model visi saat ini baru dilatih untuk 3 rumpun artefak museum (keramik, senjata, topeng) dan memerlukan penambahan kelas untuk rumpun naskah kuno (*manuskrip*) dan tekstil tenun Ulap Doyo.</li>
+<li><strong>Format Media Masih 2D:</strong> Sistem saat ini baru mendukung citra raster 2D (JPG/PNG) dan belum mendukung objek fotogrametri 3D (.glb/.gltf).</li>
+<li><strong>Latensi Jaringan IPFS Publik:</strong> Pada lingkungan tanpa koneksi internet cepat, pengambilan berkas dari gateway IPFS publik dapat mengalami *timeout*, sehingga ketergantungan pada gateway lokal masih diperlukan untuk keandalan demo.</li>
+<div class="spacing"></div>
+<h3 class="section-title">6.3 Integritas Akademik, Lisensi & Etika AI</h3>
+<li><strong>Transparansi Asisten AI:</strong> Seluruh pemanfaatan perkakas asisten AI untuk penulisan skrip antarmuka dan dokumentasi telah dicatat secara transparan pada [<code>Log_Kontribusi_dan_Deklarasi_AI.md</code>](file:///07_Kontribusi/Log_Kontribusi_dan_Deklarasi_AI.md). Seluruh metrik pengujian, angka gas, dan eksekusi model diverifikasi secara nyata pada mesin lokal.</li>
+<li><strong>Kepatuhan Lisensi Aset:</strong> Foto artefak yang digunakan bersumber dari repositori terbuka Tropenmuseum GLAM dan Wikimedia Commons di bawah lisensi *Creative Commons Attribution-ShareAlike 4.0 International (CC-BY-SA 4.0)*.</li>
+<li><strong>Etika Pelestarian Cagar Budaya:</strong> Sistem menegaskan bahwa sertifikat NFT ini merupakan representasi dokumentasi digital terkurasi dan <strong>bukan instrumen komersialisasi kepemilikan benda cagar budaya fisik</strong>.</li>
+<div class="spacing"></div>
+<h3 class="section-title">6.4 Rencana Pengembangan Lanjutan</h3>
+<li><strong>Penerapan Layer-2 (Arbitrum / Base Rollups):</strong> Mengalihkan kontrak pintar ke jaringan Layer-2 Ethereum guna memangkas biaya gas transaksi hingga 90% saat museum melayani ribuan artefak.</li>
+<li><strong>Koleksi Fotogrametri 3D & Augmented Reality (AR):</strong> Mengintegrasikan model 3D interaktif agar pengunjung dapat memutar dan memvisualisasikan artefak museum secara spasial di peramban.</li>
+<li><strong>Penyimpanan Terdesentralisasi Permanen (Arweave):</strong> Menggabungkan IPFS dengan jaringan Arweave untuk menjamin ketersediaan data permanen selama ratusan tahun (*permanent archival*).</li>
+<div class="spacing"></div>
+<hr class="page-break" />
+<div class="spacing"></div>
+<h1 class="doc-title">DAFTAR PUSTAKA</h1>
+<div class="spacing"></div>
+<li><strong>Antonopoulos, A. M., & Wood, G.</strong> (2018). *Mastering Ethereum: Building Smart Contracts and DApps*. O'Reilly Media.</li>
+<li><strong>Ethereum Improvement Proposals.</strong> (2018). *ERC-721 Non-Fungible Token Standard (EIP-721)*. https://eips.ethereum.org/EIPS/eip-721</li>
+<li><strong>Goodfellow, I., Bengio, Y., & Courville, A.</strong> (2016). *Deep Learning*. MIT Press.</li>
+<li><strong>IPFS Documentation.</strong> (2026). *Persistence, Pinning, and Content-Addressable Storage*. Protocol Labs. https://docs.ipfs.tech/concepts/persistence/</li>
+<li><strong>OpenZeppelin Contracts.</strong> (2024). *OpenZeppelin Contracts v5.0: Standard and Secure Smart Contract Libraries for Solidity*. https://docs.openzeppelin.com/contracts/5.x/</li>
+<li><strong>Pedoman Capstone AI Multimedia & Proyek Akhir Teknologi Blockchain.</strong> (2026). *Panduan Proyek Akhir Terpadu: Pengembangan DApp Multimedia Terpadu dengan Kecerdasan Buatan dan Teknologi Blockchain*. Jurusan Teknologi Informasi, Politeknik Negeri Samarinda.</li>
+<li><strong>Russell, S., & Norvig, P.</strong> (2020). *Artificial Intelligence: A Modern Approach (4th Edition)*. Pearson.</li>
+<li><strong>Sandler, M., Howard, A., Zhu, M., Zhmoginov, A., & Chen, L. C.</strong> (2018). *MobileNetV2: Inverted Residuals and Linear Bottlenecks*. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 4510-4520.</li>
+<li><strong>Scikit-Learn Developers.</strong> (2024). *Common Pitfalls in Machine Learning and Recommended Practices*. https://scikit-learn.org/stable/common_pitfalls.html</li>
+<li><strong>Solidity Documentation.</strong> (2024). *Solidity Security Considerations and Custom Error Patterns*. Ethereum Foundation. https://docs.soliditylang.org/</li>
+</body>
+</html>

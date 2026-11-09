@@ -5,7 +5,7 @@ Dokumen ini merangkum seluruh bukti pengujian kuantitatif untuk **MulawarmanHeri
 ---
 
 ## 1. Hasil 15 Unit Test Kontrak Pintar (`npx hardhat test`)
-- **Berkas Pengujian:** [`03_Source/contracts/test/MulawarmanArtifactNFT.test.js`](file:///d:/KULIAH/AI%20BC/03_Source/contracts/test/MulawarmanArtifactNFT.test.js)
+- **Berkas Pengujian:** [`03_Source/contracts/test/MulawarmanArtifactNFT.test.js`](../03_Source/contracts/test/MulawarmanArtifactNFT.test.js)
 - **Status:** **15 / 15 Lulus (100% Passing)** *(Melebihi syarat minimum $\ge 12$ pengujian unit)*
 
 | No | Kategori Uji | Nama Pengujian Unit | Hasil |
@@ -29,7 +29,7 @@ Dokumen ini merangkum seluruh bukti pengujian kuantitatif untuk **MulawarmanHeri
 ---
 
 ## 2. Cakupan Kode Kontrak Pintar (`npx hardhat coverage`)
-Hasil eksekusi `solidity-coverage` pada [`MulawarmanArtifactNFT.sol`](file:///d:/KULIAH/AI%20BC/03_Source/contracts/contracts/MulawarmanArtifactNFT.sol):
+Hasil eksekusi `solidity-coverage` pada [`MulawarmanArtifactNFT.sol`](../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol):
 
 | File | % Statements | % Branch | % Functions | % Lines | Syarat Minimum Panduan |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -38,7 +38,7 @@ Hasil eksekusi `solidity-coverage` pada [`MulawarmanArtifactNFT.sol`](file:///d:
 ---
 
 ## 3. Laporan Deployment & Analisis Biaya Gas (`05_Test_dan_Deployment/blockchain_deployment_and_gas.json`)
-Data tercatat otomatis oleh skrip [`03_Source/contracts/scripts/deploy.js`](file:///d:/KULIAH/AI%20BC/03_Source/contracts/scripts/deploy.js) dan tersimpan di [`blockchain_deployment_and_gas.json`](file:///d:/KULIAH/AI%20BC/05_Test_dan_Deployment/blockchain_deployment_and_gas.json):
+Data tercatat otomatis oleh skrip [`03_Source/contracts/scripts/deploy.js`](../03_Source/contracts/scripts/deploy.js) dan tersimpan di [`blockchain_deployment_and_gas.json`](../05_Test_dan_Deployment/blockchain_deployment_and_gas.json):
 
 - **Jaringan:** Hardhat Local EVM (`chainId: 31337`, Solidity `0.8.24`, `evmVersion: cancun`)
 - **Alamat Kontrak Ter-deploy:** `0x5FbDB2315678afecb367f032d93F642f64180aa3`
@@ -54,7 +54,7 @@ Data tercatat otomatis oleh skrip [`03_Source/contracts/scripts/deploy.js`](file
 ---
 
 ## 4. Hasil 6 Skenario Pengujian Terpadu Lintas Mata Kuliah (Halaman 22 Panduan)
-Dieksekusi secara otomatis melalui [`05_Test_dan_Deployment/run_integration_scenarios.py`](file:///d:/KULIAH/AI%20BC/05_Test_dan_Deployment/run_integration_scenarios.py) dengan bukti keluaran di [`integration_6_scenarios_report.json`](file:///d:/KULIAH/AI%20BC/05_Test_dan_Deployment/integration_6_scenarios_report.json):
+Dieksekusi secara otomatis melalui [`05_Test_dan_Deployment/run_integration_scenarios.py`](../05_Test_dan_Deployment/run_integration_scenarios.py) dengan bukti keluaran di [`integration_6_scenarios_report.json`](../05_Test_dan_Deployment/integration_6_scenarios_report.json):
 
 | Skenario | Deskripsi Pengujian Lintas Komponen | Perilaku yang Diharapkan | Status Aktual |
 | :---: | :--- | :--- | :---: |

@@ -7,13 +7,13 @@
 
 ## Ringkasan Proyek
 
-**MulawarmanHeritage** adalah sistem museum digital terpadu (*end-to-end*) yang dirancang khusus mengikuti spesifikasi **Tema P2** pada dokumen [`Panduan_Proyek_Terpadu_AI_Blockchain_2.pdf`](file:///d:/KULIAH/AI%20BC/Panduan_Proyek_Terpadu_AI_Blockchain_2.pdf). Sistem ini menyelesaikan masalah lambatnya katalogisasi manual dan rentannya manipulasi data koleksi budaya melalui gabungan 4 komponen utama:
+**MulawarmanHeritage** adalah sistem museum digital terpadu (*end-to-end*) yang dirancang khusus mengikuti spesifikasi **Tema P2** pada dokumen [`Panduan_Proyek_Terpadu_AI_Blockchain_2.pdf`](Panduan_Proyek_Terpadu_AI_Blockchain_2.pdf). Sistem ini menyelesaikan masalah lambatnya katalogisasi manual dan rentannya manipulasi data koleksi budaya melalui gabungan 4 komponen utama:
 
 1. **Klasifikasi Visual Artefak Museum (AI Vision):**
    - Mengklasifikasikan foto artefak ke dalam 3 kategori koleksi: **`senjata_tradisional`** (*Mandau, Keris, Tombak*), **`keramik_kuno`** (*Guci Dinasti Ming/Qing, Tempayan Martaban*), dan **`topeng_tradisional`** (*Topeng Hudoq Dayak, Topeng Panji Kutai*).
    - Model utama menggunakan **CNN Transfer Learning (MobileNetV2)** dengan eksperimen terkontrol (*Frozen Backbone* vs *Fine-Tuned*) dan dibandingkan pada *split* uji yang sama persis (`N = 33`) terhadap 2 pembanding klasik (**SVM RBF** dan **KNN** berbasis fitur warna HSV/RGB + tekstur GLCM).
 2. **Pemandu Dialog Virtual Museum (RAG + LLM Hibrida):**
-   - Menjawab pertanyaan pengunjung berdasarkan basis pengetahuan kuratorial terverifikasi ([`catalog_facts.json`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/catalog_facts.json)) dan daftar NFT yang telah di-*mint*, dilengkapi **memori percakapan 5 giliran**, sitasi sumber, serta *guardrail* penolakan topik di luar konteks dan penolakan tindakan terlarang (lulus **10/10 skenario evaluasi dialog**).
+   - Menjawab pertanyaan pengunjung berdasarkan basis pengetahuan kuratorial terverifikasi ([`catalog_facts.json`](02_Data_dan_Aset/catalog_facts.json)) dan daftar NFT yang telah di-*mint*, dilengkapi **memori percakapan 5 giliran**, sitasi sumber, serta *guardrail* penolakan topik di luar konteks dan penolakan tindakan terlarang (lulus **10/10 skenario evaluasi dialog**).
 3. **Penyimpanan Hibrida IPFS & Sidik Jari SHA-256:**
    - Setiap artefak yang telah diverifikasi kurator (*Human-in-the-Loop*) dibekukan ke IPFS menjadi 3 objek terpisah: berkas foto asli (`media_cid`), laporan inferensi AI (`inference_cid`), dan metadata standar ERC-721 (`metadata_cid` / `tokenURI`), disertai perhitungan *hash* mentah **SHA-256 (`bytes32`)** untuk deteksi manipulasi berkas *off-chain*.
 4. **Kontrak Pintar ERC-721 (`MulawarmanArtifactNFT.sol`):**

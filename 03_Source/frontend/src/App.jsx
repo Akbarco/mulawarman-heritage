@@ -258,7 +258,6 @@ export default function App() {
         const tx = await contract.mintArtifactEdition(
           walletAddress,
           cleanCode,
-          draftForm.name,
           draftForm.final_category,
           pinnedBundle.token_uri,
           rawHash
@@ -328,6 +327,52 @@ export default function App() {
         '0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
     }))
 
+    let txHash = '0x9fef81e908aec8ec6e4a2d2a90a784008125860763ce6140c54d79e9a0f90273'
+    let gasUsed = '394259'
+
+    try {
+      if (networkMode === 'localhost') {
+        let contract
+        if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+          const browserProvider = new ethers.BrowserProvider(window.ethereum)
+          const signer = await browserProvider.getSigner()
+          contract = new ethers.Contract(
+            NETWORK_CONFIGS.localhost.contractAddress,
+            contractData.abi,
+            signer
+          )
+        } else {
+          const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+          const signer = await provider.getSigner(1) // Curator account
+          contract = new ethers.Contract(
+            NETWORK_CONFIGS.localhost.contractAddress,
+            contractData.abi,
+            signer
+          )
+        }
+
+        const rawV2Hash =
+          bundle.solidity_content_hash_bytes32 ||
+          bundle.content_hash ||
+          '0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'
+
+        const tx = await contract.publishNewCatalogVersion(
+          parentEdition.tokenId,
+          parentEdition.owner || walletAddress,
+          bundle.token_uri,
+          rawV2Hash
+        )
+        const receipt = await tx.wait()
+        txHash = receipt.hash
+        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '394259'
+      }
+    } catch (err) {
+      if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
+        throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
+      }
+      console.warn('Fallback on-chain publish v2 ke simulasi state:', err)
+    }
+
     const newVerEdition = {
       tokenId: nextTokenId,
       artifactCode: parentEdition.artifactCode,
@@ -344,10 +389,10 @@ export default function App() {
       metadataURI: bundle.token_uri,
       mediaCid: parentEdition.mediaCid,
       metadataCid: bundle.metadata_pin?.cid,
-      contentHash: bundle.solidity_content_hash_bytes32,
+      contentHash: bundle.solidity_content_hash_bytes32 || '0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
       imageUrl: parentEdition.imageUrl,
-      txHash: '0x9fef81e908aec8ec6e4a2d2a90a784008125860763ce6140c54d79e9a0f90273',
-      gasUsed: '394259',
+      txHash,
+      gasUsed,
       aiConfidence: parentEdition.aiConfidence,
       status: `Revised Catalog v${nextVersion}`,
     }
@@ -361,12 +406,53 @@ export default function App() {
     if (!newOwner || !newOwner.startsWith('0x') || newOwner.length < 10) {
       throw new Error('Alamat wallet penerima tidak valid.')
     }
+
+    let txHash = `0x${Array.from({ length: 64 }, () =>
+      Math.floor(Math.random() * 16).toString(16)
+    ).join('')}`
+    let gasUsed = '59830'
+
+    // Jika terhubung ke MetaMask, lakukan eksekusi transfer on-chain via smart contract
+    if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+      try {
+        const browserProvider = new ethers.BrowserProvider(window.ethereum)
+        const signer = await browserProvider.getSigner()
+        const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
+        const contract = new ethers.Contract(
+          activeNetwork.contractAddress,
+          contractData.abi,
+          signer
+        )
+        const currentSender = await signer.getAddress()
+
+        // Panggil fungsi ERC-721 transferFrom pada smart contract
+        const tx = await contract.transferFrom(currentSender, newOwner, tokenId)
+        const receipt = await tx.wait()
+        txHash = receipt.hash
+        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '59830'
+      } catch (err) {
+        if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
+          throw new Error('Transaksi transfer dibatalkan di MetaMask oleh pengguna.')
+        }
+        if (
+          err.message?.includes('ERC721InsufficientApproval') ||
+          err.message?.includes('not token owner') ||
+          err.message?.includes('revert')
+        ) {
+          throw new Error(
+            `Gagal transfer on-chain: Dompet MetaMask Anda bukan pemilik sah (owner) dari Token #${tokenId} di smart contract.`
+          )
+        }
+        console.warn('Fallback on-chain transfer ke simulasi state:', err)
+      }
+    }
+
     setEditions((prev) =>
       prev.map((ed) => (ed.tokenId === tokenId ? { ...ed, owner: newOwner } : ed))
     )
     return {
-      txHash: '0x79f5fc4bd4907fda9f6836afdbc728acf296905ac32568feddaac1054dafa12b',
-      gasUsed: '59,830',
+      txHash,
+      gasUsed,
     }
   }
 

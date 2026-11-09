@@ -12,7 +12,7 @@ Korpus citra dibagi secara *stratified* sebelum proses *training* maupun ekstrak
 * **Kelas 1 (`senjata_tradisional` — Historika):** 67 citra (46 *train*, 10 *val*, 11 *test*)
 * **Kelas 2 (`topeng_tradisional` — Etnografika):** 66 citra (45 *train*, 10 *val*, 11 *test*)
 * **Total:** 137 *Train* (68,5%), 30 *Validation* (15,0%), 33 *Test* (16,5%).
-* **Bukti Manifest Split:** [`02_Data_dan_Aset/dataset_splits_manifest.json`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/dataset_splits_manifest.json)
+* **Bukti Manifest Split:** [`02_Data_dan_Aset/manifest_split.json`](../../02_Data_dan_Aset/manifest_split.json)
 
 ### B. Standarisasi & Augmentasi Data
 1. **Validasi Integritas Berkas:** Menolak berkas rusak (*corrupt*) dan citra beresolusi $< 50 \times 50$ piksel (Skenario Uji 2).
@@ -23,7 +23,7 @@ Korpus citra dibagi secara *stratified* sebelum proses *training* maupun ekstrak
 
 ## 2. Portofolio Machine Learning Klasik (`extract_handcrafted_features`)
 
-Implementasi berada di [`03_Source/backend/train_and_evaluate.py`](file:///d:/KULIAH/AI%20BC/03_Source/backend/train_and_evaluate.py):
+Implementasi berada di [`03_Source/backend/train_and_evaluate.py`](../../03_Source/backend/train_and_evaluate.py):
 1. **Ekstraksi Fitur Warna (HSV & RGB Histogram + Statistik Momen):**
    * Menghitung histogram ternormalisasi pada ruang warna RGB dan HSV untuk menangkap karakteristik glasir biru-putih porselen Dinasti Ming (`keramik_kuno`), kilau logam bilah Mandau (`senjata_tradisional`), serta pigmen tanah/kayu ukir (`topeng_tradisional`).
 2. **Ekstraksi Fitur Tekstur & Tepi (GLCM Approximation & Sobel Edge Density):**
@@ -60,6 +60,6 @@ Pada sampel uji seperti `keramik_kuno_020.jpg` dan `senjata_tradisional_022.jpg`
 
 ## 4. Evaluasi Pemandu Dialog RAG (10 Skenario Uji & Guardrail *Out-of-Domain*)
 
-Implementasi berada di [`03_Source/backend/rag_guide.py`](file:///d:/KULIAH/AI%20BC/03_Source/backend/rag_guide.py) dan hasil lengkap tersimpan di [`05_Test_dan_Deployment/llm_dialogue_evaluation.json`](file:///d:/KULIAH/AI%20BC/05_Test_dan_Deployment/llm_dialogue_evaluation.json):
+Implementasi berada di [`03_Source/backend/rag_guide.py`](../../03_Source/backend/rag_guide.py) dan hasil lengkap tersimpan di [`05_Test_dan_Deployment/llm_dialogue_evaluation.json`](../../05_Test_dan_Deployment/llm_dialogue_evaluation.json):
 * **8 Skenario Pertanyaan Kuratorial & Lintas-Dokumen:** 100% menyertakan sitasi kode dokumen (`DOC-MND`, `DOC-KRM`, `DOC-TPG`, `DOC-BC`) secara akurat.
 * **2 Skenario Pertanyaan *Out-of-Domain* (Prediksi saham/kripto & resep masakan/bioskop):** 100% terdeteksi oleh *Confidence & Domain Guardrail* (`retrieval_score < 0.14`) dan ditolak secara sopan tanpa halusinasi.
