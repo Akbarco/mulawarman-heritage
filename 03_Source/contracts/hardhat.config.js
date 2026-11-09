@@ -22,7 +22,7 @@ module.exports = {
       chainId: 31337,
       initialBaseFeePerGas: 0,
       accounts: {
-        accountsBalance: "10000000000000000000000", // 0.00087257 ETH (~$2.00 USD)
+        accountsBalance: "10000000000000000000000", // 10,000 ETH default saldo akun pengujian lokal Hardhat
       },
     },
     localhost: {
