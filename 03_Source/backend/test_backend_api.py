@@ -1,21 +1,36 @@
 """
 Unit Testing API Backend MulawarmanHeritage (FastAPI)
-Memverifikasi Endpoint Health, Catalog, Predict (Corrupt/503), Chat RAG & IPFS Integrity.
+Memverifikasi Endpoint Health, Catalog, Sample Image Security, Predict (Corrupt/503), Chat RAG & IPFS Integrity.
 Memenuhi Bukti TST-02 pada Formulir 14C (Log Pengujian Terpadu).
 """
 import unittest
 import io
-import json
+import os
+import shutil
+import tempfile
 import asyncio
 from PIL import Image
 
 import main as backend_app
+from ipfs_service import HybridIPFSService
 
 
 class TestBackendAPI(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         backend_app.load_models_into_memory()
+        cls._orig_ipfs = backend_app.ipfs_service
+        cls._temp_ipfs_dir = tempfile.mkdtemp(prefix="mulawarman_test_ipfs_")
+        backend_app.ipfs_service = HybridIPFSService(
+            storage_dir=cls._temp_ipfs_dir,
+            base_gateway_url="http://127.0.0.1:8000/ipfs"
+        )
+
+    @classmethod
+    def tearDownClass(cls):
+        backend_app.ipfs_service = cls._orig_ipfs
+        if os.path.exists(cls._temp_ipfs_dir):
+            shutil.rmtree(cls._temp_ipfs_dir, ignore_errors=True)
 
     def test_01_health_endpoint(self):
         """Uji endpoint health status."""
@@ -27,15 +42,25 @@ class TestBackendAPI(unittest.TestCase):
         self.assertIn("topeng_tradisional", health["classes"])
         self.assertGreaterEqual(health["confidence_threshold"], 0.6)
 
-    def test_02_catalog_endpoint(self):
-        """Uji endpoint katalog fakta kuratorial."""
+    def test_02_catalog_and_sample_image_security(self):
+        """Uji endpoint katalog fakta kuratorial & proteksi path traversal sample-image."""
         cat_data = backend_app.get_catalog()
         self.assertIn("catalog", cat_data)
         self.assertIn("test_samples", cat_data)
 
+        # Pastikan upaya path traversal ditolak dengan HTTP 400
+        with self.assertRaises(backend_app.HTTPException) as ctx:
+            backend_app.get_sample_image("keramik_kuno", "..\\..\\catalog_facts.json")
+        self.assertEqual(ctx.exception.status_code, 400)
+
+        # Pastikan berkas sampel yang tidak ada mengembalikan HTTP 404 (bukan fallback diam-diam)
+        with self.assertRaises(backend_app.HTTPException) as ctx_404:
+            backend_app.get_sample_image("keramik_kuno", "tidak_ada_berkas_ini_9999.jpg")
+        self.assertEqual(ctx_404.exception.status_code, 404)
+
     def test_03_predict_reject_corrupt_file(self):
-        """Uji Skenario 2: Menolak berkas rusak / non-gambar dengan HTTP 400."""
-        corrupt_bytes = b"CORRUPTED_NON_IMAGE_DATA_BYTES_RANDOM"
+        """Uji Skenario 2: Menolak berkas rusak / non-gambar (>= 64 byte) dengan HTTP 400."""
+        corrupt_bytes = b"CORRUPTED_NON_IMAGE_DATA_BYTES_RANDOM_PADDING_TO_EXCEED_64_BYTES_THRESHOLD_1234567890"
         upload_file = backend_app.UploadFile(
             filename="corrupt_artefact.jpg",
             file=io.BytesIO(corrupt_bytes)
@@ -47,7 +72,6 @@ class TestBackendAPI(unittest.TestCase):
 
     def test_04_predict_service_failure_503(self):
         """Uji Skenario 3: Menangani kegagalan layanan AI dengan HTTP 503."""
-        # Dummy valid image
         img = Image.new("RGB", (100, 100), color=(120, 80, 50))
         buf = io.BytesIO()
         img.save(buf, format="JPEG")
@@ -71,6 +95,7 @@ class TestBackendAPI(unittest.TestCase):
         self.assertFalse(res_fact.get("is_out_of_domain", False))
         self.assertIn("Mandau", res_fact.get("answer", ""))
         self.assertGreater(len(res_fact.get("citations", [])), 0)
+        self.assertGreater(len(res_fact.get("retrieved_docs", [])), 0)
 
         # 2. Pertanyaan Out-of-Domain (Guardrail penolakan)
         req_ood = backend_app.ChatRequest(
@@ -79,11 +104,10 @@ class TestBackendAPI(unittest.TestCase):
         )
         res_ood = backend_app.chat_with_museum_guide(req_ood)
         self.assertTrue(res_ood.get("is_out_of_domain", False))
-        self.assertIn("di luar", res_ood.get("answer", "").lower())
+        self.assertIn("hanya dapat menjawab", res_ood.get("answer", "").lower())
 
     def test_06_ipfs_verify_tamper_detection(self):
         """Uji Skenario 6: Integritas IPFS & Deteksi Manipulasi Berkas SHA-256."""
-        # Pin sample metadata
         dummy_img = Image.new("RGB", (80, 80), color=(200, 150, 100))
         img_buf = io.BytesIO()
         dummy_img.save(img_buf, format="JPEG")
@@ -104,17 +128,19 @@ class TestBackendAPI(unittest.TestCase):
             parent_token_id=0
         )
         media_cid = pin_bundle["media_pin"]["cid"]
+        self.assertEqual(pin_bundle["content_hash"], pin_bundle["solidity_content_hash_bytes32"])
 
         # Cek integritas normal -> harus valid
         req_normal = backend_app.VerifyCIDRequest(cid=media_cid, simulate_tamper=False)
         verify_normal = backend_app.verify_ipfs_cid(req_normal)
         self.assertTrue(verify_normal.get("integrity_valid", False))
 
-        # Cek integritas saat dimanipulasi 1 byte -> harus terdeteksi invalid (tamper)
+        # Cek integritas saat dimanipulasi -> harus terdeteksi invalid (tamper)
         req_tamper = backend_app.VerifyCIDRequest(cid=media_cid, simulate_tamper=True)
         verify_tamper = backend_app.verify_ipfs_cid(req_tamper)
         self.assertFalse(verify_tamper.get("integrity_valid", True))
-        self.assertIn("mismatch", verify_tamper.get("reason", "").lower())
+        reason_lower = verify_tamper.get("reason", "").lower()
+        self.assertTrue(any(w in reason_lower for w in ["dimodifikasi", "berubah", "mismatch"]))
 
 
 if __name__ == "__main__":

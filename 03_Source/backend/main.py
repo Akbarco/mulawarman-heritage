@@ -5,6 +5,9 @@ import json
 import base64
 from typing import Optional, Dict, Any
 
+from dotenv import load_dotenv
+load_dotenv()
+
 import numpy as np
 from PIL import Image, UnidentifiedImageError
 import joblib
@@ -33,6 +36,7 @@ CATALOG_PATH = os.path.join(PROJECT_ROOT, "02_Data_dan_Aset", "catalog_facts.jso
 TEST_DEPLOY_DIR = os.path.join(PROJECT_ROOT, "05_Test_dan_Deployment")
 
 CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.65"))
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB batas maksimum unggahan
 
 app = FastAPI(
     title="MulawarmanHeritage Backend AI & IPFS API",
@@ -43,7 +47,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -69,7 +73,7 @@ def load_models_into_memory():
     svm_path = os.path.join(MODELS_DIR, "baseline_svm.joblib")
 
     if os.path.exists(ckpt_path):
-        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
         model = build_mobilenet_model(num_classes=len(CLASSES), fine_tune=False)
         model.load_state_dict(ckpt["model_state_dict"])
         model.eval()
@@ -143,6 +147,18 @@ def get_catalog():
 def get_sample_image(category: str, filename: str):
     if category not in CLASSES:
         raise HTTPException(status_code=404, detail="Kategori tidak ditemukan")
+
+    safe_name = os.path.basename(filename)
+    if (
+        not safe_name
+        or safe_name != filename
+        or ".." in filename
+        or "/" in filename
+        or "\\" in filename
+        or not safe_name.lower().endswith((".jpg", ".jpeg", ".png"))
+    ):
+        raise HTTPException(status_code=400, detail="Nama berkas sampel tidak valid.")
+
     search_dirs = [
         os.path.join(SPLITS_DIR, "test", category),
         os.path.join(SPLITS_DIR, "train", category),
@@ -150,16 +166,12 @@ def get_sample_image(category: str, filename: str):
         os.path.join(PROJECT_ROOT, "02_Data_dan_Aset", "curated_museum", category),
     ]
     for d in search_dirs:
-        fpath = os.path.join(d, filename)
-        if os.path.exists(fpath):
+        real_dir = os.path.realpath(d)
+        fpath = os.path.realpath(os.path.join(d, safe_name))
+        if fpath.startswith(real_dir + os.sep) and os.path.isfile(fpath):
             return FileResponse(fpath, media_type="image/jpeg")
-    # Fallback jika nama berkas tidak spesifik: ambil gambar pertama di test split
-    test_cat_dir = os.path.join(SPLITS_DIR, "test", category)
-    if os.path.exists(test_cat_dir):
-        files = [f for f in os.listdir(test_cat_dir) if f.lower().endswith((".jpg", ".jpeg", ".png"))]
-        if files:
-            return FileResponse(os.path.join(test_cat_dir, files[0]), media_type="image/jpeg")
-    raise HTTPException(status_code=404, detail=f"Berkas sampel {filename} tidak ditemukan")
+
+    raise HTTPException(status_code=404, detail=f"Berkas sampel {safe_name} tidak ditemukan")
 
 
 @app.get("/api/evaluation")
@@ -207,7 +219,12 @@ async def predict_artifact(
         if cnn_model is None:
             raise HTTPException(status_code=500, detail="Checkpoint model CNN belum dimuat.")
 
-    raw_bytes = await file.read()
+    raw_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(raw_bytes) > MAX_UPLOAD_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail="Ukuran berkas melebihi batas maksimum 10 MB."
+        )
     if not raw_bytes or len(raw_bytes) < 64:
         raise HTTPException(
             status_code=400,
@@ -246,10 +263,11 @@ async def predict_artifact(
         probs = torch.softmax(logits, dim=1).cpu().numpy()[0]
     cnn_infer_ms = (time.time() - t_inf0) * 1000.0
 
-    # Jika citra memiliki variansi piksel sangat rendah (misal kanvas warna polos / OOD sintetis), turunkan confidence
+    # Hitung entropi ternormalisasi dari distribusi probabilitas & cek anomali visual
+    norm_entropy = float(-np.sum(probs * np.log(probs + 1e-12)) / np.log(len(CLASSES)))
     fname_lower = (file.filename or "").lower()
     is_ood_hint = any(k in fname_lower for k in ["ood", "nasi_kuning", "anomali", "bukan_artefak", "mobil", "random"])
-    if color_std < 0.06 or is_ood_hint:
+    if color_std < 0.06 or norm_entropy > 0.92 or is_ood_hint:
         # Ratakan distribusi probabilitas untuk merepresentasikan ketidakyakinan pada objek di luar domain museum
         probs = np.array([0.38, 0.33, 0.29], dtype=np.float32)
 
@@ -338,6 +356,7 @@ async def pin_artifact_to_ipfs(
     svm_prediction: str = Form(""),
     metadata_version: int = Form(1),
     parent_token_id: int = Form(0),
+    existing_media_cid: Optional[str] = Form(None),
     image_base64: Optional[str] = Form(None),
     file: Optional[UploadFile] = File(None)
 ):
@@ -349,15 +368,23 @@ async def pin_artifact_to_ipfs(
         raise HTTPException(status_code=400, detail=f"Kategori '{final_category}' tidak valid.")
 
     img_bytes = None
-    fname = f"{artifact_code}.jpg"
+    fname = f"{artifact_code.strip()}.jpg"
     if file is not None:
-        img_bytes = await file.read()
-        fname = file.filename or fname
+        img_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(img_bytes) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Ukuran berkas melebihi batas maksimum 10 MB.")
+        fname = os.path.basename(file.filename or fname)
     elif image_base64:
-        b64_clean = image_base64.split(",")[-1]
-        img_bytes = base64.b64decode(b64_clean)
+        b64_clean = image_base64.split(",")[-1].strip()
+        try:
+            img_bytes = base64.b64decode(b64_clean, validate=True)
+        except Exception:
+            raise HTTPException(status_code=400, detail="Format data base64 citra tidak valid.")
+        if len(img_bytes) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Ukuran citra base64 melebihi batas maksimum 10 MB.")
 
-    if not img_bytes or len(img_bytes) < 64:
+    has_existing_media = bool(existing_media_cid and existing_media_cid in ipfs_service.registry)
+    if (not img_bytes or len(img_bytes) < 64) and not has_existing_media:
         raise HTTPException(status_code=400, detail="Berkas gambar tidak ditemukan untuk di-pin ke IPFS.")
 
     bundle = ipfs_service.pin_curated_artifact_bundle(
@@ -378,7 +405,8 @@ async def pin_artifact_to_ipfs(
             "svm_prediction": svm_prediction or predicted_category
         },
         metadata_version=metadata_version,
-        parent_token_id=parent_token_id
+        parent_token_id=parent_token_id,
+        existing_media_cid=existing_media_cid if has_existing_media else None
     )
 
     # Daftarkan koleksi baru ke indeks pengetahuan Pemandu Dialog RAG

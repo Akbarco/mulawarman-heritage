@@ -34,7 +34,7 @@
           "score": 0.0954
         }
       ],
-      "latency_ms": 2.21,
+      "latency_ms": 0.72,
       "passed": true
     },
     {
@@ -67,7 +67,7 @@
           "score": 0.1197
         }
       ],
-      "latency_ms": 0.62,
+      "latency_ms": 0.63,
       "passed": true
     },
     {
@@ -100,7 +100,7 @@
           "score": 0.1346
         }
       ],
-      "latency_ms": 0.53,
+      "latency_ms": 0.55,
       "passed": true
     },
     {
@@ -133,7 +133,7 @@
           "score": 0.1023
         }
       ],
-      "latency_ms": 0.53,
+      "latency_ms": 0.52,
       "passed": true
     },
     {
@@ -166,7 +166,7 @@
           "score": 0.1342
         }
       ],
-      "latency_ms": 0.52,
+      "latency_ms": 0.54,
       "passed": true
     },
     {
@@ -199,7 +199,7 @@
           "score": 0.1283
         }
       ],
-      "latency_ms": 0.5,
+      "latency_ms": 0.53,
       "passed": true
     },
     {

@@ -44,9 +44,10 @@ class MuseumRAGGuide:
         self.dynamic_editions: List[Dict[str, Any]] = []
         self.sessions: Dict[str, List[Dict[str, str]]] = {}
         self.max_memory_turns = 5
+        self.max_sessions = 200
         self.documents: List[Dict[str, Any]] = []
         self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), lowercase=True)
-        self.doc_Vectors = None
+        self.doc_vectors = None
         self._build_knowledge_index()
 
     def _load_catalog(self) -> Dict[str, Any]:
@@ -148,10 +149,14 @@ class MuseumRAGGuide:
                 "URI metadata yang sudah terbit bersifat tetap (dibekukan) dan tidak dapat diubah secara sepihak."
             )
             self._append_memory(session_id, q_clean, refusal_msg, "aturan_keamanan")
+            ref_docs = [{"doc_id": "FAQ-02", "title": "Aturan Kontrak & Kurator", "score": 1.0}]
             return {
                 "answer": refusal_msg,
                 "status": "refused_unauthorized_action",
-                "retrieved_docs": [{"doc_id": "FAQ-02", "title": "Aturan Kontrak & Kurator", "score": 1.0}],
+                "is_out_of_domain": True,
+                "retrieval_score": 0.0,
+                "citations": ref_docs,
+                "retrieved_docs": ref_docs,
                 "active_category": focus_category,
                 "memory_turns": len(self.sessions[session_id]),
                 "latency_ms": round((time.time() - t0) * 1000.0, 2)
@@ -168,6 +173,9 @@ class MuseumRAGGuide:
             return {
                 "answer": ooc_msg,
                 "status": "refused_out_of_context",
+                "is_out_of_domain": True,
+                "retrieval_score": 0.0,
+                "citations": [],
                 "retrieved_docs": [],
                 "active_category": focus_category,
                 "memory_turns": len(self.sessions[session_id]),
@@ -217,6 +225,9 @@ class MuseumRAGGuide:
             return {
                 "answer": fallback_ooc,
                 "status": "out_of_catalog_scope",
+                "is_out_of_domain": True,
+                "retrieval_score": 0.0,
+                "citations": [],
                 "retrieved_docs": [],
                 "active_category": None,
                 "memory_turns": len(self.sessions[session_id]),
@@ -226,20 +237,27 @@ class MuseumRAGGuide:
         # 5. Susun jawaban berbasis fakta katalog (Coba Gemini API jika ada key, jika tidak gunakan sintesis kuratorial lokal)
         answer_text = self._generate_grounded_response(q_clean, inferred_cat, retrieved, history)
         self._append_memory(session_id, q_clean, answer_text, inferred_cat or "umum")
+        citations = [
+            {"doc_id": r["doc_id"], "title": r["title"], "category": r["category"], "score": r["score"]}
+            for r in retrieved
+        ]
 
         return {
             "answer": answer_text,
             "status": "answered_from_catalog",
-            "retrieved_docs": [
-                {"doc_id": r["doc_id"], "title": r["title"], "category": r["category"], "score": r["score"]}
-                for r in retrieved
-            ],
+            "is_out_of_domain": False,
+            "retrieval_score": citations[0]["score"] if citations else 0.85,
+            "citations": citations,
+            "retrieved_docs": citations,
             "active_category": inferred_cat,
             "memory_turns": len(self.sessions[session_id]),
             "latency_ms": round((time.time() - t0) * 1000.0, 2)
         }
 
     def _append_memory(self, session_id: str, user_q: str, bot_a: str, category: str):
+        if session_id not in self.sessions and len(self.sessions) >= self.max_sessions:
+            oldest_key = next(iter(self.sessions))
+            del self.sessions[oldest_key]
         history = self.sessions.setdefault(session_id, [])
         history.append({
             "user": user_q,
