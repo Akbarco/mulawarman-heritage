@@ -143,7 +143,10 @@ export function CuratorWorkspace({
         return
       }
 
-      const res = await fetch(`/api/sample-image/${category}/${filename}`)
+      let res = await fetch(`/sample-image/${category}/${filename}`)
+      if (!res.ok) {
+        res = await fetch(`/api/sample-image/${category}/${filename}`)
+      }
       if (!res.ok) throw new Error('Gagal memuat berkas citra sampel.')
       const blob = await res.blob()
       const file = new File([blob], filename, { type: 'image/jpeg' })
@@ -595,7 +598,7 @@ export function CuratorWorkspace({
                     <button
                       type="button"
                       onClick={() => generateUniqueArtifactCode(draftForm.final_category)}
-                      className="text-[11px] text-sky-400 hover:text-sky-300 font-mono transition cursor-pointer flex items-center gap-1"
+                      className="text-[11px] text-amber-400 hover:text-amber-300 font-mono transition cursor-pointer flex items-center gap-1"
                       title="Hitung dan masukkan kode unik berikutnya berdasarkan kategori"
                     >
                       <RefreshCw className="w-3 h-3" />

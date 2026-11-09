@@ -23,6 +23,7 @@ import { LoginPortal } from './pages/LoginPortal'
 import { VisitorWorkspace } from './pages/VisitorWorkspace'
 import { CuratorWorkspace } from './pages/CuratorWorkspace'
 import { AdminWorkspace } from './pages/AdminWorkspace'
+import { MuseumHeroShowcase } from './components/MuseumHeroShowcase'
 
 const ROLE_TABS = {
   visitor: [
@@ -44,8 +45,8 @@ const ROLE_TABS = {
 }
 
 export default function App() {
-  // 'login' | 'visitor' | 'curator' | 'admin'
-  const [activeRole, setActiveRole] = useState('login')
+  // 'showcase' | 'login' | 'visitor' | 'curator' | 'admin'
+  const [activeRole, setActiveRole] = useState('showcase')
   const [activeTab, setActiveTab] = useState('overview')
   const [networkMode, setNetworkMode] = useState('localhost')
 
@@ -451,81 +452,96 @@ export default function App() {
     return { mode: 'On-Chain setCuratorAuthorization' }
   }
 
+  // Render Luxury Museum Hero Showcase (Ref: Moco Museum)
+  if (activeRole === 'showcase') {
+    return (
+      <div key="showcase" className="animate-page-enter">
+        <MuseumHeroShowcase onEnterApp={() => setActiveRole('login')} />
+      </div>
+    )
+  }
+
   // Render Dedicated Login Portal if activeRole === 'login'
   if (activeRole === 'login') {
     return (
-      <LoginPortal
-        onSelectRole={handleSelectRole}
-        onConnectMetaMask={handleConnectMetaMask}
-        walletAddress={walletAddress}
-        walletMode={walletMode}
-        networkMode={networkMode}
-        onSwitchNetwork={setNetworkMode}
-        editionsCount={editions.length}
-        backendHealth={backendHealth}
-      />
+      <div key="login" className="animate-page-enter">
+        <LoginPortal
+          onSelectRole={handleSelectRole}
+          onConnectMetaMask={handleConnectMetaMask}
+          walletAddress={walletAddress}
+          walletMode={walletMode}
+          networkMode={networkMode}
+          onSwitchNetwork={setNetworkMode}
+          editionsCount={editions.length}
+          backendHealth={backendHealth}
+          onViewShowcase={() => setActiveRole('showcase')}
+        />
+      </div>
     )
   }
 
   const currentTabs = ROLE_TABS[activeRole] || ROLE_TABS.visitor
 
   return (
-    <DashboardShell
-      activeRole={activeRole}
-      onSwitchRole={handleSelectRole}
-      onLogout={() => setActiveRole('login')}
-      activeTab={activeTab}
-      onTabChange={setActiveTab}
-      tabs={currentTabs}
-      networkMode={networkMode}
-      onSwitchNetwork={setNetworkMode}
-      walletAddress={walletAddress}
-      walletMode={walletMode}
-      onConnectMetaMask={handleConnectMetaMask}
-      backendHealth={backendHealth}
-    >
-      {activeRole === 'visitor' && (
-        <VisitorWorkspace
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          editions={editions}
-          walletAddress={walletAddress}
-          onTransferEdition={handleTransferEdition}
-          onVerifyCid={handleVerifyCid}
-          verifyResult={verifyResult}
-          verifyingCid={verifyingCid}
-          chatHistory={chatHistory}
-          onSendChat={handleSendChat}
-          chatLoading={chatLoading}
-        />
-      )}
+    <div key={activeRole} className="animate-page-enter">
+      <DashboardShell
+        activeRole={activeRole}
+        onSwitchRole={handleSelectRole}
+        onLogout={() => setActiveRole('login')}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        tabs={currentTabs}
+        networkMode={networkMode}
+        onSwitchNetwork={setNetworkMode}
+        walletAddress={walletAddress}
+        walletMode={walletMode}
+        onConnectMetaMask={handleConnectMetaMask}
+        backendHealth={backendHealth}
+        onViewShowcase={() => setActiveRole('showcase')}
+      >
+        {activeRole === 'visitor' && (
+          <VisitorWorkspace
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            editions={editions}
+            walletAddress={walletAddress}
+            onTransferEdition={handleTransferEdition}
+            onVerifyCid={handleVerifyCid}
+            verifyResult={verifyResult}
+            verifyingCid={verifyingCid}
+            chatHistory={chatHistory}
+            onSendChat={handleSendChat}
+            chatLoading={chatLoading}
+          />
+        )}
 
-      {activeRole === 'curator' && (
-        <CuratorWorkspace
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          editions={editions}
-          catalogSamples={catalogSamples}
-          walletAddress={walletAddress}
-          isAuthorizedCurator={true}
-          onRunPrediction={handleRunPrediction}
-          onPinToIpfs={handlePinToIpfs}
-          onMintNft={handleMintNft}
-          onPublishNewVersion={handlePublishNewVersion}
-        />
-      )}
+        {activeRole === 'curator' && (
+          <CuratorWorkspace
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            editions={editions}
+            catalogSamples={catalogSamples}
+            walletAddress={walletAddress}
+            isAuthorizedCurator={true}
+            onRunPrediction={handleRunPrediction}
+            onPinToIpfs={handlePinToIpfs}
+            onMintNft={handleMintNft}
+            onPublishNewVersion={handlePublishNewVersion}
+          />
+        )}
 
-      {activeRole === 'admin' && (
-        <AdminWorkspace
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          networkMode={networkMode}
-          onSwitchNetwork={setNetworkMode}
-          curatorRegistry={curatorRegistry}
-          onToggleCuratorAuth={handleToggleCuratorAuth}
-          evaluationData={evaluationData}
-        />
-      )}
-    </DashboardShell>
+        {activeRole === 'admin' && (
+          <AdminWorkspace
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            networkMode={networkMode}
+            onSwitchNetwork={setNetworkMode}
+            curatorRegistry={curatorRegistry}
+            onToggleCuratorAuth={handleToggleCuratorAuth}
+            evaluationData={evaluationData}
+          />
+        )}
+      </DashboardShell>
+    </div>
   )
 }

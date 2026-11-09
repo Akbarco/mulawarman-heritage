@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils'
 
 export function Table({ className, children, ...props }) {
   return (
-    <div className="relative w-full overflow-auto rounded-lg border border-zinc-800 bg-[#18181b]">
+    <div className="relative w-full overflow-auto rounded-2xl border border-white/10 bg-[#131c31]/45 backdrop-blur-xl shadow-md">
       <table className={cn('w-full caption-bottom text-left text-xs border-collapse', className)} {...props}>
         {children}
       </table>
@@ -13,7 +13,7 @@ export function Table({ className, children, ...props }) {
 
 export function TableHeader({ className, children, ...props }) {
   return (
-    <thead className={cn('border-b border-zinc-800 bg-zinc-900/60 text-[11px] font-medium text-zinc-400', className)} {...props}>
+    <thead className={cn('border-b border-white/10 bg-white/[0.04] text-[11px] font-semibold text-sky-200 uppercase tracking-wider', className)} {...props}>
       {children}
     </thead>
   )
@@ -21,7 +21,7 @@ export function TableHeader({ className, children, ...props }) {
 
 export function TableBody({ className, children, ...props }) {
   return (
-    <tbody className={cn('divide-y divide-zinc-800/80', className)} {...props}>
+    <tbody className={cn('divide-y divide-white/5', className)} {...props}>
       {children}
     </tbody>
   )
@@ -29,7 +29,7 @@ export function TableBody({ className, children, ...props }) {
 
 export function TableRow({ className, children, ...props }) {
   return (
-    <tr className={cn('border-b border-zinc-800/80 transition-colors hover:bg-zinc-800/50', className)} {...props}>
+    <tr className={cn('border-b border-white/5 transition-colors hover:bg-sky-500/10', className)} {...props}>
       {children}
     </tr>
   )
@@ -37,7 +37,7 @@ export function TableRow({ className, children, ...props }) {
 
 export function TableHead({ className, children, ...props }) {
   return (
-    <th className={cn('h-9 px-4 font-medium text-zinc-400 align-middle', className)} {...props}>
+    <th className={cn('h-10 px-4 font-semibold text-sky-200/90 align-middle', className)} {...props}>
       {children}
     </th>
   )
@@ -45,7 +45,7 @@ export function TableHead({ className, children, ...props }) {
 
 export function TableCell({ className, children, ...props }) {
   return (
-    <td className={cn('p-3 px-4 align-middle text-zinc-300 text-xs', className)} {...props}>
+    <td className={cn('p-3 px-4 align-middle text-slate-200 text-xs', className)} {...props}>
       {children}
     </td>
   )

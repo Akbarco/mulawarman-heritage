@@ -5,7 +5,7 @@ export function Tabs({ tabs, activeTab, onChange, className }) {
   return (
     <div
       className={cn(
-        'inline-flex h-9 items-center justify-start rounded-lg bg-zinc-900/90 p-1 text-zinc-400 border border-zinc-800',
+        'inline-flex h-10 items-center justify-start rounded-xl bg-slate-800/40 p-1 text-slate-400 border border-amber-500/20 backdrop-blur-xl',
         className
       )}
     >
@@ -18,10 +18,10 @@ export function Tabs({ tabs, activeTab, onChange, className }) {
             type="button"
             onClick={() => onChange(tab.id)}
             className={cn(
-              'inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all cursor-pointer',
+              'inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer',
               isActive
-                ? 'bg-zinc-800 text-zinc-100 shadow-xs'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40'
+                ? 'bg-gradient-to-r from-[#d4af37] via-[#c5a059] to-[#a88238] text-slate-950 font-bold shadow-xs'
+                : 'text-slate-300 hover:text-amber-200 hover:bg-white/[0.04]'
             )}
           >
             {Icon && <Icon className="w-3.5 h-3.5" />}
@@ -29,8 +29,8 @@ export function Tabs({ tabs, activeTab, onChange, className }) {
             {tab.count !== undefined && (
               <span
                 className={cn(
-                  'ml-1 px-1.5 py-0.2 rounded-full text-[10px] leading-none',
-                  isActive ? 'bg-zinc-700 text-zinc-200' : 'bg-zinc-800 text-zinc-400'
+                  'ml-1 px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono',
+                  isActive ? 'bg-slate-950/30 text-slate-950 font-bold' : 'bg-slate-700/60 text-slate-400'
                 )}
               >
                 {tab.count}

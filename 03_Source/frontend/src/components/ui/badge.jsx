@@ -3,27 +3,35 @@ import { cn } from '../../lib/utils'
 
 export function Badge({ className, variant = 'default', dot = false, children, ...props }) {
   const variants = {
-    default: 'border-transparent bg-zinc-100 text-zinc-900 shadow hover:bg-zinc-200',
-    secondary: 'border-transparent bg-zinc-800 text-zinc-300 hover:bg-zinc-700',
-    outline: 'border border-zinc-800 text-zinc-300',
-    destructive: 'border-rose-900/60 bg-rose-950/40 text-rose-300 border',
-    verified: 'border-emerald-800/60 bg-emerald-950/40 text-emerald-400 border',
-    warning: 'border-amber-800/60 bg-amber-950/40 text-amber-400 border',
+    default: 'border-white/15 bg-white/10 text-white backdrop-blur-md',
+    gold: 'border-amber-400/35 bg-amber-500/15 text-amber-200 backdrop-blur-md',
+    secondary: 'border-white/10 bg-slate-800/80 text-slate-200 backdrop-blur-md',
+    outline: 'border-amber-500/25 bg-transparent text-amber-200',
+    blue: 'border-sky-500/30 bg-sky-500/15 text-sky-300 backdrop-blur-md',
+    cyan: 'border-cyan-500/30 bg-cyan-500/15 text-cyan-300 backdrop-blur-md',
+    verified: 'border-amber-500/35 bg-amber-500/15 text-amber-300 backdrop-blur-md',
+    destructive: 'border-rose-500/30 bg-rose-500/15 text-rose-300 backdrop-blur-md',
+    warning: 'border-amber-500/30 bg-amber-500/15 text-amber-300 backdrop-blur-md',
+    orange: 'border-orange-500/30 bg-orange-500/15 text-orange-300 backdrop-blur-md',
   }
 
   const dotColors = {
-    default: 'bg-zinc-900',
-    secondary: 'bg-zinc-400',
-    outline: 'bg-zinc-400',
+    default: 'bg-white',
+    gold: 'bg-amber-400',
+    secondary: 'bg-slate-300',
+    outline: 'bg-amber-400',
+    blue: 'bg-sky-400',
+    cyan: 'bg-cyan-400',
+    verified: 'bg-amber-400',
     destructive: 'bg-rose-400',
-    verified: 'bg-emerald-400',
     warning: 'bg-amber-400',
+    orange: 'bg-orange-400',
   }
 
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide transition-colors',
         variants[variant] || variants.default,
         className
       )}

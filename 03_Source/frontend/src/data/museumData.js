@@ -80,7 +80,7 @@ export const INITIAL_EDITIONS = [
     mediaCid: 'QmMulawarmanMandauKenyahV1Media',
     metadataCid: 'QmP8nLAmrup1djFL71fbK8qfcMWgS2sEi23id46ipb6of6',
     contentHash: '0x6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
-    imageUrl: '/api/sample-image/senjata_tradisional/senjata_tradisional_001.jpg',
+    imageUrl: '/sample-image/senjata_tradisional/senjata_tradisional_001.jpg',
     txHash:
       contractData.gasObservations?.mint_edition_1_MND001?.txHash ||
       '0x45659dc19c79118773cf61bfc696972cfb8a8e8fb2a27d448da8e59979d9bf83',
@@ -107,7 +107,7 @@ export const INITIAL_EDITIONS = [
     mediaCid: 'QmMulawarmanGuciMingTajauV1Media',
     metadataCid: 'QmQPwHxaL1qSpvKyJz51VZ62k2LM5xdFzzs48wWKQSdSsd',
     contentHash: '0xd4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35',
-    imageUrl: '/api/sample-image/keramik_kuno/keramik_kuno_016.jpg',
+    imageUrl: '/sample-image/keramik_kuno/keramik_kuno_016.jpg',
     txHash:
       contractData.gasObservations?.mint_edition_2_KRM001?.txHash ||
       '0x352309a3a519d5ad5406c19af6a4ff97264f74aebdcfed9067f1db16a509f95d',
@@ -134,7 +134,7 @@ export const INITIAL_EDITIONS = [
     mediaCid: 'QmMulawarmanTopengHudoqV1Media',
     metadataCid: 'QmSmCrkRoawTHuasw7V1skDXprU9ooTtwWx2miwPwsSDuZ',
     contentHash: '0x4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce',
-    imageUrl: '/api/sample-image/topeng_tradisional/topeng_tradisional_004.jpg',
+    imageUrl: '/sample-image/topeng_tradisional/topeng_tradisional_004.jpg',
     txHash:
       contractData.gasObservations?.mint_edition_3_TPG001?.txHash ||
       '0x5b15e64ea01ddae1764eaba486b4c51d355c4ee35a8c79cb6a55d886bda897d0',
@@ -161,7 +161,7 @@ export const INITIAL_EDITIONS = [
     mediaCid: 'QmMulawarmanMandauKenyahV1Media',
     metadataCid: 'Qmci3RfasFoyqrB5bkW2snX7PApHzD7HNB8ZABhMWNrMfb',
     contentHash: '0x4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
-    imageUrl: '/api/sample-image/senjata_tradisional/senjata_tradisional_001.jpg',
+    imageUrl: '/sample-image/senjata_tradisional/senjata_tradisional_001.jpg',
     txHash:
       contractData.gasObservations?.publish_catalog_version_v2?.txHash ||
       '0x9fef81e908aec8ec6e4a2d2a90a784008125860763ce6140c54d79e9a0f90273',

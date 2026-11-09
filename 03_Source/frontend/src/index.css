@@ -2,49 +2,307 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --background: 222 47% 8%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 98%;
+    --secondary: 217 33% 20%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 20%;
+    --muted-foreground: 215 20% 70%;
+    --accent: 217 33% 20%;
+    --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --radius: 0.5rem;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 33% 24%;
+    --input: 217 33% 24%;
+    --ring: 224 76% 48%;
+    --radius: 0.75rem;
   }
 
   body {
-    background-color: #09090b;
-    color: #fafafa;
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #0c0f17;
+    background-image: 
+      radial-gradient(at 100% 0%, rgba(212, 175, 55, 0.08) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(180, 130, 20, 0.06) 0px, transparent 50%),
+      radial-gradient(at 50% 50%, rgba(217, 119, 6, 0.03) 0px, transparent 60%);
+    background-attachment: fixed;
+    color: #f8fafc;
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
 }
 
-/* Custom Sleek Dark Scrollbar */
+/* Smooth Page & Tab Transitions */
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tabSwitch {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-tab-switch {
+  animation: tabSwitch 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-pop {
+  animation: modalFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glassmorphism Classes (Transparan Nyata + Frosted Blur) */
+.glass-panel {
+  background: rgba(14, 18, 28, 0.45);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.glass-card {
+  background: rgba(14, 18, 28, 0.45);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  background: rgba(22, 28, 44, 0.55);
+  border-color: rgba(212, 175, 55, 0.4);
+  transform: translateY(-2px);
+}
+
+.glass-input {
+  background: rgba(14, 18, 28, 0.5);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.glass-input:focus {
+  outline: none;
+  background: rgba(14, 18, 28, 0.7);
+  border-color: #d4af37;
+}
+
+/* iOS iPhone Translucent Blur Modal (Apple Liquid Glass) */
+.ios-blur-backdrop {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.ios-modal {
+  background: rgba(16, 21, 34, 0.52);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 
+    0 30px 70px -12px rgba(0, 0, 0, 0.65),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(212, 175, 55, 0.15);
+}
+
+/* Custom Sleek Scrollbar */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: rgba(11, 19, 41, 0.6);
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: rgba(51, 65, 85, 0.7);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: rgba(71, 85, 105, 0.9);
+}
+
+/* ========================================================
+   LIGHT THEME OVERRIDES (MODE TERANG)
+   ======================================================== */
+html.light {
+  color-scheme: light;
+}
+
+html.light body {
+  background-color: #faf8f5;
+  background-image: 
+    radial-gradient(at 100% 0%, rgba(253, 230, 138, 0.35) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(254, 243, 199, 0.45) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(245, 235, 215, 0.3) 0px, transparent 60%);
+  color: #0f172a;
+}
+
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+  color: #0f172a;
+}
+
+html.light .glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+  color: #0f172a;
+}
+
+html.light .glass-card:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(212, 175, 55, 0.55);
+}
+
+html.light .glass-input {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  color: #0f172a;
+}
+
+html.light .glass-input:focus {
+  background: #ffffff;
+  border-color: #d4af37;
+}
+
+/* Light Theme iPhone Modal */
+html.light .ios-modal {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(36px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 
+    0 30px 70px -12px rgba(0, 0, 0, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(212, 175, 55, 0.2) !important;
+  color: #0f172a !important;
+}
+
+html.light .ios-blur-backdrop {
+  background: rgba(15, 23, 42, 0.25) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+/* Light Theme Card Overrides */
+html.light .bg-\[\#131c31\]\/45,
+html.light .bg-\[\#131c31\]\/75,
+html.light .bg-\[\#131c31\]\/80,
+html.light .bg-\[\#131c31\]\/90,
+html.light .bg-\[\#131c31\]\/95,
+html.light .bg-\[\#121624\]\/45,
+html.light .bg-\[\#141926\]\/60 {
+  background-color: rgba(255, 255, 255, 0.82) !important;
+  color: #0f172a !important;
+}
+
+html.light .bg-\[\#10182b\]\/50,
+html.light .bg-\[\#10182b\]\/55,
+html.light .bg-\[\#10182b\]\/80,
+html.light .bg-\[\#10182b\]\/95,
+html.light .bg-\[\#10182b\] {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+}
+
+html.light .bg-\[\#0f172a\]\/50,
+html.light .bg-\[\#0f172a\]\/55,
+html.light .bg-\[\#0f172a\]\/60,
+html.light .bg-\[\#0f172a\]\/65 {
+  background-color: rgba(255, 255, 255, 0.82) !important;
+}
+
+html.light .bg-\[\#162138\]\/40,
+html.light .bg-\[\#18233c\] {
+  background-color: rgba(248, 250, 252, 0.85) !important;
+}
+
+html.light .border-white\/10,
+html.light .border-white\/15,
+html.light .border-slate-700,
+html.light .border-slate-700\/60,
+html.light .border-slate-700\/70,
+html.light .border-slate-700\/80 {
+  border-color: rgba(226, 232, 240, 0.95) !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200,
+html.light .text-zinc-100,
+html.light .text-zinc-200,
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-300,
+html.light .text-slate-400,
+html.light .text-zinc-300,
+html.light .text-zinc-400 {
+  color: #475569 !important;
+}
+
+html.light .bg-zinc-900,
+html.light .bg-zinc-900\/60,
+html.light .bg-zinc-900\/50 {
+  background-color: rgba(241, 245, 249, 0.8) !important;
+}
+
+html.light .border-zinc-800 {
+  border-color: rgba(226, 232, 240, 0.9) !important;
+}
+
+html.light .text-sky-400,
+html.light .text-sky-300 {
+  color: #b48c26 !important;
+}
+
+html.light .text-amber-400,
+html.light .text-amber-300 {
+  color: #b48c26 !important;
+}
+
+/* Gold Gradient Buttons keep contrast */
+html.light .bg-gradient-to-r.from-\[\#d4af37\] {
+  color: #0f172a !important;
 }

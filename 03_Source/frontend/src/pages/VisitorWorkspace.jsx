@@ -206,8 +206,8 @@ export function VisitorWorkspace({
                     className={cn(
                       'px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer',
                       categoryFilter === cat.id
-                        ? 'bg-zinc-100 text-zinc-900'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
+                        ? 'bg-gradient-to-r from-[#d4af37] via-[#c5a059] to-[#a88238] text-slate-950 font-bold shadow-xs'
+                        : 'text-slate-400 hover:text-amber-200 hover:bg-white/[0.04]'
                     )}
                   >
                     {cat.label}
@@ -220,21 +220,25 @@ export function VisitorWorkspace({
           {/* Catalog Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {filteredEditions.map((ed) => (
-              <Card key={ed.tokenId} className="overflow-hidden flex flex-col justify-between">
+              <Card key={ed.tokenId} className="overflow-hidden flex flex-col justify-between group">
                 <div>
                   <div className="relative h-44 bg-zinc-900 overflow-hidden border-b border-zinc-800">
                     <img
-                      src={ed.imageUrl}
+                      src={ed.imageUrl || `/sample-image/${ed.category}/${ed.category}_001.jpg`}
                       alt={ed.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
-                        e.currentTarget.src = `/api/sample-image/${ed.category}/${ed.category}_016.jpg`;
+                        if (!e.currentTarget.src.includes('/sample-image/')) {
+                          e.currentTarget.src = `/sample-image/${ed.category}/${ed.category}_001.jpg`;
+                        } else if (!e.currentTarget.src.includes('_016.jpg')) {
+                          e.currentTarget.src = `/sample-image/${ed.category}/${ed.category}_016.jpg`;
+                        }
                       }}
                     />
                     <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-                      <Badge variant="secondary" className="text-[10px]">Token #{ed.tokenId}</Badge>
-                      <Badge variant={ed.version > 1 ? 'warning' : 'verified'} className="text-[10px]" dot>
+                      <Badge variant="gold" className="text-[10px]">Token #{ed.tokenId}</Badge>
+                      <Badge variant={ed.version > 1 ? 'warning' : 'gold'} className="text-[10px]" dot>
                         v{ed.version}.0
                       </Badge>
                     </div>
@@ -242,11 +246,11 @@ export function VisitorWorkspace({
 
                   <div className="p-4 space-y-2">
                     <div className="flex items-center justify-between text-[11px] text-zinc-400">
-                      <span className="font-mono font-semibold">{ed.artifactCode}</span>
+                      <span className="font-mono font-semibold text-amber-300">{ed.artifactCode}</span>
                       <span>{CATEGORY_LABELS[ed.category] || ed.category}</span>
                     </div>
 
-                    <h3 className="font-semibold text-sm text-zinc-100 line-clamp-2 leading-snug">
+                    <h3 className="font-semibold text-sm text-zinc-100 group-hover:text-amber-200 transition-colors line-clamp-2 leading-snug">
                       {ed.name}
                     </h3>
 
@@ -257,11 +261,11 @@ export function VisitorWorkspace({
                     <div className="pt-2 text-[11px] space-y-1 bg-zinc-900/60 border border-zinc-800 rounded-md p-2.5 font-mono text-zinc-300">
                       <div className="flex justify-between">
                         <span className="text-zinc-500">Hash:</span>
-                        <span>{shortenHex(ed.contentHash, 8, 6)}</span>
+                        <span className="text-amber-300/80">{shortenHex(ed.contentHash, 8, 6)}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-zinc-500">Owner:</span>
-                        <span>{shortenHex(ed.owner, 6, 4)}</span>
+                        <span className="text-amber-300/80">{shortenHex(ed.owner, 6, 4)}</span>
                       </div>
                     </div>
                   </div>
@@ -271,7 +275,7 @@ export function VisitorWorkspace({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="flex-1 text-xs border-zinc-800"
+                    className="flex-1 text-xs border-amber-500/30 text-amber-200 hover:text-white"
                     onClick={() => setSelectedEdition(ed)}
                   >
                     <Eye className="w-3.5 h-3.5" />
@@ -686,7 +690,7 @@ export function VisitorWorkspace({
         </div>
       )}
 
-      {/* Detail Modal */}
+      {/* Detail Modal (iPhone Translucent Glassmorphism) */}
       <Modal
         open={!!selectedEdition}
         onClose={() => setSelectedEdition(null)}
@@ -695,46 +699,73 @@ export function VisitorWorkspace({
       >
         {selectedEdition && (
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5 text-xs">
-            <div className="md:col-span-5 space-y-2">
-              <div className="rounded-lg overflow-hidden border border-zinc-800 bg-zinc-900 h-52">
+            <div className="md:col-span-5 space-y-3">
+              <div className="rounded-2xl overflow-hidden border border-white/15 bg-slate-900/40 h-52 shadow-md">
                 <img
-                  src={selectedEdition.imageUrl}
+                  src={selectedEdition.imageUrl || `/sample-image/${selectedEdition.category}/${selectedEdition.category}_001.jpg`}
                   alt={selectedEdition.name}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
-                    e.currentTarget.src = `/api/sample-image/${selectedEdition.category}/${selectedEdition.category}_016.jpg`;
+                    if (!e.currentTarget.src.includes('/sample-image/')) {
+                      e.currentTarget.src = `/sample-image/${selectedEdition.category}/${selectedEdition.category}_001.jpg`;
+                    } else if (!e.currentTarget.src.includes('_016.jpg')) {
+                      e.currentTarget.src = `/sample-image/${selectedEdition.category}/${selectedEdition.category}_016.jpg`;
+                    }
                   }}
                 />
               </div>
-              <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 space-y-1 text-[11px]">
+              <div className="p-3.5 rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] backdrop-blur-md space-y-1.5 text-[11px]">
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Gas Used:</span>
-                  <span className="font-mono text-zinc-300">{selectedEdition.gasUsed} gas</span>
+                  <span className="text-slate-400">Gas Used:</span>
+                  <span className="font-mono text-amber-200">{selectedEdition.gasUsed} gas</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Status:</span>
-                  <span className="text-emerald-400 font-semibold">{selectedEdition.status}</span>
+                  <span className="text-slate-400">Status:</span>
+                  <span className="text-amber-300 font-semibold flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                    {selectedEdition.status}
+                  </span>
                 </div>
               </div>
             </div>
 
             <div className="md:col-span-7 space-y-3">
               <div>
-                <div className="text-[11px] font-medium text-zinc-500">Deskripsi Kuratorial</div>
-                <div className="text-xs font-semibold text-zinc-200 mt-0.5">{selectedEdition.eraAndOrigin}</div>
-                <p className="text-zinc-400 mt-1 leading-relaxed text-[11px]">{selectedEdition.description}</p>
+                <div className="text-[11px] font-semibold text-amber-400 tracking-wider uppercase">Deskripsi Kuratorial</div>
+                <div className="text-xs font-semibold text-white mt-0.5">{selectedEdition.eraAndOrigin}</div>
+                <p className="text-slate-300 mt-1 leading-relaxed text-[11px]">{selectedEdition.description}</p>
               </div>
 
-              <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/50 space-y-1.5 font-mono text-[11px]">
+              <div className="p-3.5 rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md space-y-2 font-mono text-[11px]">
                 <div>
-                  <span className="text-zinc-500 block">SHA-256 Digest:</span>
-                  <span className="text-zinc-300 break-all">{selectedEdition.contentHash}</span>
+                  <span className="text-slate-400 block text-[10px] uppercase tracking-wider">SHA-256 Digest:</span>
+                  <span className="text-amber-200/90 break-all">{selectedEdition.contentHash}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 block">Metadata CID:</span>
-                  <span className="text-zinc-300 break-all">{selectedEdition.metadataCid}</span>
+                  <span className="text-slate-400 block text-[10px] uppercase tracking-wider">Metadata CID:</span>
+                  <span className="text-amber-200/90 break-all">{selectedEdition.metadataCid}</span>
                 </div>
+              </div>
+
+              <div className="pt-2 flex justify-end">
+                <Button
+                  variant="gold"
+                  size="sm"
+                  onClick={() => {
+                    const ed = selectedEdition
+                    setSelectedEdition(null)
+                    setFocusCategory(ed.category)
+                    onTabChange('rag')
+                    handleAskQuestion(
+                      `Ceritakan silsilah dan makna budaya artefak ${ed.name} (${ed.artifactCode}).`,
+                      ed.category
+                    )
+                  }}
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  Bahas Bersama AI Docent
+                </Button>
               </div>
             </div>
           </div>
