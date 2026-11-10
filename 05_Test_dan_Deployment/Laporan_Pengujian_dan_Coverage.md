@@ -8,23 +8,23 @@ Dokumen ini merangkum seluruh bukti pengujian kuantitatif untuk **MulawarmanHeri
 - **Berkas Pengujian:** [`03_Source/contracts/test/MulawarmanArtifactNFT.test.js`](../03_Source/contracts/test/MulawarmanArtifactNFT.test.js)
 - **Status:** **15 / 15 Lulus (100% Passing)** *(Melebihi syarat minimum $\ge 12$ pengujian unit)*
 
-| No | Kategori Uji | Nama Pengujian Unit | Hasil |
+| No | Kategori Uji | Nama Pengujian Unit (`MulawarmanArtifactNFT.test.js`) | Hasil |
 | :---: | :--- | :--- | :---: |
-| 1 | Peran & Otorisasi | Menginisialisasi Admin dan Kurator awal dengan benar saat *deployment* | PASS |
-| 2 | Peran & Otorisasi | Mengizinkan Admin menambahkan dan mencabut otorisasi Kurator (`CuratorStatusChanged`) | PASS |
-| 3 | Peran & Otorisasi | Menolak non-admin yang mencoba mengubah otorisasi Kurator (`UnauthorizedAccount`) | PASS |
-| 4 | Minting Koleksi | Mengizinkan Kurator menerbitkan NFT edisi pertama (`v1`) & membekukan metadata (`ArtifactEditionMinted`, `MetadataLocked`) | PASS |
-| 5 | Validasi Input | Menolak *minting* oleh akun Pengunjung / non-kurator (`UnauthorizedAccount`) | PASS |
-| 6 | Pencegahan Duplikasi | Menolak *minting* dengan `artifactCode` yang sudah terdaftar (`DuplicateArtifactCode`) | PASS |
-| 7 | Validasi Input | Menolak *minting* jika `artifactCode`, `category`, atau `tokenURI` kosong (`EmptyInput`) | PASS |
-| 8 | Validasi Kriptografi | Menolak *minting* jika `contentHash` SHA-256 bernilai nol (`InvalidSHA256Hash`) | PASS |
-| 9 | Pembaruan Versi | Mengizinkan Kurator menerbitkan versi katalog baru (`v2`) yang merujuk pada `parentTokenId` (`CatalogVersionPublished`) | PASS |
-| 10 | Pembaruan Versi | Menolak pembaruan versi untuk `artifactCode` yang belum terdaftar (`ArtifactNotFound`) | PASS |
-| 11 | Pembaruan Versi | Menolak pembaruan versi oleh akun yang bukan Kurator (`UnauthorizedAccount`) | PASS |
-| 12 | Pembaruan Versi | Menolak pembaruan versi jika `newTokenURI` kosong atau `newContentHash` nol | PASS |
-| 13 | Audit Keaslian | Memverifikasi kecocokan `verifyArtifactContentHash` untuk *hash* asli (`true`) dan *hash* palsu (`false`) | PASS |
-| 14 | Penanganan Error | Mengembalikan `ArtifactNotFound` saat memanggil `getArtifactEdition` atau `getLatestTokenByCode` yang tidak ada | PASS |
-| 15 | Transfer Kolektor | Mendukung transfer kepemilikan NFT ERC-721 ke Kolektor sambil mempertahankan imutabilitas catatan kuratorial | PASS |
+| 1 | Peran & Otorisasi | Menginisialisasi nama, simbol, admin, dan kurator awal dengan benar saat *deployment* | PASS |
+| 2 | Peran & Otorisasi | Mengizinkan Admin menambahkan dan mencabut otorisasi Kurator (`setCurator` & event `CuratorUpdated`) | PASS |
+| 3 | Peran & Otorisasi | Menolak non-admin mengubah otorisasi Kurator (`OnlyAdmin`) dan menolak alamat nol (`EmptyField`) | PASS |
+| 4 | Minting Koleksi | Mengizinkan Kurator menerbitkan NFT edisi pertama (`v1`) & mencatat event `ArtifactMinted` | PASS |
+| 5 | Validasi Peran | Menolak *minting* oleh akun Pengunjung / non-kurator (`NotAuthorizedCurator`) dan menjaga state tetap bersih | PASS |
+| 6 | Validasi Alamat | Menolak *minting* ke alamat penerima nol (`ERC721InvalidReceiver`) | PASS |
+| 7 | Validasi Input | Menolak *minting* jika `artifactCode`, `category`, `metadataURI`, atau `contentHash` kosong (`EmptyField`) | PASS |
+| 8 | Pencegahan Duplikasi | Menolak *minting* edisi perdana dengan `artifactCode` yang sudah terdaftar (`DuplicateArtifactCode`) | PASS |
+| 9 | Pembacaan Data | Mengembalikan `tokenURI` dan struct `ArtifactRecord` (`getArtifact`) sesuai spesifikasi | PASS |
+| 10 | Pembaruan Versi | Mengizinkan Kurator menerbitkan versi katalog baru (`v2`) yang merujuk `parentTokenId` (`CatalogVersionPublished`) | PASS |
+| 11 | Pembaruan Versi | Menolak pembaruan versi jika `parentTokenId` tidak ada (`ArtifactDoesNotExist`), versi usang (`InvalidParentVersion`), atau non-kurator | PASS |
+| 12 | Transfer Kolektor | Mengizinkan pemilik sah mentransfer kepemilikan NFT (`transferFrom`) sambil mempertahankan catatan kuratorial | PASS |
+| 13 | Keamanan Transfer | Menolak transfer token oleh pihak tanpa izin (`ERC721InsufficientApproval`) | PASS |
+| 14 | Validasi Transfer | Menolak transfer ke alamat penerima nol (`ERC721InvalidReceiver`) | PASS |
+| 15 | Approval & Hash | Mengizinkan operator yang disetujui (`approve`) mentransfer token serta memverifikasi `verifyArtifactHash` | PASS |
 
 ---
 
@@ -45,11 +45,13 @@ Data tercatat otomatis oleh skrip [`03_Source/contracts/scripts/deploy.js`](../0
 - **Akun Admin:** `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`
 - **Akun Kurator Terotorisasi:** `0x70997970C51812dc3A010C7d01b50e0d17dc79C8`
 - **Rincian Penggunaan Gas On-Chain:**
-  - *Deployment* Kontrak `MulawarmanArtifactNFT`: **2.025.953 gas**
-  - `mintArtifactEdition` (Edisi 1 — `SNJ-001` Mandau Kutai): **331.491 gas**
-  - `mintArtifactEdition` (Edisi 2 — `KRM-001` Guci Dinasti Ming): **314.379 gas**
-  - `mintArtifactEdition` (Edisi 3 — `TPG-001` Topeng Hudoq): **314.367 gas**
-  - `publishNewCatalogVersion` (Revisi `v2` untuk `SNJ-001` dengan `parentTokenId = 1`): **271.560 gas**
+  - *Deployment* Kontrak `MulawarmanArtifactNFT`: **2.075.348 gas**
+  - `setCurator` (Otorisasi Kurator Resmi): **46.669 gas**
+  - `mintArtifactEdition` (Edisi 1 — `MND-001` Mandau Pusaka): **442.644 gas**
+  - `mintArtifactEdition` (Edisi 2 — `KRM-001` Guci Dinasti Ming): **425.544 gas**
+  - `mintArtifactEdition` (Edisi 3 — `TPG-001` Topeng Hudoq): **408.432 gas**
+  - `publishNewCatalogVersion` (Revisi `v2` untuk `MND-001` dengan `parentTokenId = 1`): **394.682 gas**
+  - `transferFrom` (Transfer kepemilikan Token #1 ke Kolektor): **59.830 gas**
 
 ---
 
@@ -61,6 +63,6 @@ Dieksekusi secara otomatis melalui [`05_Test_dan_Deployment/run_integration_scen
 | **1** | **Alur Sukses Penuh** (Unggah Citra Uji $\rightarrow$ Inferensi CNN & SVM $\rightarrow$ Pinning IPFS & SHA-256 $\rightarrow$ Payload Siap Mint) | Klasifikasi tepat (`senjata_tradisional`, *confidence* $1,0$), `content_hash` SHA-256 cocok, `token_uri` IPFS valid | **LULUS (PASS)** |
 | **2** | **Input Rusak / Format Salah di Sisi AI** (Mengunggah *byte* non-gambar ke `/api/predict`) | Ditolak pada tahap pra-pemrosesan (`HTTP 400 Bad Request`) dan tidak diteruskan ke IPFS/Blockchain | **LULUS (PASS)** |
 | **3** | **Layanan AI Gagal / Timeout** (Simulasi gangguan model inferensi) | Mengembalikan `HTTP 503 Service Unavailable` dengan pesan jelas dan memblokir proses penerbitan | **LULUS (PASS)** |
-| **4** | **Prediksi AI Ambigu/OOD & Koreksi Manual Kurator (*Human-in-the-Loop*)** | Sistem memberi peringatan `warning_low_confidence`; metadata IPFS menyimpan prediksi awal AI sekaligus kategori koreksi kurator (`was_corrected_by_curator: true`) | **LULUS (PASS)** |
-| **5** | **Transaksi Blockchain Ditolak** (Akun non-kurator / duplikasi `artifactCode` / hash kosong) | Kontrak pintar me-*revert* transaksi dengan *custom error* (`UnauthorizedAccount`, `DuplicateArtifactCode`, `InvalidSHA256Hash`) | **LULUS (PASS)** |
+| **4** | **Prediksi AI Ambigu/OOD & Koreksi Manual Kurator (*Human-in-the-Loop*)** | Sistem memberi peringatan `warning_low_confidence`; kurator mengaktifkan koreksi manual dan metadata IPFS menyimpan prediksi awal AI sekaligus kategori koreksi kurator (`was_corrected_by_curator: true`) | **LULUS (PASS)** |
+| **5** | **Transaksi Blockchain Ditolak** (Akun non-kurator / duplikasi `artifactCode` / field kosong) | Kontrak pintar me-*revert* transaksi dengan *custom error* (`NotAuthorizedCurator`, `DuplicateArtifactCode`, `EmptyField`) | **LULUS (PASS)** |
 | **6** | **File Off-Chain Hilang atau Dimodifikasi** (Verifikasi integritas CID & SHA-256) | File asli terverifikasi valid (`integrity_valid: true`), sedangkan file yang dimodifikasi 1 *byte* atau di-*unpin* terdeteksi palsu/hilang (`integrity_valid: false`) | **LULUS (PASS)** |

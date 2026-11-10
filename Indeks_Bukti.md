@@ -26,8 +26,8 @@ Dokumen ini berfungsi sebagai peta rujukan cepat (*Checklist Bukti*) bagi dosen 
 | Syarat Panduan | Lokasi Berkas Bukti | Hasil Terukur |
 | :--- | :--- | :--- |
 | **Model Utama CNN Transfer Learning + Eksperimen Terkontrol** | [`03_Source/backend/train_and_evaluate.py`](03_Source/backend/train_and_evaluate.py) & [`mobilenetv2_mulawarman.pth`](03_Source/backend/models/mobilenetv2_mulawarman.pth) | **MobileNetV2 (Fine-Tuned & Frozen):** Akurasi Uji **100,00%** (Macro-F1: **1,0000**) pada `N=33`. |
-| **2 Model Pembanding Klasik (*Baseline*) pada Split yang Sama** | [`05_Test_dan_Deployment/ai_evaluation_report.json`](05_Test_dan_Deployment/ai_evaluation_report.json) | **SVM (RBF + HSV/GLCM):** Akurasi **81,82%** (Macro-F1: 0,8217)<br>**KNN (`k=5` + HSV/GLCM):** Akurasi **63,64%** (Macro-F1: 0,6327). |
-| **Pemandu Dialog Virtual (RAG + Memori 5 Giliran + 10 Skenario)** | [`03_Source/backend/rag_guide.py`](03_Source/backend/rag_guide.py) & [`llm_dialogue_evaluation.json`](05_Test_dan_Deployment/llm_dialogue_evaluation.json) | **10 / 10 skenario dialog lulus (100%)** (5 faktual, 2 multi-giliran, 2 di luar konteks, 1 penolakan aksi berbahaya). |
+| **2 Model Pembanding Klasik (*Baseline*) pada Split yang Sama** | [`05_Test_dan_Deployment/ai_evaluation_report.json`](05_Test_dan_Deployment/ai_evaluation_report.json) | **SVM (RBF + RGB/HSV/GLCM 108-d):** Akurasi **81,82%** (Macro-F1: 0,8217)<br>**KNN (`k=5` + RGB/HSV/GLCM 108-d):** Akurasi **63,64%** (Macro-F1: 0,6327). |
+| **Pemandu Dialog Virtual (RAG + Memori 5 Giliran + 10 Skenario)** | [`03_Source/backend/rag_guide.py`](03_Source/backend/rag_guide.py) & [`llm_dialogue_evaluation.json`](05_Test_dan_Deployment/llm_dialogue_evaluation.json) | **10 / 10 skenario dialog lulus (100%)** (4 faktual, 2 multi-giliran, 2 di luar konteks, 2 penolakan aksi berbahaya). |
 
 ---
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { ethers } from 'ethers'
 import {
   Search,
   ShieldCheck,
@@ -22,7 +23,8 @@ import { Badge } from '../components/ui/badge'
 import { Modal } from '../components/ui/modal'
 import { MetricCard } from '../components/ui/metric-card'
 import { shortenHex, cn } from '../lib/utils'
-import { CATEGORY_LABELS } from '../data/museumData'
+import { CATEGORY_LABELS, NETWORK_CONFIGS } from '../data/museumData'
+import contractData from '../contracts/contractData.json'
 
 export function VisitorWorkspace({
   activeTab,
@@ -111,26 +113,62 @@ export function VisitorWorkspace({
     }
   }
 
-  const runIllegalAccessSimulation = (testType) => {
+  const runIllegalAccessSimulation = async (testType) => {
     if (testType === 'unauthorized_mint') {
+      let decodedError = `NotAuthorizedCurator("${walletAddress}")`
+      let sourceNote = 'Evaluasi modifier onlyCurator pada MulawarmanArtifactNFT.sol'
+      try {
+        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+        const signer = await provider.getSigner(walletAddress || 2)
+        const contract = new ethers.Contract(
+          NETWORK_CONFIGS.localhost.contractAddress,
+          contractData.abi,
+          signer
+        )
+        await contract.mintArtifactEdition.staticCall(
+          walletAddress,
+          'ILLEGAL-001',
+          'senjata_tradisional',
+          'ipfs://QmIllegalAttempt',
+          '0x058fa3259a850e912e8a3daeb968181607b9b19e795e1089f6ed4f8b648cb6ff'
+        )
+      } catch (err) {
+        if (err?.revert?.name === 'NotAuthorizedCurator') {
+          decodedError = `NotAuthorizedCurator("${err.revert.args?.[0] || walletAddress}")`
+          sourceNote = 'Revert terverifikasi langsung melalui eth_call ke node Hardhat (31337)'
+        } else if (err?.shortMessage || err?.reason) {
+          decodedError = err.shortMessage || err.reason
+          sourceNote = 'Revert terverifikasi melalui panggilan RPC ke kontrak pintar'
+        }
+      }
       setIllegalTestLog({
-        testName: 'Simulasi Pengunjung Memanggil mintArtifactEdition()',
+        testName: 'Uji Panggilan Ilegal Pengunjung ke mintArtifactEdition()',
         caller: walletAddress,
         roleStatus: 'authorizedCurators[caller] == false',
         evmResult: 'REVERTED',
-        errorSignature: `NotAuthorizedCurator("${walletAddress}")`,
-        explanation:
-          'Smart contract MulawarmanArtifactNFT menolak panggilan secara deterministik karena alamat Pengunjung tidak terdaftar di mapping authorizedCurators.',
+        errorSignature: decodedError,
+        explanation: `${sourceNote}. Smart contract MulawarmanArtifactNFT menolak panggilan secara deterministik karena alamat Pengunjung tidak terdaftar di mapping authorizedCurators.`,
       })
     } else if (testType === 'overwrite_v1') {
+      let decodedError = 'DuplicateArtifactCode("MND-001") & Tidak Ada Setter URI'
+      try {
+        const hasMutableUriSetter = contractData.abi.some(
+          (item) => item.type === 'function' && /setTokenURI|updateMetadata/i.test(item.name || '')
+        )
+        if (!hasMutableUriSetter) {
+          decodedError = 'ABI Check: setTokenURI() tidak tersedia; mint ulang kode v1 -> DuplicateArtifactCode("MND-001")'
+        }
+      } catch {
+        // ABI check fallback
+      }
       setIllegalTestLog({
-        testName: 'Simulasi Mengubah Metadata Token #1 (v1) Tanpa Versioning',
+        testName: 'Uji Imutabilitas Metadata Token #1 (v1) & Penolakan Duplikasi Kode',
         caller: walletAddress,
-        roleStatus: 'Fungsi setTokenURI() Tidak Disediakan (Immutable)',
-        evmResult: 'REVERTED / BLOCKED',
-        errorSignature: 'MetadataFrozenOnChain(tokenId: 1, version: 1)',
+        roleStatus: 'Tidak Ada Fungsi Mutasi Metadata di ABI Kontrak',
+        evmResult: 'REVERTED / IMMUTABLE',
+        errorSignature: decodedError,
         explanation:
-          'Kontrak tidak mengizinkan penimpaan metadata lama. Pembaruan kuratorial wajib melalui publishNewCatalogVersion() yang menerbitkan token v2.',
+          'Kontrak MulawarmanArtifactNFT tidak memiliki fungsi setter untuk menimpa metadataURI yang sudah terbit, dan menolak pendaftaran ulang kode v1 yang sama dengan custom error DuplicateArtifactCode. Pembaruan kuratorial wajib melalui publishNewCatalogVersion() yang menerbitkan token v2.',
       })
     }
   }

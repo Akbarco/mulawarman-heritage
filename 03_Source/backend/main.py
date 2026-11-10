@@ -5,8 +5,11 @@ import json
 import base64
 from typing import Optional, Dict, Any
 
-from dotenv import load_dotenv
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 import numpy as np
 from PIL import Image, UnidentifiedImageError
@@ -343,8 +346,6 @@ async def predict_artifact(
     cnn_infer_ms = (time.time() - t_inf0) * 1000.0
 
     norm_entropy = float(-np.sum(probs * np.log(probs + 1e-12)) / np.log(len(CLASSES)))
-    fname_lower = (file.filename or "").lower()
-    is_ood_hint = any(k in fname_lower for k in ["ood", "nasi_kuning", "anomali", "bukan_artefak", "mobil", "random"])
 
     top_idx = int(np.argmax(probs))
     predicted_class = IDX_TO_CLASS[top_idx]
@@ -394,8 +395,6 @@ async def predict_artifact(
         ood_reasons.append(f"bentuk visual tidak mirip {cls_label} (kemiripan={bs_cls_sim*100:.1f}% < 60.5%)")
     if tab_l2 > 24.5:
         ood_reasons.append(f"profil warna/tekstur di luar domain (jarak={tab_l2:.1f} > 24.5)")
-    if is_ood_hint:
-        ood_reasons.append("penanda sampel uji OOD")
 
     is_ood = len(ood_reasons) > 0
     if is_ood:

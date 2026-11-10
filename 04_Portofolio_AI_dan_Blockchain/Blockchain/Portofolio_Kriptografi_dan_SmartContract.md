@@ -9,12 +9,12 @@ Dokumen ini memenuhi ketentuan **Tabel 11 (`04_Portofolio_AI_dan_Blockchain/Bloc
 ### A. Pemisahan Data *On-Chain* vs *Off-Chain*
 Sesuai praktik terbaik rekayasa blockchain (Bagian 5C Hal. 12), berkas gambar resolusi tinggi dan dokumen JSON metadata lengkap **tidak disimpan mentah di dalam storage EVM** karena biaya gas yang sangat mahal ($\approx 20.000$ gas per 32 byte *SSTORE*). Sebagai gantinya:
 1. **Off-Chain (Hybrid IPFS Pinning — [`03_Source/backend/ipfs_service.py`](../../03_Source/backend/ipfs_service.py)):**
-   * Menyimpan berkas citra artefak (`mediaCid`), laporan telemetri AI (`aiReportCid`), dan bundel standar ERC-721 (`metadataCid`).
+   * Menyimpan berkas citra artefak (`media_cid`), laporan telemetri AI (`inference_cid`), dan bundel standar ERC-721 (`metadata_cid`).
 2. **On-Chain ([`MulawarmanArtifactNFT.sol`](../../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol)):**
-   * Hanya menyimpan *pointer* `metadataURI` (`ipfs://<CID>`) dan intisari kriptografi 32-byte `bytes32 contentHash` (hasil fungsi `SHA-256` atas kanonikalisasi JSON metadata & citra).
+   * Hanya menyimpan *pointer* `metadataURI` (`ipfs://<CID>`) dan intisari kriptografi `string contentHash` (`0x` + 64 karakter hex hasil fungsi `SHA-256` atas berkas gambar mentah).
 
 ### B. Pembuktian Deteksi Manipulasi 1-Byte (*Tamper Detection*)
-Apabila berkas di server atau gateway IPFS dimodifikasi walau hanya 1 byte, nilai digest $\text{SHA-256}(\text{file}')$ akan berubah secara drastis (*avalanche effect*) dan tidak lagi cocok dengan `contentHash` yang tercatat di blok Ethereum. Fitur ini dapat diuji langsung pada tab **Verifikasi Hash & Keamanan** di Workspace Pengunjung.
+Apabila berkas di server atau gateway IPFS dimodifikasi walau hanya 1 byte, nilai digest $\text{SHA-256}(\text{file}')$ akan berubah secara drastis (*avalanche effect*) dan tidak lagi cocok dengan `contentHash` yang tercatat di blok Ethereum. Fitur ini dapat diuji langsung melalui fungsi `verifyArtifactHash(tokenId, candidateHash)` maupun pada tab **Verifikasi Hash & Keamanan** di Workspace Pengunjung.
 
 ---
 
@@ -34,12 +34,13 @@ Setiap artefak bersejarah di Museum Mulawarman (seperti *Mandau Pusaka MND-001* 
 ## 3. Audit Keamanan Smart Contract (`MulawarmanArtifactNFT.sol`)
 
 Kontrak pintar telah dirancang dengan perlindungan berlapis:
-1. **Kontrol Akses Berbasis Peran (`onlyCurator` & `onlyOwner`):**
+1. **Kontrol Akses Berbasis Peran (`onlyAdmin` & `onlyCurator`):**
+   * Hanya `admin` yang dapat mengatur izin kurator melalui `setCurator(address curator, bool authorized)` (pelanggaran oleh non-admin memicu `OnlyAdmin()`).
    * Hanya alamat wallet yang terdaftar di `mapping(address => bool) public authorizedCurators` yang dapat memanggil `mintArtifactEdition` dan `publishNewCatalogVersion`.
-   * Panggilan ilegal dari wallet pengunjung akan langsung memicu *custom error* `UnauthorizedCurator(msg.sender)` (menghemat gas dibanding `require` string panjang).
+   * Panggilan ilegal dari wallet pengunjung akan langsung memicu *custom error* `NotAuthorizedCurator(msg.sender)` (menghemat gas dibanding `require` string panjang).
 2. **Pencegahan Duplikasi & Input Kosong:**
-   * Menolak `contentHash == bytes32(0)` dengan error `InvalidContentHash()`.
-   * Menolak pendaftaran kode artefak perdana yang duplikat melalui `DuplicateArtifactCode(artifactCode)`.
+   * Menolak field string kosong (`artifactCode`, `category`, `metadataURI`, `contentHash`) dengan error `EmptyField(string fieldName)`.
+   * Menolak pendaftaran kode artefak perdana yang duplikat melalui `DuplicateArtifactCode(string artifactCode)`.
 3. **Immutability Sejarah Katalog & Versioning Berantai (`v1 -> v2`):**
-   * Kontrak tidak menyediakan fungsi untuk menghapus atau menimpa `metadataURI` pada token yang sudah terbit.
-   * Jika terdapat koreksi atau temuan penelitian baru, kurator memanggil `publishNewCatalogVersion(parentTokenId, recipient, newMetadataURI, newContentHash)` yang menerbitkan token versi baru (`version = parent.version + 1`) sembari mempertahankan keutuhan token induk.
+   * Kontrak tidak menyediakan fungsi setter untuk menghapus atau menimpa `metadataURI` pada token yang sudah terbit.
+   * Jika terdapat koreksi atau temuan penelitian baru, kurator memanggil `publishNewCatalogVersion(parentTokenId, to, newMetadataURI, newContentHash)` yang memvalidasi bahwa `parentTokenId` adalah versi terbaru (`InvalidParentVersion` jika merujuk versi usang) dan menerbitkan token versi baru (`version = parent.version + 1`) sembari mempertahankan keutuhan token induk.

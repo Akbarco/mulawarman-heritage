@@ -43,6 +43,20 @@ const ROLE_TABS = {
   ],
 }
 
+function isContractRevertError(err) {
+  const msg = `${err?.code || ''} ${err?.shortMessage || ''} ${err?.reason || ''} ${err?.message || ''}`.toLowerCase()
+  return (
+    err?.code === 'CALL_EXCEPTION' ||
+    msg.includes('revert') ||
+    msg.includes('notauthorizedcurator') ||
+    msg.includes('onlyadmin') ||
+    msg.includes('duplicateartifactcode') ||
+    msg.includes('invalidparentversion') ||
+    msg.includes('artifactdoesnotexist') ||
+    msg.includes('emptyfield')
+  )
+}
+
 export default function App() {
   // 'login' | 'visitor' | 'curator' | 'admin'
   const [activeRole, setActiveRole] = useState('login')
@@ -210,6 +224,10 @@ export default function App() {
     if (payload.image_base64) {
       formData.append('image_base64', payload.image_base64)
     }
+    formData.append(
+      'allow_low_confidence_override',
+      payload.allow_low_confidence_override ? 'true' : 'false'
+    )
 
     const res = await fetch('/api/ipfs/pin', {
       method: 'POST',
@@ -224,6 +242,15 @@ export default function App() {
 
   // Mint NFT Handler
   const handleMintNft = async ({ draftForm, pinnedBundle, predictionResult }) => {
+    const isCallerAuthorized = curatorRegistry.some(
+      (c) => c.address.toLowerCase() === walletAddress?.toLowerCase() && c.authorized
+    )
+    if (!isCallerAuthorized) {
+      throw new Error(
+        `Transaksi Ditolak Smart Contract: NotAuthorizedCurator("${walletAddress}"). Wallet ini tidak memiliki otorisasi kurator untuk menerbitkan edisi.`
+      )
+    }
+
     const nextTokenId = editions.length + 1
     let txHash = `0x${Array.from({ length: 64 }, () =>
       Math.floor(Math.random() * 16).toString(16)
@@ -271,7 +298,7 @@ export default function App() {
         gasUsed = receipt.gasUsed.toString()
       } else if (networkMode === 'localhost') {
         const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-        const signer = await provider.getSigner(1)
+        const signer = await provider.getSigner(walletAddress || 1)
         const contract = new ethers.Contract(
           NETWORK_CONFIGS.localhost.contractAddress,
           contractData.abi,
@@ -292,12 +319,12 @@ export default function App() {
       if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
         throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
       }
-      if (walletMode === 'metamask') {
+      if (walletMode === 'metamask' || isContractRevertError(err)) {
         throw new Error(
           `Transaksi On-Chain Ditolak: ${err.shortMessage || err.reason || err.message}`
         )
       }
-      console.warn('Fallback state used:', err)
+      console.warn('Fallback state used (local RPC offline):', err)
     }
 
     const newEdition = {
@@ -330,6 +357,26 @@ export default function App() {
 
   // Publish New Catalog Version (v1 -> v2+)
   const handlePublishNewVersion = async ({ parentEdition, revisionNotes, revisionEra }) => {
+    const isCallerAuthorized = curatorRegistry.some(
+      (c) => c.address.toLowerCase() === walletAddress?.toLowerCase() && c.authorized
+    )
+    if (!isCallerAuthorized) {
+      throw new Error(
+        `Transaksi Revisi Ditolak: NotAuthorizedCurator("${walletAddress}"). Hanya kurator resmi yang diizinkan menerbitkan revisi katalog.`
+      )
+    }
+
+    const isLatestParent = !editions.some(
+      (other) =>
+        other.artifactCode === parentEdition.artifactCode &&
+        Number(other.version || 1) > Number(parentEdition.version || 1)
+    )
+    if (!isLatestParent) {
+      throw new Error(
+        `Transaksi Revisi Ditolak: InvalidParentVersion(${parentEdition.tokenId}). Revisi katalog wajib merujuk versi terbaru yang aktif.`
+      )
+    }
+
     const nextVersion = (parentEdition.version || 1) + 1
     const nextTokenId = editions.length + 1
 
@@ -356,7 +403,7 @@ export default function App() {
     }))
 
     let txHash = '0x9fef81e908aec8ec6e4a2d2a90a784008125860763ce6140c54d79e9a0f90273'
-    let gasUsed = '394259'
+    let gasUsed = '394682'
     const rawV2Hash =
       bundle.content_hash ||
       bundle.solidity_content_hash_bytes32 ||
@@ -380,10 +427,10 @@ export default function App() {
         )
         const receipt = await tx.wait()
         txHash = receipt.hash
-        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '394259'
+        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '394682'
       } else if (networkMode === 'localhost') {
         const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-        const signer = await provider.getSigner(1)
+        const signer = await provider.getSigner(walletAddress || 1)
         const contract = new ethers.Contract(
           NETWORK_CONFIGS.localhost.contractAddress,
           contractData.abi,
@@ -397,18 +444,18 @@ export default function App() {
         )
         const receipt = await tx.wait()
         txHash = receipt.hash
-        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '394259'
+        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '394682'
       }
     } catch (err) {
       if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
         throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
       }
-      if (walletMode === 'metamask') {
+      if (walletMode === 'metamask' || isContractRevertError(err)) {
         throw new Error(
           `Transaksi Revisi Katalog Ditolak: ${err.shortMessage || err.reason || err.message}`
         )
       }
-      console.warn('Fallback on-chain publish v2 ke simulasi state:', err)
+      console.warn('Fallback on-chain publish v2 ke simulasi state (local RPC offline):', err)
     }
 
     const newVerEdition = {
@@ -445,16 +492,31 @@ export default function App() {
       throw new Error('Alamat wallet penerima tidak valid.')
     }
 
+    const targetEd = editions.find((ed) => ed.tokenId === Number(tokenId))
+    if (!targetEd) {
+      throw new Error(`Token #${tokenId} tidak ditemukan di katalog.`)
+    }
+    if (
+      walletMode !== 'metamask' &&
+      targetEd.owner &&
+      walletAddress &&
+      targetEd.owner.toLowerCase() !== walletAddress.toLowerCase()
+    ) {
+      throw new Error(
+        `Transfer Ditolak Smart Contract: ERC721InsufficientApproval — Wallet aktif (${walletAddress}) bukan pemilik sah (owner: ${targetEd.owner}) dari Token #${tokenId}.`
+      )
+    }
+
     let txHash = `0x${Array.from({ length: 64 }, () =>
       Math.floor(Math.random() * 16).toString(16)
     ).join('')}`
     let gasUsed = '59830'
 
-    if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
-      try {
+    try {
+      const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
+      if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
         const browserProvider = new ethers.BrowserProvider(window.ethereum)
         const signer = await browserProvider.getSigner()
-        const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
         const contract = new ethers.Contract(
           activeNetwork.contractAddress,
           contractData.abi,
@@ -465,19 +527,34 @@ export default function App() {
         const receipt = await tx.wait()
         txHash = receipt.hash
         gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '59830'
-      } catch (err) {
-        if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
-          throw new Error('Transaksi transfer dibatalkan di MetaMask oleh pengguna.')
-        }
-        if (
-          err.message?.includes('ERC721InsufficientApproval') ||
-          err.message?.includes('not token owner') ||
-          err.message?.includes('revert')
-        ) {
-          throw new Error(
-            `Gagal transfer on-chain: Dompet MetaMask Anda bukan pemilik sah (owner) dari Token #${tokenId} di smart contract.`
-          )
-        }
+      } else if (networkMode === 'localhost') {
+        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+        const signer = await provider.getSigner(targetEd.owner || walletAddress)
+        const contract = new ethers.Contract(
+          NETWORK_CONFIGS.localhost.contractAddress,
+          contractData.abi,
+          signer
+        )
+        const currentSender = await signer.getAddress()
+        const tx = await contract.transferFrom(currentSender, newOwner, tokenId)
+        const receipt = await tx.wait()
+        txHash = receipt.hash
+        gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '59830'
+      }
+    } catch (err) {
+      if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
+        throw new Error('Transaksi transfer dibatalkan di MetaMask oleh pengguna.')
+      }
+      if (
+        err.message?.includes('ERC721InsufficientApproval') ||
+        err.message?.includes('not token owner') ||
+        isContractRevertError(err)
+      ) {
+        throw new Error(
+          `Gagal transfer on-chain: Dompet Anda bukan pemilik sah (owner) dari Token #${tokenId} di smart contract.`
+        )
+      }
+      if (walletMode === 'metamask') {
         throw new Error(`Gagal transfer on-chain: ${err.shortMessage || err.reason || err.message}`)
       }
     }

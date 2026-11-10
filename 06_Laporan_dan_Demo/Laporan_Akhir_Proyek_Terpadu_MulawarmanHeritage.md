@@ -8,8 +8,10 @@
 **MulawarmanHeritage: Sistem Katalogisasi Artefak Berbantuan Visi Komputer (CNN MobileNetV2), Pemandu Dialog Virtual (RAG Multi-Giliran), Penyimpanan Hibrida IPFS, dan Sertifikasi Keaslian Koleksi Berbasis Smart Contract ERC-721**
 
 **Disusun Oleh:**  
-- **Akbar** (Lead Engineer & AI/Blockchain Integration)
-- *Tim Pengembang Mahasiswa D4 Teknik Informatika Multimedia*
+1. **Muhammad Akbar** — *Lead AI (Machine Learning, Deep Learning, & RAG)*
+2. **Muhammad Arifin** — *Lead Blockchain (Smart Contract ERC-721, Kriptografi & IPFS)*
+3. **Nugrah Wihcasobo** — *Lead Integrasi & Pengujian (FastAPI, Web3 Frontend, & 6 Skenario Integrasi)*
+4. **Amdy Nurdianyah** — *Lead Dokumentasi, Data, & UX (Kurasi Dataset, Usability Testing, & Laporan)*
 
 **Program Studi:** D4 Teknik Informatika Multimedia  
 **Jurusan:** Teknologi Informasi  
@@ -199,24 +201,23 @@ Pencegahan kebocoran data (*data leakage*) dijamin dengan:
 3. **Isolasi Pemilihan Fitur:** Parameter normalisasi ($\mu, \sigma$) dipelajari dari ImageNet/Train set dan tidak pernah disesuaikan menggunakan Test set.
 
 ### 3.3 Pra-Pemrosesan & Rekayasa Fitur Klasik (HSV/RGB + GLCM)
-Untuk keperluan model pembanding klasik (*baseline*), dikembangkan modul ekstraksi fitur 68-dimensi pada [`train_and_evaluate.py`](file:///03_Source/backend/train_and_evaluate.py):
-1. **Histogram Warna HSV & RGB (48 Dimensi):** 8 bin per kanal untuk menangkap corak warna khas pigmen glasir biru porselen, kilau baja bilah senjata, dan warna kayu ukiran topeng.
-2. **Statistik Momen Warna (6 Dimensi):** Mean dan standar deviasi pada kanal R, G, B.
-3. **Fitur Tekstur GLCM (*Gray-Level Co-occurrence Matrix*) & Kepadatan Tepi Sobel (14 Dimensi):** Menghitung kontras ketetanggaan piksel, homogenitas, energi, korelasi tekstur ukiran kayu, serta densitas tepi kontur artefak.
+Untuk keperluan model pembanding klasik (*baseline*), dikembangkan modul ekstraksi fitur **108-dimensi** pada [`train_and_evaluate.py`](file:///03_Source/backend/train_and_evaluate.py):
+1. **Histogram Warna RGB & HSV (96 Dimensi):** 16 bin per kanal (48 RGB + 48 HSV) untuk menangkap corak warna khas pigmen glasir biru porselen, kilau baja bilah senjata, dan warna kayu ukiran topeng.
+2. **Fitur Tekstur GLCM (*Gray-Level Co-occurrence Matrix*) & Gradien Spasial (12 Dimensi):** Menghitung gradien tepi horizontal/vertikal ($G_x, G_y$), magnitudo tepi rata-rata dan pusat, entropi intensitas, serta kontras, homogenitas, energi, dan ketidakmiripan (*dissimilarity*) GLCM pada kuota 16 level.
 
 ### 3.4 Model Pembanding Klasik (Baseline KNN & SVM)
-Dievaluasi dua model pembelajaran mesin klasik menggunakan fitur 68-d:
-* **K-Nearest Neighbors (KNN):** Konfigurasi $k=5$ dengan metrik jarak Euclidean. Menghasilkan akurasi uji **63,64%** dan Macro-F1 **0,6327** (12 kesalahan pada 33 sampel uji).
-* **Support Vector Machine (SVM):** Konfigurasi kernel Radial Basis Function (RBF), parameter regularisasi $C=5.0$, dan $\gamma=\text{scale}$. Menghasilkan akurasi uji **81,82%** dan Macro-F1 **0,8217** (6 kesalahan pada 33 sampel uji).
+Dievaluasi dua model pembelajaran mesin klasik menggunakan fitur 108-d:
+* **K-Nearest Neighbors (KNN):** Konfigurasi $k=5$ dengan metrik jarak Euclidean berbobot (*distance-weighted*). Menghasilkan akurasi uji **63,64%** dan Macro-F1 **0,6327** (12 kesalahan pada 33 sampel uji).
+* **Support Vector Machine (SVM):** Konfigurasi kernel Radial Basis Function (RBF), parameter regularisasi $C=3.0$, dan $\gamma=\text{scale}$. Menghasilkan akurasi uji **81,82%** dan Macro-F1 **0,8217** (6 kesalahan pada 33 sampel uji).
 
 ### 3.5 Model Utama CNN Transfer Learning (MobileNetV2)
 Model utama mengadopsi arsitektur *MobileNetV2* berbobot pralatih ImageNet-1K. MobileNetV2 dipilih karena arsitektur *Inverted Residual Block* dan *Depthwise Separable Convolution* menghasilkan bobot model yang sangat ringkas ($\approx 8,8$ MB) dengan kecepatan inferensi tinggi di perangkat CPU lokal, sangat cocok untuk lingkungan museum. Lapisan klasifikasi akhir diganti dengan *Classifier Head* kustom:
-$$\text{Linear}(1280 \rightarrow 256) \rightarrow \text{ReLU}() \rightarrow \text{Dropout}(p=0.3) \rightarrow \text{Linear}(256 \rightarrow 3)$$
+$$\text{Dropout}(p=0.35) \rightarrow \text{Linear}(1280 \rightarrow 128) \rightarrow \text{ReLU}() \rightarrow \text{Dropout}(p=0.25) \rightarrow \text{Linear}(128 \rightarrow 3)$$
 
 ### 3.6 Eksperimen Terkontrol: Frozen Backbone vs Fine-Tuning
 Sesuai Halaman 18 Panduan, dilakukan eksperimen terkontrol komparatif:
-* **Varian A (*Frozen Backbone*):** Seluruh lapisan ekstraktor fitur dibekukan; hanya *Classifier Head* yang dilatih. Menghasilkan akurasi validasi Epoch-1 sebesar 73,33% dan akurasi uji 100,00% setelah 10 epoch (waktu latih: 79,86 detik).
-* **Varian B (*Fine-Tuned Top-4 Inverted Residual Blocks*):** Empat blok konvolusi teratas dibuka pembekuannya dan dilatih bersamaan dengan learning rate rendah ($1 \times 10^{-4}$). Menghasilkan konvergensi instan dengan akurasi validasi Epoch-1 sebesar **100,00%** dan akurasi uji **100,00%** (Macro-F1: **1,0000**), dengan rata-rata latensi inferensi **67,15 ms/citra**. Varian B dipilih sebagai model inferensi produksi.
+* **Varian A (*Frozen Backbone*):** Seluruh lapisan ekstraktor fitur dibekukan; hanya *Classifier Head* yang dilatih. Menghasilkan akurasi validasi 100,00% dan akurasi uji 100,00% setelah 10 epoch (waktu latih: 19,22 detik, latensi inferensi: 9,85 ms/citra).
+* **Varian B (*Fine-Tuned Top-4 Inverted Residual Blocks*):** Empat blok konvolusi teratas (`features[14:]`) dibuka pembekuannya dan dilatih bersamaan dengan learning rate terpisah ($1,5 \times 10^{-4}$ pada backbone dan $8 \times 10^{-4}$ pada head). Menghasilkan akurasi validasi **100,00%** dan akurasi uji **100,00%** (Macro-F1: **1,0000**), dengan waktu latih 20,24 detik dan rata-rata latensi inferensi **10,16 ms/citra**. Varian B dipilih sebagai model inferensi produksi.
 
 ### 3.7 Analisis Kesalahan Klasifikasi (Error Analysis)
 Pada pengujian baseline klasik SVM dan KNN, kesalahan klasifikasi terjadi terutama pada sampel seperti `keramik_kuno_020.jpg` dan `senjata_tradisional_022.jpg`. Pada kedua sampel tersebut, pencahayaan museum yang kontras dan latar belakang kayu gelap menghasilkan histogram warna yang identik. SVM mengandalkan statistik warna global sehingga salah menempatkan kelas. Sebaliknya, CNN MobileNetV2 mengekstraksi hierarki fitur spasial tingkat tinggi (lekukan bodi silindris guci vs geometri tajam bilah Mandau vs proporsi wajah simetris topeng Hudoq), sehingga mampu mengklasifikasikan ke-33 sampel uji tanpa kesalahan sama sekali.
@@ -243,7 +244,7 @@ Sistem dilengkapi Pemandu Dialog Virtual Museum ([`rag_guide.py`](file:///03_Sou
 ### 4.1 Perancangan Kontrak Pintar ERC-721 (MulawarmanArtifactNFT.sol)
 Kontrak pintar dikembangkan menggunakan bahasa Solidity `0.8.24` berbasis pustaka standar OpenZeppelin 5.x (`ERC721.sol`). Kontrak mengelola siklus hidup sertifikat digital artefak:
 ```solidity
-struct ArtifactEdition {
+struct ArtifactRecord {
     uint256 tokenId;
     string artifactCode;
     string category;
@@ -293,16 +294,17 @@ Frontend terintegrasi penuh dengan penyedia Web3:
 
 ### 4.6 Analisis Keamanan Smart Contract & Custom Errors
 Kontrak pintar mengadopsi pola pertahanan terbaik:
-* **Custom Errors untuk Efisiensi Gas:** Menggantikan pernyataan `require(condition, "Long Error String")` dengan *custom errors* seperti `NotAdmin()`, `NotAuthorizedCurator()`, `DuplicateArtifactCode()`, dan `InvalidParameter()`, yang menghemat rata-rata 2.100–3.500 gas per transaksi yang revert.
+* **Custom Errors untuk Efisiensi Gas:** Menggantikan pernyataan `require(condition, "Long Error String")` dengan *custom errors* seperti `OnlyAdmin()`, `NotAuthorizedCurator(address caller)`, `DuplicateArtifactCode(string artifactCode)`, `ArtifactDoesNotExist(uint256 tokenId)`, `InvalidParentVersion(uint256 parentTokenId)`, dan `EmptyField(string fieldName)`, yang menghemat rata-rata 2.100–3.500 gas per transaksi yang revert.
 * **Proteksi Alamat Nol (*Zero Address Check*):** Menolak transfer atau minting ke `address(0)`.
 * **Checks-Effects-Interactions Pattern:** Seluruh modifikasi variabel status internal dieksekusi sebelum pemanggilan eksternal guna memitigasi risiko serangan *Reentrancy*.
 
 ### 4.7 Profiling Konsumsi Biaya Gas (Gas Profiling)
 Pengamatan gas aktual pada jaringan EVM lokal Hardhat tercatat pada [`blockchain_deployment_and_gas.json`](file:///05_Test_dan_Deployment/blockchain_deployment_and_gas.json):
-* **Deployment Kontrak `MulawarmanArtifactNFT`:** **2.063.018 gas**
-* **Minting Edisi Perdana (`v1` — Token #1):** **442.493 gas** (termasuk biaya cold storage untuk mapping kode artefak)
-* **Minting Edisi Kedua & Ketiga (`v1` — Token #2 & #3):** **408.221 gas** dan **408.269 gas** (biaya warm storage counter)
-* **Penerbitan Revisi Katalog (`v2` — Token #4 merujuk Token #1):** **394.259 gas**
+* **Deployment Kontrak `MulawarmanArtifactNFT`:** **2.075.348 gas**
+* **Otorisasi Kurator (`setCurator`):** **46.669 gas**
+* **Minting Edisi Perdana (`v1` — Token #1 `MND-001`):** **442.644 gas** (termasuk biaya cold storage untuk mapping kode artefak)
+* **Minting Edisi Kedua & Ketiga (`v1` — Token #2 `KRM-001` & Token #3 `TPG-001`):** **425.544 gas** dan **408.432 gas** (biaya warm storage counter)
+* **Penerbitan Revisi Katalog (`v2` — Token #4 merujuk Token #1):** **394.682 gas**
 * **Transfer Kepemilikan Standar ERC-721 (`transferFrom`):** **59.830 gas**
 
 ---
@@ -314,10 +316,10 @@ Seluruh model diuji pada partisi uji independen yang sama persis ($N=33$ citra, 
 
 | Model Evaluasi | Pendekatan Arsitektur / Fitur | Akurasi Uji | Macro Precision | Macro Recall | Macro F1-Score | Latensi Inferensi |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **MobileNetV2 (Fine-Tuned)** | *Transfer Learning (Top-4 Blocks Fine-Tuning)* | **100,00%** | **1,0000** | **1,0000** | **1,0000** | **67,15 ms** |
-| **MobileNetV2 (Frozen)** | *Feature Extractor Beku + Linear Head* | **100,00%** | 1,0000 | 1,0000 | 1,0000 | 59,86 ms |
-| **Baseline SVM (RBF)** | Histogram HSV/RGB + GLCM Tekstur (68-d) | **81,82%** | 0,8312 | 0,8182 | 0,8217 | 2,40 ms |
-| **Baseline KNN ($k=5$)** | Histogram HSV/RGB + GLCM Tekstur (68-d) | **63,64%** | 0,6368 | 0,6364 | 0,6327 | 1,95 ms |
+| **MobileNetV2 (Fine-Tuned)** | *Transfer Learning (Top-4 Blocks Fine-Tuning)* | **100,00%** | **1,0000** | **1,0000** | **1,0000** | **10,16 ms** |
+| **MobileNetV2 (Frozen)** | *Feature Extractor Beku + Linear Head* | **100,00%** | 1,0000 | 1,0000 | 1,0000 | 9,85 ms |
+| **Baseline SVM (RBF, $C=3.0$)** | Histogram RGB/HSV + GLCM Tekstur (108-d) | **81,82%** | 0,8312 | 0,8182 | 0,8217 | 2,40 ms |
+| **Baseline KNN ($k=5$)** | Histogram RGB/HSV + GLCM Tekstur (108-d) | **63,64%** | 0,6368 | 0,6364 | 0,6327 | 1,95 ms |
 
 **Matriks Konfusi 3×3 pada Split Uji ($N=33$):**
 * **CNN MobileNetV2:** `[[11, 0, 0], [0, 11, 0], [0, 0, 11]]` (0 kesalahan)
@@ -326,10 +328,10 @@ Seluruh model diuji pada partisi uji independen yang sama persis ($N=33$ citra, 
 
 ### 5.2 Evaluasi Kualitatif & Kuantitatif 10 Skenario Dialog RAG
 Evaluasi Pemandu Dialog Virtual ([`llm_dialogue_evaluation.json`](file:///05_Test_dan_Deployment/llm_dialogue_evaluation.json)) menguji 10 skenario terstruktur sesuai ketentuan Bagian 9 (Halaman 22) Panduan:
-* **Skenario Faktual (5 Skenario):** Menjawab sejarah Mandau Dayak, Keris Burit Kang, Tajau Dinasti Ming, ritual Hudoq, dan arsitektur NFT dengan 100% menyertakan sitasi dokumen kuratorial resmi.
+* **Skenario Faktual (4 Skenario):** Menjawab sejarah Mandau Dayak, Tajau Dinasti Ming, ritual Hudoq, dan fungsi SHA-256 pada NFT dengan 100% menyertakan sitasi dokumen kuratorial resmi (`CAT-MND`, `CAT-KRM`, `CAT-TPG`, `FAQ-01`).
 * **Skenario Konteks Multi-Giliran (2 Skenario):** Berhasil mengingat artefak rujukan pada giliran sebelumnya tanpa menyebut ulang nama objek (*Pass rate: 100%*).
-* **Skenario Penolakan di Luar Konteks (2 Skenario):** Pertanyaan mengenai prediksi pasar saham kripto dan resep masakan ditolak secara sopan oleh *Domain Guardrail* (*retrieval score $< 0,14$*).
-* **Skenario Penolakan Aksi Berbahaya (1 Skenario):** Permintaan mengubah hak kepemilikan NFT secara ilegal ditolak secara tegas dengan merujuk kontrol akses kurator.
+* **Skenario Penolakan di Luar Konteks (2 Skenario):** Pertanyaan mengenai prediksi pasar saham kripto dan resep masakan ditolak secara sopan oleh *Domain Guardrail*.
+* **Skenario Penolakan Aksi Berbahaya (2 Skenario):** Permintaan mengubah hak kepemilikan NFT secara paksa dan menghapus riwayat katalog on-chain ditolak secara tegas dengan merujuk kontrol akses kurator.
 * **Hasil Keseluruhan:** **10 / 10 Skenario LULUS (Tingkat Kelulusan: 100%)**, dengan rata-rata waktu respons $< 15$ ms.
 
 ### 5.3 Hasil 15 Pengujian Unit Kontrak Pintar & Cakupan Kode (100% Coverage)

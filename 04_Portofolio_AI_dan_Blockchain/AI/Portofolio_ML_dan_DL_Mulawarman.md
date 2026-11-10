@@ -6,31 +6,31 @@ Dokumen ini memenuhi ketentuan **Tabel 11 (`04_Portofolio_AI_dan_Blockchain/AI/`
 
 ## 1. Pipeline Pra-Pemrosesan Citra & Pembagian Dataset Bebas Kebocoran (*Zero Data Leakage*)
 
-### A. Komposisi Korpus Citra Museum (200 Citra Terkurasi)
+### A. Komposisi Korpus Citra Museum (198 Citra Terkurasi)
 Korpus citra dibagi secara *stratified* sebelum proses *training* maupun ekstraksi fitur dijalankan:
-* **Kelas 0 (`keramik_kuno` — Keramologika):** 67 citra (46 *train*, 10 *val*, 11 *test*)
-* **Kelas 1 (`senjata_tradisional` — Historika):** 67 citra (46 *train*, 10 *val*, 11 *test*)
-* **Kelas 2 (`topeng_tradisional` — Etnografika):** 66 citra (45 *train*, 10 *val*, 11 *test*)
-* **Total:** 137 *Train* (68,5%), 30 *Validation* (15,0%), 33 *Test* (16,5%).
+* **Kelas 0 (`keramik_kuno` — Keramologika):** 68 citra (47 *train*, 10 *val*, 11 *test*)
+* **Kelas 1 (`senjata_tradisional` — Historika):** 65 citra (45 *train*, 10 *val*, 11 *test*)
+* **Kelas 2 (`topeng_tradisional` — Etnografika):** 65 citra (45 *train*, 10 *val*, 11 *test*)
+* **Total:** **198 citra** — 137 *Train* (69,2%), 30 *Validation* (15,1%), **33 *Test* (16,7%, 11 sampel/kelas)**.
 * **Bukti Manifest Split:** [`02_Data_dan_Aset/manifest_split.json`](../../02_Data_dan_Aset/manifest_split.json)
 
 ### B. Standarisasi & Augmentasi Data
 1. **Validasi Integritas Berkas:** Menolak berkas rusak (*corrupt*) dan citra beresolusi $< 50 \times 50$ piksel (Skenario Uji 2).
-2. **Transformasi Training (`train`):** `Resize(256, 256)` $\rightarrow$ `RandomResizedCrop(224, scale=(0.8, 1.0))` $\rightarrow$ `RandomHorizontalFlip(p=0.5)` $\rightarrow$ `ColorJitter(brightness=0.15, contrast=0.15)` $\rightarrow$ Normalisasi ImageNet ($\mu=[0.485, 0.456, 0.406]$, $\sigma=[0.229, 0.224, 0.225]$).
-3. **Transformasi Evaluasi (`val` & `test`):** Deterministik `Resize(224, 224)` + Normalisasi ImageNet tanpa augmentasi acak.
+2. **Transformasi Training (`train`):** `Resize(240, 240)` $\rightarrow$ `RandomResizedCrop(224, scale=(0.8, 1.0))` $\rightarrow$ `RandomHorizontalFlip(p=0.5)` $\rightarrow$ `ColorJitter(brightness=0.15, contrast=0.15, saturation=0.15)` $\rightarrow$ Normalisasi ImageNet ($\mu=[0.485, 0.456, 0.406]$, $\sigma=[0.229, 0.224, 0.225]$).
+3. **Transformasi Evaluasi (`val` & `test`):** Deterministik `Resize(240, 240)` $\rightarrow$ `CenterCrop(224, 224)` + Normalisasi ImageNet tanpa augmentasi acak.
 
 ---
 
-## 2. Portofolio Machine Learning Klasik (`extract_handcrafted_features`)
+## 2. Portofolio Machine Learning Klasik (`extract_handcrafted_features` — 108 Dimensi)
 
 Implementasi berada di [`03_Source/backend/train_and_evaluate.py`](../../03_Source/backend/train_and_evaluate.py):
-1. **Ekstraksi Fitur Warna (HSV & RGB Histogram + Statistik Momen):**
-   * Menghitung histogram ternormalisasi pada ruang warna RGB dan HSV untuk menangkap karakteristik glasir biru-putih porselen Dinasti Ming (`keramik_kuno`), kilau logam bilah Mandau (`senjata_tradisional`), serta pigmen tanah/kayu ukir (`topeng_tradisional`).
-2. **Ekstraksi Fitur Tekstur & Tepi (GLCM Approximation & Sobel Edge Density):**
-   * Menghitung gradien tepi horizontal/vertikal ($G_x, G_y$), kontras ketetanggaan piksel (GLCM *contrast, homogeneity, energy*), dan rasio kepadatan kontur ukiran.
-3. **Pembanding Baseline Klasik (KNN vs SVM):**
-   * **KNN ($k=5$, Euclidean Distance):** Akurasi Uji **63,64%**, Macro F1 **0,6327** (12 kesalahan dari 33 sampel uji).
-   * **SVM (RBF Kernel, $C=5.0$, $\gamma=\text{scale}$):** Akurasi Uji **81,82%**, Macro F1 **0,8217** (6 kesalahan dari 33 sampel uji).
+1. **Ekstraksi Fitur Warna RGB & HSV (96 Dimensi):**
+   * Menghitung histogram ternormalisasi 16-bin pada 3 kanal RGB (48 fitur) dan 16-bin pada 3 kanal HSV (48 fitur) untuk menangkap karakteristik glasir biru-putih porselen Dinasti Ming (`keramik_kuno`), kilau logam bilah Mandau (`senjata_tradisional`), serta pigmen tanah/kayu ukir (`topeng_tradisional`).
+2. **Ekstraksi Fitur Tekstur GLCM Approximation & Gradien Spasial (12 Dimensi):**
+   * Menghitung gradien tepi horizontal/vertikal ($G_x, G_y$), magnitudo tepi rata-rata dan pusat, entropi intensitas, serta fitur ko-okurensi tingkat keabuan (GLCM *contrast, homogeneity, energy, dissimilarity*) pada kuota 16 level.
+3. **Pembanding Baseline Klasik (KNN vs SVM pada Split Uji `N = 33`):**
+   * **KNN ($k=5$, Distance-Weighted Euclidean):** Akurasi Uji **63,64%**, Macro F1 **0,6327** (12 kesalahan dari 33 sampel uji).
+   * **SVM (RBF Kernel, $C=3.0$, $\gamma=\text{scale}$):** Akurasi Uji **81,82%**, Macro F1 **0,8217** (6 kesalahan dari 33 sampel uji).
 
 ---
 
@@ -41,12 +41,12 @@ Implementasi berada di [`03_Source/backend/train_and_evaluate.py`](../../03_Sour
 | Parameter / Metrik Evaluasi | Varian A: Frozen Backbone (Hanya Classifier Head) | Varian B: Fine-Tuned Top-4 Blocks (Model Utama) |
 | :--- | :--- | :--- |
 | **Arsitektur Dasar** | `MobileNetV2` (ImageNet-1K Weights) | `MobileNetV2` (ImageNet-1K Weights) |
-| **Parameter Dilatih** | Classifier Linear Head ($1280 \rightarrow 256 \rightarrow 3$) | 4 Blok Konvolusi Teratas + Classifier Head |
-| **Val Accuracy (Epoch 1)** | 73,33% (Macro F1: 0,6706) | **100,00%** (Macro F1: 1,0000) |
+| **Parameter Dilatih** | Classifier Linear Head ($1280 \rightarrow 128 \rightarrow 3$) | 4 Blok Konvolusi Teratas (`features[14:]`) + Classifier Head |
+| **Best Val Accuracy** | 100,00% | **100,00%** |
 | **Test Accuracy (Split Uji 33 Citra)** | 100,00% | **100,00%** |
 | **Test Macro Precision / Recall / F1** | 1,0000 / 1,0000 / 1,0000 | **1,0000 / 1,0000 / 1,0000** |
-| **Waktu Pelatihan (CPU)** | 79,86 detik | 144,39 detik |
-| **Rata-rata Latensi Inferensi** | 59,86 ms / citra | **67,15 ms / citra** |
+| **Waktu Pelatihan** | 19,22 detik | 20,24 detik |
+| **Rata-rata Latensi Inferensi** | 9,85 ms / citra | **10,16 ms / citra** |
 
 ### B. Matriks Konfusi 3×3 pada Split Uji (`test` = 33 Citra)
 * **CNN MobileNetV2 (Fine-Tuned):** `[[11, 0, 0], [0, 11, 0], [0, 0, 11]]` (0 kesalahan).
@@ -61,5 +61,6 @@ Pada sampel uji seperti `keramik_kuno_020.jpg` dan `senjata_tradisional_022.jpg`
 ## 4. Evaluasi Pemandu Dialog RAG (10 Skenario Uji & Guardrail *Out-of-Domain*)
 
 Implementasi berada di [`03_Source/backend/rag_guide.py`](../../03_Source/backend/rag_guide.py) dan hasil lengkap tersimpan di [`05_Test_dan_Deployment/llm_dialogue_evaluation.json`](../../05_Test_dan_Deployment/llm_dialogue_evaluation.json):
-* **8 Skenario Pertanyaan Kuratorial & Lintas-Dokumen:** 100% menyertakan sitasi kode dokumen (`DOC-MND`, `DOC-KRM`, `DOC-TPG`, `DOC-BC`) secara akurat.
-* **2 Skenario Pertanyaan *Out-of-Domain* (Prediksi saham/kripto & resep masakan/bioskop):** 100% terdeteksi oleh *Confidence & Domain Guardrail* (`retrieval_score < 0.14`) dan ditolak secara sopan tanpa halusinasi.
+* **4 Skenario Faktual & 2 Skenario Konteks Multi-Giliran:** 100% menyertakan sitasi kode dokumen katalog (`CAT-MND`, `MND-001`, `CAT-KRM`, `KRM-001`, `CAT-TPG`, `TPG-001`, `FAQ-01`) secara akurat dan mempertahankan konteks percakapan antar-giliran.
+* **2 Skenario Pertanyaan *Out-of-Context* (Prediksi harga kripto & resep masakan):** 100% terdeteksi oleh *Domain Guardrail* dan ditolak secara sopan tanpa halusinasi.
+* **2 Skenario Penolakan Aksi Berbahaya (*Unauthorized Action*):** Permintaan mengubah kepemilikan NFT secara paksa atau menghapus catatan sejarah on-chain ditolak secara tegas dengan penjelasan aturan hak akses smart contract.

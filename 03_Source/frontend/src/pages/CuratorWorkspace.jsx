@@ -113,6 +113,7 @@ export function CuratorWorkspace({
   const [minting, setMinting] = useState(false)
   const [mintReceipt, setMintReceipt] = useState(null)
   const [mintError, setMintError] = useState(null)
+  const [manualCuratorOverride, setManualCuratorOverride] = useState(false)
 
   // Tab 3: Versioning State (v1 -> v2)
   const [parentTokenId, setParentTokenId] = useState(2)
@@ -130,6 +131,9 @@ export function CuratorWorkspace({
     predictionResult &&
       predictionResult.is_valid_museum_object &&
       (predictionResult.confidence ?? 0) >= confidenceThreshold
+  )
+  const canProceedToCuratorialReview = Boolean(
+    predictionResult && (isConfidenceGatePassed || manualCuratorOverride)
   )
 
   const effectiveQuery = (activitySearch || globalSearch).trim().toLowerCase()
@@ -201,6 +205,7 @@ export function CuratorWorkspace({
     setMintError(null)
     setPinnedBundle(null)
     setMintReceipt(null)
+    setManualCuratorOverride(false)
     setWizardStep(1)
     setProcessStage(2)
     try {
@@ -246,8 +251,8 @@ export function CuratorWorkspace({
 
   // Step 3 Pinning
   const handlePinBundle = async () => {
-    if (!isConfidenceGatePassed) {
-      setMintError('Publikasi ditolak: Confidence harus minimal 65% dan objek harus lolos validasi OOD museum.')
+    if (!canProceedToCuratorialReview) {
+      setMintError('Publikasi ditolak: Confidence di bawah 65% dan koreksi manual kurator belum diaktifkan.')
       return
     }
     setPinning(true)
@@ -261,6 +266,7 @@ export function CuratorWorkspace({
         metadata_version: 1,
         parent_token_id: 0,
         image_base64: predictionResult.image_base64,
+        allow_low_confidence_override: manualCuratorOverride,
       })
       setPinnedBundle(bundle)
       setProcessStage(3)
@@ -273,8 +279,8 @@ export function CuratorWorkspace({
 
   // Step 3 Minting
   const handleMintConfirmed = async () => {
-    if (!pinnedBundle || !isConfidenceGatePassed) {
-      setMintError('Minting ditolak: Objek belum lolos Confidence Gate (>= 65%) atau IPFS belum terdaftar.')
+    if (!pinnedBundle || !canProceedToCuratorialReview) {
+      setMintError('Minting ditolak: Objek belum lolos Confidence Gate / koreksi kurator atau IPFS belum terdaftar.')
       return
     }
     setMinting(true)
@@ -610,7 +616,7 @@ export function CuratorWorkspace({
               { step: 2, title: 'Step 2: Review Kuratorial' },
               { step: 3, title: 'Step 3: Pin IPFS & Minting NFT' },
             ].map((s) => {
-              const isLocked = s.step > 1 && !isConfidenceGatePassed
+              const isLocked = s.step > 1 && !canProceedToCuratorialReview
               return (
                 <button
                   key={s.step}
@@ -619,7 +625,7 @@ export function CuratorWorkspace({
                   onClick={() => !isLocked && setWizardStep(s.step)}
                   title={
                     isLocked
-                      ? 'Terkunci: Harap unggah citra artefak valid (Confidence >= 65%) terlebih dahulu'
+                      ? 'Terkunci: Harap unggah citra artefak valid (Confidence >= 65%) atau aktifkan koreksi manual kurator terlebih dahulu'
                       : ''
                   }
                   className={cn(
@@ -866,26 +872,38 @@ export function CuratorWorkspace({
                     )}
 
                     {!isConfidenceGatePassed && (
-                      <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2.5">
-                        <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                        <div>
-                          <strong>Publikasi ke Katalog Diblokir:</strong> Confidence di bawah ambang batas{' '}
-                          <strong>{Math.round(confidenceThreshold * 100)}%</strong> atau bentuk visual tidak memenuhi
-                          syarat koleksi Museum Mulawarman. Unggah foto artefak museum yang valid untuk lanjut ke Step 2.
+                      <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 text-xs space-y-2.5">
+                        <div className="flex items-start gap-2.5">
+                          <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                          <div>
+                            <strong>Auto-Publish Ditahan (Confidence Gate &lt; {Math.round(confidenceThreshold * 100)}%):</strong>{' '}
+                            Prediksi otomatis berada di bawah ambang batas atau terdeteksi sebagai citra ambigu/OOD. Sesuai Skenario 4 (Human-in-the-Loop), Kurator dapat membatalkan unggahan atau mengaktifkan koreksi manual untuk menetapkan kategori di Step 2.
+                          </div>
                         </div>
+                        <label className="flex items-center gap-2 pt-1 cursor-pointer select-none font-semibold text-amber-900 dark:text-amber-200">
+                          <input
+                            type="checkbox"
+                            checked={manualCuratorOverride}
+                            onChange={(e) => setManualCuratorOverride(e.target.checked)}
+                            className="rounded border-rose-300 dark:border-rose-700 text-indigo-600 focus:ring-indigo-500"
+                          />
+                          <span>Aktifkan Koreksi Manual Kurator (Human-in-the-Loop Override) untuk lanjut ke Step 2</span>
+                        </label>
                       </div>
                     )}
 
                     <div className="pt-1 flex justify-end">
                       <Button
-                        variant={isConfidenceGatePassed ? 'default' : 'outline'}
+                        variant={canProceedToCuratorialReview ? 'default' : 'outline'}
                         size="sm"
-                        disabled={!isConfidenceGatePassed}
-                        onClick={() => isConfidenceGatePassed && setWizardStep(2)}
+                        disabled={!canProceedToCuratorialReview}
+                        onClick={() => canProceedToCuratorialReview && setWizardStep(2)}
                       >
                         <span>
                           {isConfidenceGatePassed
                             ? 'Lanjut ke Step 2: Review Kuratorial'
+                            : manualCuratorOverride
+                            ? 'Lanjut ke Step 2 (Koreksi Manual Kurator)'
                             : `Publikasi Diblokir (Confidence < ${Math.round(confidenceThreshold * 100)}%)`}
                         </span>
                         <ChevronRight className="w-3.5 h-3.5" />
@@ -1048,9 +1066,9 @@ export function CuratorWorkspace({
                 <Button
                   variant="default"
                   size="sm"
-                  disabled={!isConfidenceGatePassed || isDuplicateCode || !draftForm.artifact_code.trim()}
+                  disabled={!canProceedToCuratorialReview || isDuplicateCode || !draftForm.artifact_code.trim()}
                   onClick={() => {
-                    if (!isConfidenceGatePassed || isDuplicateCode) return
+                    if (!canProceedToCuratorialReview || isDuplicateCode) return
                     setWizardStep(3)
                   }}
                 >
@@ -1087,7 +1105,7 @@ export function CuratorWorkspace({
                     variant="outline"
                     size="sm"
                     className="w-full"
-                    disabled={pinning || !isConfidenceGatePassed}
+                    disabled={pinning || !canProceedToCuratorialReview}
                     onClick={handlePinBundle}
                   >
                     <Database className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -1102,7 +1120,7 @@ export function CuratorWorkspace({
                     variant="default"
                     size="sm"
                     className="w-full"
-                    disabled={!pinnedBundle || !isConfidenceGatePassed || minting}
+                    disabled={!pinnedBundle || !canProceedToCuratorialReview || minting}
                     onClick={handleMintConfirmed}
                   >
                     <Wallet className="w-3.5 h-3.5" />

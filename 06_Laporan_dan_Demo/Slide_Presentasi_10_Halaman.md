@@ -6,9 +6,9 @@ Dokumen ini memenuhi ketentuan **Tabel 11 (`06_Laporan_dan_Demo/`)** dan **Bagia
 
 ## Struktur 10 Slide Presentasi Sidang Proyek Terpadu
 
-### Slide 1 — Judul & Identitas Proyek (Tema P2: Museum Digital Terpadu)
+### Slide 1 — Judul & Identitas Kelompok (Tema P2: Museum Digital Terpadu)
 * **Judul Sistem:** **MulawarmanHeritage** — Sistem Terpadu Katalogisasi Visi AI (MobileNetV2 + SVM), Pemandu Dialog RAG, dan Sertifikasi Koleksi NFT ERC-721.
-* **Integrasi 3 Mata Kuliah:** Machine Learning, Deep Learning, dan Teknologi Blockchain.
+* **Tim Pengembang:** Muhammad Akbar (*Lead AI*), Muhammad Arifin (*Lead Blockchain*), Nugrah Wihcasobo (*Lead Integrasi & Pengujian*), Amdy Nurdianyah (*Lead Dokumentasi, Data, & UX*).
 
 ### Slide 2 — Latar Belakang Masalah & Urgensi Museum Digital
 * **Masalah Nyata:** Katalogisasi artefak budaya manual memakan waktu lama, pengunjung kesulitan mengakses narasi sejarah yang terverifikasi, dan arsip digital rentan terhadap manipulasi berkas atau klaim kepemilikan palsu.
@@ -18,33 +18,33 @@ Dokumen ini memenuhi ketentuan **Tabel 11 (`06_Laporan_dan_Demo/`)** dan **Bagia
 * **3 Aktor Utama:**
   1. **Pengunjung / Kolektor (`VisitorWorkspace`):** Eksplorasi galeri, tanya-jawab RAG, kepemilikan/transfer NFT, verifikasi hash publik.
   2. **Kurator Resmi (`CuratorWorkspace`):** Bento Overview, 3-Step AI Cataloging & Minting Studio, revisi versi katalog (`v1 -> v2`).
-  3. **Admin Museum (`AdminWorkspace`):** Otorisasi wallet kurator (`setCuratorAuthorization`), pemisahan jaringan `Local 31337` vs `Sepolia 11155111`, laboratorium evaluasi AI & gas.
+  3. **Admin Museum (`AdminWorkspace`):** Otorisasi wallet kurator (`setCurator`), pemisahan jaringan `Local 31337` vs `Sepolia 11155111`, laboratorium evaluasi AI & gas.
 
-### Slide 4 — Pipeline Data & Komparasi Machine Learning Klasik (HSV/GLCM + KNN/SVM)
-* **Dataset:** 200 citra terkurasi dalam 3 kelas (`keramik_kuno`, `senjata_tradisional`, `topeng_tradisional`), dibagi ketat menjadi 137 *Train*, 30 *Val*, dan 33 *Test* tanpa kebocoran data.
-* **Ekstraksi Fitur Klasik:** Histogram warna RGB/HSV + fitur tekstur GLCM & kepadatan tepi Sobel.
-* **Hasil Baseline:** KNN ($k=5$) meraih akurasi **63,64%** (Macro F1: 0,6327); SVM (RBF Kernel) meraih akurasi **81,82%** (Macro F1: 0,8217).
+### Slide 4 — Pipeline Data & Komparasi Machine Learning Klasik (RGB/HSV + GLCM 108-d)
+* **Dataset:** **198 citra terkurasi** dalam 3 kelas (`keramik_kuno`: 68, `senjata_tradisional`: 65, `topeng_tradisional`: 65), dibagi ketat menjadi 137 *Train*, 30 *Val*, dan 33 *Test* (11/kelas) tanpa kebocoran data.
+* **Ekstraksi Fitur Klasik (108 Dimensi):** Histogram warna RGB/HSV (96-d) + fitur tekstur GLCM & gradien spasial (12-d).
+* **Hasil Baseline:** KNN ($k=5$) meraih akurasi **63,64%** (Macro F1: 0,6327); SVM (RBF Kernel, $C=3.0$) meraih akurasi **81,82%** (Macro F1: 0,8217).
 
 ### Slide 5 — Deep Learning Transfer Learning (MobileNetV2) & Eksperimen Terkontrol
 * **Eksperimen Terkontrol:** Membandingkan *Frozen Backbone* vs *Fine-Tuned Top-4 Inverted Residual Blocks*.
-* **Hasil:** *Fine-Tuning* meningkatkan kecepatan konvergensi (Val Accuracy Epoch 1 mencapai **100%** dibanding **73,33%** pada *Frozen*) dan mencapai **100% Test Accuracy (33/33)** dengan latensi rata-rata **67,15 ms/citra**.
-* **Confidence Gate:** Citra anomali / *Out-of-Domain* ($<65\%$) ditahan otomatis dan wajib melalui intervensi kurator.
+* **Hasil:** *Fine-Tuning* mencapai **100% Test Accuracy (33/33)** dan Macro-F1 **1,0000** dengan latensi rata-rata **10,16 ms/citra**.
+* **Confidence Gate & Human-in-the-Loop:** Citra anomali / *Out-of-Domain* ($<65\%$) ditahan otomatis dan memerlukan koreksi manual kurator (*Human-in-the-Loop Override*) sebelum dipin ke IPFS.
 
 ### Slide 6 — Pemandu Dialog Virtual Berbasis RAG & Guardrail Anti-Halusinasi
-* **Arsitektur RAG:** Indeks pengetahuan kuratorial (21 dokumen sejarah Kalimantan Timur & Nusantara) dengan pencocokan vektor TF-IDF + Cosine Similarity.
+* **Arsitektur RAG:** Indeks pengetahuan kuratorial Kalimantan Timur & Nusantara (`catalog_facts.json`) dengan pencocokan vektor TF-IDF + Cosine Similarity dan memori percakapan 5 giliran.
 * **Sinkronisasi Dinamis:** Setiap edisi artefak baru yang di-mint ke blockchain otomatis terdaftar ke indeks pengetahuan RAG.
-* **Evaluasi 10 Skenario:** 10/10 skenario lulus (8 pertanyaan kuratorial menyertakan sitasi dokumen eksplisit, 2 pertanyaan *out-of-domain* ditolak secara aman).
+* **Evaluasi 10 Skenario:** 10/10 skenario lulus (**4 faktual, 2 multi-giliran, 2 out-of-context, 2 penolakan aksi berbahaya**).
 
 ### Slide 7 — Desain Smart Contract ERC-721, Penyimpanan IPFS & Silsilah Versi (`v1 -> v2`)
-* **Efisiensi On-Chain vs Off-Chain:** Berkas citra dan JSON disimpan di IPFS (`mediaCid`, `metadataCid`); kontrak pintar hanya menyimpan URI dan `bytes32 contentHash` (`SHA-256`).
+* **Efisiensi On-Chain vs Off-Chain:** Berkas citra dan JSON disimpan di IPFS (`media_cid`, `inference_cid`, `metadata_cid`); kontrak pintar hanya menyimpan `metadataURI` dan `contentHash` (`SHA-256`).
 * **Immutability & Versioning:** Metadata versi 1 tidak dapat ditimpa. Pembaruan katalog menggunakan `publishNewCatalogVersion` yang mencetak token `v2` dengan rujukan `parentTokenId`.
 
 ### Slide 8 — Hasil Pengujian 6 Skenario Integrasi Lintas Mata Kuliah & Observasi Gas
-* **6 Skenario Integrasi (`INT-01` s/d `INT-06`):** Seluruh skenario normal, input rusak/OOD, penolakan akses ilegal non-kurator (`UnauthorizedCurator`), deteksi manipulasi 1-byte off-chain, ketahanan layanan 503, dan revisi `v1 -> v2` lulus 100%.
-* **Biaya Gas Aktual:** Minting edisi perdana $\approx 408\text{k}-442\text{k}$ gas; revisi katalog `v2` $\approx 394\text{k}$ gas; transfer kepemilikan ERC-721 hanya **59.830 gas**.
+* **6 Skenario Integrasi (`INT-01` s/d `INT-06`):** Seluruh skenario normal, input rusak/OOD, ketahanan layanan 503, koreksi manual kurator, penolakan akses ilegal non-kurator (`NotAuthorizedCurator`), dan deteksi manipulasi 1-byte off-chain lulus 100%.
+* **Biaya Gas Aktual:** Deploy kontrak **2.075.348 gas**; minting edisi perdana **408.432 – 442.644 gas**; revisi katalog `v2` **394.682 gas**; transfer kepemilikan ERC-721 **59.830 gas**.
 
-### Slide 9 — Desain UI/UX Modern (Gaya Finexy/Fingoals) & Hasil Usability Testing
-* **Standar UI Bagian 8C:** Mengimplementasikan `ProcessStatusStepper` 4-tahap (*Menunggu Input*, *Diproses AI*, *Menunggu Tanda Tangan Wallet*, *Terkonfirmasi On-Chain*), komponen modular `shadcn/ui`, dan micro-animation GSAP.
+### Slide 9 — Desain UI/UX Modern & Hasil Usability Testing
+* **Standar UI Bagian 8C:** Mengimplementasikan `ProcessStatusStepper` 4-tahap (*Menunggu Input*, *Diproses AI*, *Menunggu Tanda Tangan Wallet*, *Terkonfirmasi On-Chain*) dan pemisahan ruang kerja 3 aktor.
 * **Usability Testing (3 Pengguna):** 100% tingkat penyelesaian tugas dengan rata-rata skor kepuasan **94,1 / 100**.
 
 ### Slide 10 — Kesimpulan, Keterbatasan & Pengembangan Lanjutan
@@ -56,7 +56,7 @@ Dokumen ini memenuhi ketentuan **Tabel 11 (`06_Laporan_dan_Demo/`)** dan **Bagia
 ## Naskah Alur Demo Video (Durasi 5–7 Menit)
 
 * **Menit 00:00 – 01:00 (Pembukaan & Login Portal Multi-Role):** Tampilkan `LoginPortal`, jelaskan pemisahan 3 aktor (Pengunjung, Kurator, Admin) serta indikator jaringan `Local Hardhat 31337` vs `Sepolia Testnet 11155111`.
-* **Menit 01:00 – 02:45 (Demo Kurator — Bento Overview & 3-Step AI Cataloging Wizard):** Masuk ke `CuratorWorkspace`, tunjukkan Bento Overview bergaya Finexy, lalu buka tab **3-Step AI & Mint Studio**. Uji sampel *Mandau Dayak* (lihat prediksi CNN vs SVM), uji sampel *Citra Anomali OOD* (lihat peringatan *Confidence Gate*), tinjau form kurasi di Step 2, lalu lakukan **Pin ke IPFS** dan **Mint NFT** di Step 3.
+* **Menit 01:00 – 02:45 (Demo Kurator — Overview & 3-Step AI Cataloging Wizard):** Masuk ke `CuratorWorkspace`, buka tab **3-Step AI & Mint Studio**. Uji sampel *Mandau Pusaka* (lihat prediksi CNN vs SVM), uji sampel *Citra Anomali OOD* (lihat peringatan *Confidence Gate* & opsi *Human-in-the-Loop Override*), tinjau form kurasi di Step 2, lalu lakukan **Pin ke IPFS** dan **Mint NFT** di Step 3.
 * **Menit 02:45 – 03:45 (Demo Revisi Versi Katalog `v1 -> v2`):** Buka tab **Revisi Versi (v1 -> v2)**, pilih Token #1, tambahkan catatan revisi, dan terbitkan versi baru tanpa menimpa sejarah Token #1.
-* **Menit 03:45 – 05:15 (Demo Pengunjung — Galeri, AI Docent RAG, Transfer NFT & Verifikasi Hash):** Beralih cepat ke `VisitorWorkspace`. Buka detail silsilah artefak, ajukan pertanyaan sejarah & pertanyaan *out-of-domain* ke **AI Museum Docent**, lakukan transfer NFT (`transferFrom`), lalu buktikan deteksi manipulasi 1-byte dan penolakan akses ilegal non-kurator di tab **Verifikasi Hash & Keamanan**.
-* **Menit 05:15 – 06:30 (Demo Admin — Otorisasi Kurator, Confusion Matrix 3×3 & Audit 6 Skenario):** Beralih ke `AdminWorkspace`, tunjukkan otorisasi wallet kurator, heatmap **Confusion Matrix 3×3** (CNN vs SVM vs KNN), dan jalankan verifikasi **6 Skenario Integrasi & Tabel Gas**.
+* **Menit 03:45 – 05:15 (Demo Pengunjung — Galeri, AI Docent RAG, Transfer NFT & Verifikasi Hash):** Beralih cepat ke `VisitorWorkspace`. Buka detail silsilah artefak, ajukan pertanyaan sejarah & pertanyaan *out-of-domain* ke **AI Museum Docent**, lakukan transfer NFT (`transferFrom`), lalu buktikan deteksi manipulasi 1-byte dan penolakan akses ilegal non-kurator (`NotAuthorizedCurator`) di tab **Verifikasi Hash & Keamanan**.
+* **Menit 05:15 – 06:30 (Demo Admin — Otorisasi Kurator, Confusion Matrix 3×3 & Audit 6 Skenario):** Beralih ke `AdminWorkspace`, tunjukkan otorisasi wallet kurator (`setCurator`), heatmap **Confusion Matrix 3×3** (CNN vs SVM vs KNN), dan jalankan verifikasi **6 Skenario Integrasi & Tabel Gas**.

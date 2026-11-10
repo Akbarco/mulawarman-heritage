@@ -22,10 +22,19 @@
 
 ---
 
+## Tim Pengembang (Kelompok Tema P2)
+
+1. **Muhammad Akbar** — *Lead AI (Machine Learning, Deep Learning, & RAG)*
+2. **Muhammad Arifin** — *Lead Blockchain (Smart Contract ERC-721, Kriptografi & IPFS)*
+3. **Nugrah Wihcasobo** — *Lead Integrasi & Pengujian (FastAPI, Web3 Frontend, & 6 Skenario Integrasi)*
+4. **Amdy Nurdianyah** — *Lead Dokumentasi, Data, & UX (Kurasi Dataset, Usability Testing, & Laporan)*
+
+---
+
 ## Struktur Direktori Paket Pengumpulan (Sesuai Panduan Halaman 26)
 
 ```text
-d:\KULIAH\AI BC\
+mulawarman-heritage/
 ├── README.md                                      # Dokumentasi utama & panduan instalasi/eksekusi
 ├── Indeks_Bukti.md                                # Peta rujukan cepat seluruh bukti kuantitatif & kualitatif
 ├── 01_Proposal_dan_Matriks/
