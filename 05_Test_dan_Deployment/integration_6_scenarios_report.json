@@ -11,7 +11,7 @@
         "predicted_category": "senjata_tradisional",
         "confidence": 1.0,
         "content_hash": "0x536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
-        "token_uri": "ipfs://QmdXkSxbNA64Uk126iGphbsDbpaKPz2rUzzUD6tNeSPH5G",
+        "token_uri": "ipfs://QmY4QYrS2kXG5TL1MoCKCyMNdN4j5uQk1Fvv7v4arBeGun",
         "artifact_code": "KRG-E2E-001"
       },
       "passed": true
@@ -22,7 +22,7 @@
       "expected": "Sistem menolak file rusak (HTTP 400) sebelum inferensi AI dan tidak membuat transaksi blockchain",
       "actual": {
         "rejected": true,
-        "message": "HTTP 400: Berkas citra rusak atau format tidak didukung (cannot identify image file <_io.BytesIO object at 0x00000150AE492D40>). Proses inferensi dan penerbitan dibatalkan."
+        "message": "HTTP 400: Berkas citra rusak atau format tidak didukung (cannot identify image file <_io.BytesIO object at 0x000002C7E8D82E30>). Proses inferensi dan penerbitan dibatalkan."
       },
       "passed": true
     },

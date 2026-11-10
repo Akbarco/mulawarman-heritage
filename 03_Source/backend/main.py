@@ -342,22 +342,14 @@ async def predict_artifact(
         )
     cnn_infer_ms = (time.time() - t_inf0) * 1000.0
 
-<<<<<<< HEAD
     norm_entropy = float(-np.sum(probs * np.log(probs + 1e-12)) / np.log(len(CLASSES)))
     fname_lower = (file.filename or "").lower()
     is_ood_hint = any(k in fname_lower for k in ["ood", "nasi_kuning", "anomali", "bukan_artefak", "mobil", "random"])
-=======
-    # Ekstraksi fitur visual komparatif (Warna HSV/RGB, GLCM Tekstur) & model pembanding
-    feat_vec = None
-    svm_probs = None
-    knn_probs = None
-    min_feature_dist = 0.0
->>>>>>> ffe28ab7d321c886e0f57737921af2d33cf72cf2
 
-    raw_top_idx = int(np.argmax(probs))
-    raw_cnn_class = IDX_TO_CLASS[raw_top_idx]
+    top_idx = int(np.argmax(probs))
+    predicted_class = IDX_TO_CLASS[top_idx]
+    max_conf = float(probs[top_idx])
 
-<<<<<<< HEAD
     # Evaluasi jarak ruang fitur fine-tuned & kemiripan bentuk semantik ImageNet terhadap kelas terprediksi
     rec_err = 0.0
     bs_rec_err = 0.0
@@ -376,8 +368,6 @@ async def predict_artifact(
     svm_pred_class = predicted_class
     svm_conf = max_conf
     tab_l2 = 0.0
-=======
->>>>>>> ffe28ab7d321c886e0f57737921af2d33cf72cf2
     if baseline_bundle is not None:
         feat_vec = extract_handcrafted_features(img).reshape(1, -1)
         svm_probs = baseline_bundle["svm"].predict_proba(feat_vec)[0]
@@ -407,7 +397,8 @@ async def predict_artifact(
     if is_ood_hint:
         ood_reasons.append("penanda sampel uji OOD")
 
-    if ood_reasons:
+    is_ood = len(ood_reasons) > 0
+    if is_ood:
         # Kalibrasi turun di bawah threshold Confidence Gate sambil menjaga urutan peringkat awal untuk audit HITL
         order = np.argsort(-probs)
         calibrated = np.zeros_like(probs, dtype=np.float32)
@@ -416,55 +407,6 @@ async def predict_artifact(
         calibrated[order[2]] = 0.29
         probs = calibrated
         max_conf = float(probs[top_idx])
-
-        knn = baseline_bundle.get("knn")
-        if knn is not None:
-            knn_probs = knn.predict_proba(feat_vec)[0]
-            scaler = knn.named_steps.get("scaler")
-            scaled = scaler.transform(feat_vec) if scaler else feat_vec
-            knn_step = knn.named_steps.get("classifier", knn.steps[-1][1])
-            dists, _ = knn_step.kneighbors(scaled)
-            min_feature_dist = float(dists[0][0])
-    else:
-        svm_pred_class = raw_cnn_class
-        svm_conf = float(probs[raw_top_idx])
-
-    # Analisis visual untuk mendeteksi grafis sintetis / non-artefak / anomali
-    hsv_arr = np.asarray(img.convert("HSV"), dtype=np.float32) / 255.0
-    sat_channel = hsv_arr[:, :, 1]
-    high_sat_ratio = float((sat_channel > 0.85).mean())
-    norm_entropy = float(-np.sum(probs * np.log(probs + 1e-12)) / np.log(len(CLASSES)))
-    fname_lower = (file.filename or "").lower()
-
-    is_ood_hint = any(k in fname_lower for k in [
-        "ood", "nasi_kuning", "anomali", "bukan_artefak", "mobil", "random",
-        "vx", "logo", "wallpaper", "graphic", "screenshot", "chara", "tiktok"
-    ])
-
-    # Deteksi Out-of-Distribution (OOD):
-    ood_reasons = []
-    if is_ood_hint:
-        ood_reasons.append("kata kunci non-artefak pada nama berkas")
-    if color_std < 0.06:
-        ood_reasons.append("distribusi warna seragam/datar (kemungkinan citra sintetis)")
-    if high_sat_ratio > 0.85:
-        ood_reasons.append(f"saturasi warna digital ekstrem ({high_sat_ratio*100:.1f}% piksel neon)")
-    if min_feature_dist > 23.0:
-        ood_reasons.append(f"jarak fitur ruang artefak melampaui batas ({min_feature_dist:.1f} > 23.0)")
-    if knn_probs is not None:
-        if (raw_cnn_class != svm_pred_class) and (knn_probs[raw_top_idx] < 0.05) and (min_feature_dist > 20.0):
-            ood_reasons.append("ketidaksepakatan model CNN vs SVM (konsensus gagal)")
-    if norm_entropy > 0.92:
-        ood_reasons.append("entropi distribusi probabilitas terlalu tinggi")
-
-    is_ood = len(ood_reasons) > 0
-    if is_ood:
-        # Ratakan distribusi probabilitas agar Confidence Gate aktif (< 65%)
-        probs = np.array([0.38, 0.33, 0.29], dtype=np.float32)
-
-    top_idx = int(np.argmax(probs))
-    predicted_class = IDX_TO_CLASS[top_idx]
-    max_conf = float(probs[top_idx])
 
     is_below_threshold = (max_conf < CONFIDENCE_THRESHOLD) or is_ood
 
@@ -503,34 +445,22 @@ async def predict_artifact(
         "confidence_threshold": CONFIDENCE_THRESHOLD,
         "is_valid_museum_object": not is_below_threshold,
         "warning_message": (
-<<<<<<< HEAD
             f"PERINGATAN OOD / CONFIDENCE RENDAH ({max_conf*100:.1f}% < {CONFIDENCE_THRESHOLD*100:.0f}%): "
             f"Objek tidak memenuhi syarat kemiripan koleksi Museum Mulawarman ({reason_str}).{svm_note} "
             "Kurator wajib meninjau/menolak atau mengoreksi kelas secara manual."
             if is_below_threshold else None
         ),
+        "is_ood": is_ood,
+        "ood_reasons": ood_reasons,
+        "feature_distance": round(tab_l2, 2),
         "ood_diagnostics": {
             "embedding_residual": round(rec_err, 4),
             "semantic_residual": round(bs_rec_err, 4),
             "class_shape_similarity": round(bs_cls_sim, 4),
             "color_texture_distance": round(tab_l2, 2),
-            "is_ood_detected": bool(ood_reasons),
+            "is_ood_detected": is_ood,
             "reasons": ood_reasons
         },
-=======
-            (
-                f"PERINGATAN (Confidence Gate < 65% / Terdeteksi Bukan Artefak): Citra terindikasi di luar domain koleksi museum ({', '.join(ood_reasons)}). "
-                f"Tingkat keyakinan ditahan pada {max_conf*100:.1f}% (< {CONFIDENCE_THRESHOLD*100:.0f}%). Kurator wajib meninjau, mengoreksi kelas, atau menolak citra ini."
-                if ood_reasons else
-                f"PERINGATAN: Tingkat keyakinan model rendah ({max_conf*100:.1f}% < {CONFIDENCE_THRESHOLD*100:.0f}%). "
-                "Objek kemungkinan berada di luar kategori koleksi Museum Mulawarman. Kurator wajib meninjau/menolak atau mengoreksi kelas secara manual."
-            )
-            if is_below_threshold else None
-        ),
-        "is_ood": is_ood,
-        "ood_reasons": ood_reasons,
-        "feature_distance": round(min_feature_dist, 2),
->>>>>>> ffe28ab7d321c886e0f57737921af2d33cf72cf2
         "probabilities": {
             IDX_TO_CLASS[i]: round(float(probs[i]), 4) for i in range(len(CLASSES))
         },
