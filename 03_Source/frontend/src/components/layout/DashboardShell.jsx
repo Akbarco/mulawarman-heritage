@@ -1,25 +1,23 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
-  Landmark,
   LayoutGrid,
-  ShieldCheck,
-  MessageSquare,
   Wallet,
   Globe,
   SlidersHorizontal,
   LogOut,
   UserCheck,
   Eye,
-  Cpu,
   ChevronRight,
-  Sun,
-  Moon,
+  Search,
+  Menu,
+  X,
+  Home,
+  Database,
 } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { shortenHex, cn } from '../../lib/utils'
 import { NETWORK_CONFIGS, ROLE_ACCOUNTS } from '../../data/museumData'
-import { useTheme } from '../../context/ThemeContext'
 import logoImg from '../../assets/logo.jpg'
 
 export function DashboardShell({
@@ -35,166 +33,277 @@ export function DashboardShell({
   walletMode,
   onConnectMetaMask,
   backendHealth,
-  onViewShowcase,
+  globalSearch = '',
+  onGlobalSearchChange,
   children,
 }) {
-  const { theme, toggleTheme } = useTheme()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const searchInputRef = useRef(null)
+
   const currentRoleInfo = ROLE_ACCOUNTS[activeRole] || ROLE_ACCOUNTS.visitor
   const currentNet = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
+  const activeTabInfo = tabs.find((t) => t.id === activeTab) || tabs[0]
+  const pinnedCount = backendHealth?.pinned_items_count ?? 47
+  const totalMeterSlots = 20
+  const filledSlots = Math.min(totalMeterSlots, Math.max(6, Math.round((pinnedCount / 60) * totalMeterSlots)))
 
-  return (
-    <div className="min-h-screen text-slate-100 flex flex-col md:flex-row antialiased relative select-none animate-page-enter">
-      {/* SIDEBAR (Clean Solid Architectural Surface) */}
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-white/10 bg-[#0c1222] flex flex-col justify-between">
-        <div>
-          {/* Logo & Branding */}
-          <div className="p-4 border-b border-white/10 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl overflow-hidden p-[1px] bg-slate-800 border border-slate-700/80 shadow-xs shrink-0">
-                <img src={logoImg} alt="Mulawarman Logo" width={36} height={36} className="w-full h-full object-cover rounded-[10px]" />
-              </div>
-              <div>
-                <div className="font-serif font-semibold text-sm text-white leading-none tracking-wide">
-                  Mulawarman
-                </div>
-                <div className="text-[10px] text-amber-400 font-semibold tracking-wider mt-0.5">
-                  Digital Museum
-                </div>
-              </div>
+  // Keyboard shortcut `/` to focus sidebar quick search (matches Taskk search hint)
+  useEffect(() => {
+    const handleKey = (e) => {
+      if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA' &&
+        document.activeElement?.tagName !== 'SELECT'
+      ) {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [])
+
+  const roleBadgeMap = {
+    visitor: 'blue',
+    curator: 'indigo',
+    admin: 'violet',
+  }
+
+  const SidebarContent = (
+    <div className="flex flex-col justify-between h-full">
+      <div>
+        {/* Brand Header */}
+        <div className="px-4 h-14 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+              <img src={logoImg} alt="Mulawarman Logo" width={32} height={32} className="w-full h-full object-cover" />
             </div>
-            <Badge variant="gold" className="text-[10px] px-2 py-0">
-              P2 DApp
-            </Badge>
-          </div>
-
-          {/* Active Role Status Tag */}
-          <div className="px-4 py-3 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
-            <span className="text-[11px] text-slate-400 font-medium">Peran Aktif:</span>
-            <Badge variant="gold" dot>
-              {currentRoleInfo.label}
-            </Badge>
-          </div>
-
-          {/* Vertical Menu Navigation */}
-          <nav className="p-3 space-y-1">
-            <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-400/80">
-              Menu Navigasi
+            <div className="min-w-0">
+              <div className="font-bold text-sm text-slate-900 leading-none truncate">Mulawarman</div>
+              <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Heritage Studio</div>
             </div>
-            {tabs.map((tab) => {
-              const Icon = tab.icon || LayoutGrid
-              const isActive = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => onTabChange(tab.id)}
-                  className={cn(
-                    'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer',
-                    isActive
-                      ? 'bg-amber-500/15 text-amber-200 border-l-2 border-amber-400 font-semibold shadow-sm'
-                      : 'text-slate-300 hover:text-amber-200 hover:bg-white/[0.04]'
-                  )}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Icon className={cn('w-4 h-4 shrink-0', isActive ? 'text-amber-400' : 'text-slate-400')} />
-                    <span>{tab.label}</span>
-                  </div>
-                  {isActive && <ChevronRight className="w-3.5 h-3.5 text-amber-400" />}
-                </button>
-              )
-            })}
-
-            {/* Link to Moco Showcase Hero */}
-            {onViewShowcase && (
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={onViewShowcase}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/[0.07] hover:bg-amber-500/15 text-amber-200 border border-amber-500/25 hover:border-amber-400/60 transition-all cursor-pointer group shadow-xs"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Landmark className="w-4 h-4 shrink-0 text-amber-400 group-hover:scale-105 transition-transform" />
-                    <span>Showcase Hero UI</span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
-                </button>
-              </div>
-            )}
-          </nav>
+          </div>
+          <Badge variant={roleBadgeMap[activeRole] || 'indigo'} className="text-[10px] font-mono">
+            P2
+          </Badge>
         </div>
 
-        {/* Sidebar Footer: Connected Wallet & Logout */}
-        <div className="p-3 border-t border-white/10 space-y-2 bg-white/[0.01]">
-          <div className="p-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-xs space-y-1">
-            <div className="flex items-center justify-between text-[11px] text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <span
-                  className={cn(
-                    'w-1.5 h-1.5 rounded-full',
-                    backendHealth?.cnn_loaded ? 'bg-amber-400' : 'bg-slate-500'
-                  )}
-                />
-                <span className="text-[10px] text-slate-300">
-                  {backendHealth?.cnn_loaded ? 'AI Node Online' : 'Connecting AI...'}
-                </span>
-              </span>
-              <span className="font-mono text-[10px] text-amber-400">
-                Chain {currentNet.chainId}
-              </span>
-            </div>
-            <div className="font-mono text-[11px] font-semibold text-white truncate">
-              {shortenHex(walletAddress, 8, 6)}
-            </div>
+        {/* Taskk-style Quick Search Input */}
+        <div className="p-3 pb-2">
+          <div className="relative flex items-center">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={globalSearch}
+              onChange={(e) => onGlobalSearchChange?.(e.target.value)}
+              placeholder="Cari kode / koleksi..."
+              aria-label="Pencarian cepat koleksi"
+              className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+            />
+            <kbd className="absolute right-2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded-md leading-none">
+              /
+            </kbd>
+          </div>
+        </div>
+
+        {/* Role Banner Pill */}
+        <div className="px-4 py-2 flex items-center justify-between text-[11px]">
+          <span className="text-slate-500 font-medium">Peran Aktif</span>
+          <Badge variant={roleBadgeMap[activeRole] || 'indigo'} dot>
+            {activeRole === 'visitor' ? 'Pengunjung' : activeRole === 'curator' ? 'Kurator' : 'Admin'}
+          </Badge>
+        </div>
+
+        {/* Navigation Links */}
+        <nav className="px-3 pt-2 space-y-1" aria-label="Navigasi Workspace">
+          <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Menu Utama
+          </div>
+          {tabs.map((tab) => {
+            const Icon = tab.icon || LayoutGrid
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  onTabChange(tab.id)
+                  setMobileMenuOpen(false)
+                }}
+                className={cn(
+                  'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium'
+                )}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Icon className={cn('w-4 h-4 shrink-0', isActive ? 'text-indigo-600' : 'text-slate-400')} />
+                  <span className="truncate">{tab.label}</span>
+                </div>
+                {isActive && <ChevronRight className="w-3.5 h-3.5 text-indigo-500 shrink-0" />}
+              </button>
+            )
+          })}
+        </nav>
+      </div>
+
+      {/* Bottom Sidebar Widget (Taskk-inspired Status Card + Wallet & Exit) */}
+      <div className="p-3 space-y-2.5 border-t border-slate-200 bg-slate-50/50">
+        <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-2 shadow-2xs">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-semibold text-slate-800 inline-flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-indigo-600" />
+              IPFS &amp; Node Lokal
+            </span>
+            <span className="font-mono text-[10px] font-semibold text-indigo-600">
+              {pinnedCount} pin
+            </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          {/* Segmented vertical ticks meter (Taskk style) */}
+          <div className="flex items-center gap-[3px]" aria-hidden="true">
+            {Array.from({ length: totalMeterSlots }).map((_, idx) => (
+              <span
+                key={idx}
+                className={cn(
+                  'h-2.5 flex-1 rounded-xs transition-colors',
+                  idx < filledSlots
+                    ? idx > filledSlots - 4
+                      ? 'bg-sky-400'
+                      : 'bg-indigo-500'
+                    : 'bg-slate-200'
+                )}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className={cn(
+                  'w-1.5 h-1.5 rounded-full',
+                  backendHealth?.cnn_loaded ? 'bg-emerald-500' : 'bg-amber-400'
+                )}
+              />
+              {backendHealth?.cnn_loaded ? 'AI & RPC Aktif' : 'Menghubungkan...'}
+            </span>
+            <span className="font-mono font-medium text-slate-700">Chain {currentNet.chainId}</span>
+          </div>
+        </div>
+
+        <div className="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-[10px] text-slate-500 font-medium">
+              {walletMode === 'metamask' ? 'MetaMask' : 'Akun Simulasi'}
+            </div>
+            <div className="font-mono text-[11px] font-semibold text-slate-800 truncate">
+              {shortenHex(walletAddress, 7, 5)}
+            </div>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 justify-start text-xs border-amber-500/25 text-amber-200 hover:text-white"
+              className="h-7 px-2 text-[11px]"
               onClick={onConnectMetaMask}
+              title="Hubungkan atau sinkronkan Wallet"
             >
-              <Wallet className="w-3.5 h-3.5 text-amber-400" />
-              <span>{walletMode === 'metamask' ? 'MetaMask' : 'Simulasi'}</span>
+              <Wallet className="w-3 h-3 text-indigo-600" />
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="px-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10"
+              className="h-7 px-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50"
               onClick={onLogout}
-              title="Keluar ke Portal Login Role"
+              title="Keluar ke Portal Login"
+              aria-label="Keluar ke Portal Login"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
             </Button>
           </div>
         </div>
+      </div>
+    </div>
+  )
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex antialiased">
+      {/* Desktop Left Sidebar */}
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+        {SidebarContent}
       </aside>
 
-      {/* MAIN CONTENT PANEL */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header Bar (Transparan Glass) */}
-        <header className="h-14 border-b border-white/10 px-6 flex items-center justify-between bg-[#0f172a]/50 backdrop-blur-xl shrink-0">
-          {/* Breadcrumb / Title */}
-          <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400 font-medium">Dashboard</span>
-            <span className="text-slate-600">/</span>
-            <span className="font-semibold text-white tracking-wide">
-              {currentRoleInfo.label}
-            </span>
+      {/* Mobile Drawer Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 md:hidden bg-slate-900/40 backdrop-blur-xs"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <aside
+            className="w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 cursor-pointer"
+              aria-label="Tutup menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            {SidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 md:pl-64 flex flex-col min-w-0">
+        {/* Top Breadcrumb & Controls Header */}
+        <header className="h-14 sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+              aria-label="Buka menu navigasi"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+
+            <nav className="flex items-center gap-1.5 text-xs min-w-0" aria-label="Breadcrumb">
+              <button
+                type="button"
+                onClick={onLogout}
+                className="text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                title="Kembali ke Login Portal"
+              >
+                <Home className="w-3.5 h-3.5" />
+              </button>
+              <span className="text-slate-300">/</span>
+              <span className="text-slate-500 font-medium hidden sm:inline truncate">
+                {currentRoleInfo.label}
+              </span>
+              <span className="text-slate-300 hidden sm:inline">/</span>
+              <span className="font-semibold text-slate-900 truncate">
+                {activeTabInfo?.label || 'Dashboard'}
+              </span>
+            </nav>
           </div>
 
-          {/* Header Controls: Network Switcher & Quick Role Switcher */}
-          <div className="flex items-center gap-3">
-            {/* Network Selector */}
-            <div className="hidden sm:flex items-center bg-white/[0.04] border border-amber-500/20 rounded-full p-0.5 text-xs">
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Network Switcher */}
+            <div className="hidden lg:inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
               <button
                 type="button"
                 onClick={() => onSwitchNetwork('localhost')}
                 className={cn(
-                  'px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer',
+                  'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer',
                   networkMode === 'localhost'
-                    ? 'bg-gradient-to-r from-[#d4af37] via-[#c5a059] to-[#a88238] text-slate-950 font-bold shadow-xs'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
                 )}
               >
                 Local 31337
@@ -203,10 +312,10 @@ export function DashboardShell({
                 type="button"
                 onClick={() => onSwitchNetwork('sepolia')}
                 className={cn(
-                  'px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer flex items-center gap-1',
+                  'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1',
                   networkMode === 'sepolia'
-                    ? 'bg-gradient-to-r from-[#d4af37] via-[#c5a059] to-[#a88238] text-slate-950 font-bold shadow-xs'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-slate-900 shadow-2xs'
+                    : 'text-slate-500 hover:text-slate-800'
                 )}
               >
                 <Globe className="w-3 h-3" />
@@ -215,7 +324,7 @@ export function DashboardShell({
             </div>
 
             {/* Quick Role Switcher */}
-            <div className="flex items-center bg-white/[0.04] border border-amber-500/20 rounded-full p-0.5 text-xs">
+            <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
               {[
                 { id: 'visitor', label: 'Pengunjung', icon: Eye },
                 { id: 'curator', label: 'Kurator', icon: UserCheck },
@@ -229,43 +338,24 @@ export function DashboardShell({
                     type="button"
                     onClick={() => onSwitchRole(r.id)}
                     className={cn(
-                      'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer',
+                      'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer',
                       isSelected
-                        ? 'bg-gradient-to-r from-[#d4af37] via-[#c5a059] to-[#a88238] text-slate-950 font-bold shadow-xs'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-white text-indigo-700 shadow-2xs border border-slate-200/80'
+                        : 'text-slate-500 hover:text-slate-800'
                     )}
+                    title={`Beralih ke workspace ${r.label}`}
                   >
                     <Icon className="w-3 h-3" />
-                    <span className="hidden lg:inline">{r.label}</span>
+                    <span className="hidden sm:inline">{r.label}</span>
                   </button>
                 )
               })}
             </div>
-
-            {/* Theme Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-amber-500/25 hover:border-amber-400/60 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer shadow-xs"
-              title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="hidden xl:inline text-[11px]">Terang</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5 text-amber-600" />
-                  <span className="hidden xl:inline text-[11px]">Gelap</span>
-                </>
-              )}
-            </button>
           </div>
         </header>
 
-        {/* Content Canvas dengan Animasi Transisi Halus (Smooth Tab Switch) */}
-        <main className="flex-1 p-6 md:p-8 overflow-y-auto">
+        {/* Scrollable Workspace Content */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <div className="max-w-6xl mx-auto w-full">
             <div key={`${activeRole}-${activeTab}`} className="animate-tab-switch">
               {children}

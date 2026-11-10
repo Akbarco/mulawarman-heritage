@@ -7,19 +7,19 @@ export function ProcessStatusStepper({ currentStage = 1, className }) {
     {
       id: 1,
       label: 'Menunggu Input',
-      desc: 'Unggah citra atau sampel artefak',
+      desc: 'Unggah citra atau sampel uji',
       icon: Clock,
     },
     {
       id: 2,
       label: 'Diproses AI',
-      desc: 'Ekstraksi fitur CNN & SVM',
+      desc: 'Ekstraksi CNN & SVM',
       icon: Cpu,
     },
     {
       id: 3,
       label: 'Tanda Tangan Wallet',
-      desc: 'Pinning IPFS & minting token',
+      desc: 'Pinning IPFS & minting NFT',
       icon: Wallet,
     },
     {
@@ -31,12 +31,15 @@ export function ProcessStatusStepper({ currentStage = 1, className }) {
   ]
 
   return (
-    <div className={cn('rounded-2xl border border-white/10 bg-[#131c31]/95 p-4 text-slate-100 shadow-sm', className)}>
-      <div className="flex items-center justify-between mb-3 px-1 text-xs">
-        <span className="font-medium text-slate-300">
-          Status Pipeline Integrasi (Standar PDF Bagian 8C)
-        </span>
-        <span className="font-semibold text-sky-300 font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-sky-400/30">
+    <div
+      className={cn(
+        'rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        className
+      )}
+    >
+      <div className="flex items-center justify-between mb-3 px-0.5 text-xs">
+        <span className="font-semibold text-slate-700">Status Pipeline Integrasi (Standar P2)</span>
+        <span className="font-semibold text-indigo-700 font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 tabular-nums">
           Tahap {currentStage} / 4
         </span>
       </div>
@@ -49,33 +52,36 @@ export function ProcessStatusStepper({ currentStage = 1, className }) {
             <div
               key={s.id}
               className={cn(
-                'flex items-start gap-3 p-3 rounded-xl border transition-all',
+                'flex items-start gap-3 p-3 rounded-xl border transition-colors',
                 isCurrent
-                  ? 'bg-blue-600/20 text-white border-sky-400 shadow-xs'
+                  ? 'bg-indigo-50/70 border-indigo-200 text-slate-900'
                   : isDone
-                  ? 'bg-emerald-500/15 text-emerald-200 border-emerald-500/30'
-                  : 'bg-slate-800/20 text-slate-400 border-white/5'
+                  ? 'bg-emerald-50/70 border-emerald-200 text-slate-900'
+                  : 'bg-slate-50/80 border-slate-200/70 text-slate-500'
               )}
             >
               <div
                 className={cn(
-                  'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold',
+                  'w-7 h-7 rounded-lg flex items-center justify-center shrink-0',
                   isCurrent
-                    ? 'bg-sky-400 text-slate-950'
+                    ? 'bg-indigo-600 text-white'
                     : isDone
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'bg-slate-800 text-slate-400'
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-white border border-slate-200 text-slate-400'
                 )}
               >
                 {isDone ? <Check className="w-3.5 h-3.5" /> : <Icon className="w-3.5 h-3.5" />}
               </div>
               <div className="min-w-0">
-                <div className="font-semibold text-xs leading-none text-white flex items-center gap-1.5">
-                  <span>{s.label}</span>
+                <div
+                  className={cn(
+                    'font-semibold text-xs leading-tight',
+                    isCurrent || isDone ? 'text-slate-900' : 'text-slate-600'
+                  )}
+                >
+                  {s.label}
                 </div>
-                <div className="text-[11px] text-slate-300/80 mt-1 leading-snug line-clamp-1">
-                  {s.desc}
-                </div>
+                <div className="text-[11px] text-slate-500 mt-0.5 leading-snug line-clamp-1">{s.desc}</div>
               </div>
             </div>
           )

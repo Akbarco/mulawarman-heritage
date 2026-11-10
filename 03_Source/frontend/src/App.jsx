@@ -23,7 +23,6 @@ import { LoginPortal } from './pages/LoginPortal'
 import { VisitorWorkspace } from './pages/VisitorWorkspace'
 import { CuratorWorkspace } from './pages/CuratorWorkspace'
 import { AdminWorkspace } from './pages/AdminWorkspace'
-import { MuseumHeroShowcase } from './components/MuseumHeroShowcase'
 
 const ROLE_TABS = {
   visitor: [
@@ -45,10 +44,11 @@ const ROLE_TABS = {
 }
 
 export default function App() {
-  // 'showcase' | 'login' | 'visitor' | 'curator' | 'admin'
-  const [activeRole, setActiveRole] = useState('showcase')
-  const [activeTab, setActiveTab] = useState('overview')
+  // 'login' | 'visitor' | 'curator' | 'admin'
+  const [activeRole, setActiveRole] = useState('login')
+  const [activeTab, setActiveTab] = useState('catalog')
   const [networkMode, setNetworkMode] = useState('localhost')
+  const [globalSearch, setGlobalSearch] = useState('')
 
   // Wallet & Web3 State
   const [walletMode, setWalletMode] = useState('simulation') // 'simulation' | 'metamask'
@@ -138,9 +138,18 @@ export default function App() {
       curator: 'overview',
       admin: 'governance',
     }
-    setActiveTab(defaultTabs[roleKey] || 'overview')
+    setActiveTab(defaultTabs[roleKey] || 'catalog')
     if (walletMode !== 'metamask' && ROLE_ACCOUNTS[roleKey]) {
       setWalletAddress(ROLE_ACCOUNTS[roleKey].address)
+    }
+  }
+
+  // Sidebar quick search jump handler
+  const handleSidebarSearch = (val) => {
+    setGlobalSearch(val)
+    if (val.trim()) {
+      if (activeRole === 'visitor' && activeTab !== 'catalog') setActiveTab('catalog')
+      if (activeRole === 'curator' && activeTab !== 'overview') setActiveTab('overview')
     }
   }
 
@@ -158,7 +167,6 @@ export default function App() {
         // Keep simulation mode if user cancels popup
       }
     } else {
-      // Cycle simulation accounts if MetaMask is not installed
       const currentRole = ROLE_ACCOUNTS[activeRole] || ROLE_ACCOUNTS.curator
       setWalletAddress(currentRole.address)
       setWalletMode('simulation')
@@ -214,7 +222,7 @@ export default function App() {
     return data
   }
 
-  // Mint NFT Handler (Supports MetaMask / Local Hardhat RPC / Fallback State)
+  // Mint NFT Handler
   const handleMintNft = async ({ draftForm, pinnedBundle, predictionResult }) => {
     const nextTokenId = editions.length + 1
     let txHash = `0x${Array.from({ length: 64 }, () =>
@@ -263,7 +271,7 @@ export default function App() {
         gasUsed = receipt.gasUsed.toString()
       } else if (networkMode === 'localhost') {
         const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-        const signer = await provider.getSigner(1) // Curator account
+        const signer = await provider.getSigner(1)
         const contract = new ethers.Contract(
           NETWORK_CONFIGS.localhost.contractAddress,
           contractData.abi,
@@ -375,7 +383,7 @@ export default function App() {
         gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : '394259'
       } else if (networkMode === 'localhost') {
         const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-        const signer = await provider.getSigner(1) // Curator account
+        const signer = await provider.getSigner(1)
         const contract = new ethers.Contract(
           NETWORK_CONFIGS.localhost.contractAddress,
           contractData.abi,
@@ -442,7 +450,6 @@ export default function App() {
     ).join('')}`
     let gasUsed = '59830'
 
-    // Jika terhubung ke MetaMask, lakukan eksekusi transfer on-chain via smart contract
     if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
       try {
         const browserProvider = new ethers.BrowserProvider(window.ethereum)
@@ -454,8 +461,6 @@ export default function App() {
           signer
         )
         const currentSender = await signer.getAddress()
-
-        // Panggil fungsi ERC-721 transferFrom pada smart contract
         const tx = await contract.transferFrom(currentSender, newOwner, tokenId)
         const receipt = await tx.wait()
         txHash = receipt.hash
@@ -480,10 +485,7 @@ export default function App() {
     setEditions((prev) =>
       prev.map((ed) => (ed.tokenId === tokenId ? { ...ed, owner: newOwner } : ed))
     )
-    return {
-      txHash,
-      gasUsed,
-    }
+    return { txHash, gasUsed }
   }
 
   // Verify IPFS CID & SHA-256 Integrity
@@ -553,7 +555,7 @@ export default function App() {
     }
   }
 
-  // Admin Toggle Curator Authorization (On-Chain + Registry State)
+  // Admin Toggle Curator Authorization
   const handleToggleCuratorAuth = async (address, status, label = 'Kurator Baru') => {
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
@@ -569,7 +571,7 @@ export default function App() {
         await tx.wait()
       } else if (networkMode === 'localhost') {
         const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
-        const signer = await provider.getSigner(0) // Admin deployer account
+        const signer = await provider.getSigner(0)
         const contract = new ethers.Contract(
           NETWORK_CONFIGS.localhost.contractAddress,
           contractData.abi,
@@ -601,16 +603,7 @@ export default function App() {
     return { mode: 'On-Chain setCurator' }
   }
 
-  // Render Luxury Museum Hero Showcase (Ref: Moco Museum)
-  if (activeRole === 'showcase') {
-    return (
-      <div key="showcase" className="animate-page-enter">
-        <MuseumHeroShowcase onEnterApp={() => setActiveRole('login')} />
-      </div>
-    )
-  }
-
-  // Render Dedicated Login Portal if activeRole === 'login'
+  // Direct Entry to Clean Login / Role Gate Portal
   if (activeRole === 'login') {
     return (
       <div key="login" className="animate-page-enter">
@@ -623,7 +616,6 @@ export default function App() {
           onSwitchNetwork={setNetworkMode}
           editionsCount={editions.length}
           backendHealth={backendHealth}
-          onViewShowcase={() => setActiveRole('showcase')}
         />
       </div>
     )
@@ -639,7 +631,10 @@ export default function App() {
       <DashboardShell
         activeRole={activeRole}
         onSwitchRole={handleSelectRole}
-        onLogout={() => setActiveRole('login')}
+        onLogout={() => {
+          setGlobalSearch('')
+          setActiveRole('login')
+        }}
         activeTab={activeTab}
         onTabChange={setActiveTab}
         tabs={currentTabs}
@@ -649,7 +644,8 @@ export default function App() {
         walletMode={walletMode}
         onConnectMetaMask={handleConnectMetaMask}
         backendHealth={backendHealth}
-        onViewShowcase={() => setActiveRole('showcase')}
+        globalSearch={globalSearch}
+        onGlobalSearchChange={handleSidebarSearch}
       >
         {activeRole === 'visitor' && (
           <VisitorWorkspace
@@ -664,6 +660,7 @@ export default function App() {
             chatHistory={chatHistory}
             onSendChat={handleSendChat}
             chatLoading={chatLoading}
+            globalSearch={globalSearch}
           />
         )}
 
@@ -673,12 +670,14 @@ export default function App() {
             onTabChange={setActiveTab}
             editions={editions}
             catalogSamples={catalogSamples}
+            evaluationData={evaluationData}
             walletAddress={walletAddress}
             isAuthorizedCurator={isWalletAuthorizedCurator}
             onRunPrediction={handleRunPrediction}
             onPinToIpfs={handlePinToIpfs}
             onMintNft={handleMintNft}
             onPublishNewVersion={handlePublishNewVersion}
+            globalSearch={globalSearch}
           />
         )}
 

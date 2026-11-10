@@ -3,35 +3,37 @@ import { cn } from '../../lib/utils'
 
 export function Badge({ className, variant = 'default', dot = false, children, ...props }) {
   const variants = {
-    default: 'border-white/15 bg-white/10 text-white',
-    gold: 'border-amber-400/35 bg-amber-500/15 text-amber-200',
-    secondary: 'border-white/10 bg-slate-800 text-slate-200',
-    outline: 'border-amber-500/25 bg-transparent text-amber-200',
-    blue: 'border-sky-500/30 bg-sky-500/15 text-sky-300',
-    cyan: 'border-cyan-500/30 bg-cyan-500/15 text-cyan-300',
-    verified: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
-    destructive: 'border-rose-500/30 bg-rose-500/15 text-rose-300',
-    warning: 'border-amber-500/30 bg-amber-500/15 text-amber-300',
-    orange: 'border-orange-500/30 bg-orange-500/15 text-orange-300',
+    default: 'border-slate-200 bg-slate-100 text-slate-700',
+    indigo: 'border-indigo-200 bg-indigo-50 text-indigo-700',
+    violet: 'border-violet-200 bg-violet-50 text-violet-700',
+    secondary: 'border-slate-200 bg-slate-50 text-slate-600',
+    outline: 'border-slate-200 bg-white text-slate-700',
+    blue: 'border-sky-200 bg-sky-50 text-sky-700',
+    cyan: 'border-cyan-200 bg-cyan-50 text-cyan-700',
+    verified: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    destructive: 'border-rose-200 bg-rose-50 text-rose-700',
+    warning: 'border-amber-200 bg-amber-50 text-amber-800',
+    orange: 'border-orange-200 bg-orange-50 text-orange-700',
   }
 
   const dotColors = {
-    default: 'bg-white',
-    gold: 'bg-amber-400',
-    secondary: 'bg-slate-300',
-    outline: 'bg-amber-400',
-    blue: 'bg-sky-400',
-    cyan: 'bg-cyan-400',
-    verified: 'bg-amber-400',
-    destructive: 'bg-rose-400',
-    warning: 'bg-amber-400',
-    orange: 'bg-orange-400',
+    default: 'bg-slate-500',
+    indigo: 'bg-indigo-500',
+    violet: 'bg-violet-500',
+    secondary: 'bg-slate-400',
+    outline: 'bg-slate-400',
+    blue: 'bg-sky-500',
+    cyan: 'bg-cyan-500',
+    verified: 'bg-emerald-500',
+    destructive: 'bg-rose-500',
+    warning: 'bg-amber-500',
+    orange: 'bg-orange-500',
   }
 
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide transition-colors',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap transition-colors',
         variants[variant] || variants.default,
         className
       )}
