@@ -557,7 +557,15 @@ export function CuratorWorkspace({
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <Badge variant={predictionResult.is_valid_museum_object ? 'verified' : 'warning'}>
+<<<<<<< HEAD
                         {predictionResult.is_valid_museum_object ? 'Confidence Gate Lulus' : 'Peringatan OOD / Confidence Rendah (<65%)'}
+=======
+                        {predictionResult.is_valid_museum_object
+                          ? 'Confidence Gate Lulus'
+                          : predictionResult.is_ood
+                          ? 'Anomali OOD (Bukan Artefak)'
+                          : 'Confidence Rendah (<65%)'}
+>>>>>>> ffe28ab7d321c886e0f57737921af2d33cf72cf2
                       </Badge>
                       <span className="font-mono text-[11px] text-zinc-500">
                         Latency: {predictionResult.timing?.total_ms} ms
@@ -580,8 +588,18 @@ export function CuratorWorkspace({
                         <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/60 space-y-1">
                           <div className="text-[11px] text-zinc-400">Model Utama: {predictionResult.model_name}</div>
                           <div className="font-bold text-sm text-zinc-100">{predictionResult.predicted_label}</div>
+<<<<<<< HEAD
                           <div className={cn('text-xs font-semibold', predictionResult.is_valid_museum_object ? 'text-emerald-400' : 'text-amber-400')}>
+=======
+                          <div
+                            className={cn(
+                              'text-xs font-semibold',
+                              predictionResult.is_valid_museum_object ? 'text-emerald-400' : 'text-amber-400'
+                            )}
+                          >
+>>>>>>> ffe28ab7d321c886e0f57737921af2d33cf72cf2
                             Confidence: {(predictionResult.confidence * 100).toFixed(2)}%
+                            {!predictionResult.is_valid_museum_object && ' (Ditahan di bawah ambang batas)'}
                           </div>
                         </div>
 
@@ -614,6 +632,7 @@ export function CuratorWorkspace({
 
                     <div className="pt-2 flex justify-end">
                       <Button
+<<<<<<< HEAD
                         variant={isConfidenceGatePassed ? 'default' : 'outline'}
                         size="sm"
                         disabled={!isConfidenceGatePassed}
@@ -623,6 +642,16 @@ export function CuratorWorkspace({
                           {isConfidenceGatePassed
                             ? 'Lanjut ke Step 2: Review Kuratorial'
                             : `Publikasi Diblokir (Confidence < ${Math.round(confidenceThreshold * 100)}%)`}
+=======
+                        variant={predictionResult.is_valid_museum_object ? 'default' : 'secondary'}
+                        size="sm"
+                        onClick={() => setWizardStep(2)}
+                      >
+                        <span>
+                          {predictionResult.is_valid_museum_object
+                            ? 'Lanjut ke Step 2: Review Kuratorial'
+                            : 'Lanjut ke Step 2: Koreksi Manual Kurator'}
+>>>>>>> ffe28ab7d321c886e0f57737921af2d33cf72cf2
                         </span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </Button>
