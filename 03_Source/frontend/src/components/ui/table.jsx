@@ -3,7 +3,7 @@ import { cn } from '../../lib/utils'
 
 export function Table({ className, children, ...props }) {
   return (
-    <div className="relative w-full overflow-auto rounded-2xl border border-white/10 bg-[#131c31]/45 backdrop-blur-xl shadow-md">
+    <div className="relative w-full overflow-auto rounded-2xl border border-white/10 bg-[#131c31]/95 shadow-sm">
       <table className={cn('w-full caption-bottom text-left text-xs border-collapse', className)} {...props}>
         {children}
       </table>

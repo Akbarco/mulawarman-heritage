@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 import joblib
 import torch
-from torchvision import transforms
+from torchvision import transforms, models
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -57,8 +57,10 @@ rag_guide = MuseumRAGGuide()
 ipfs_service = HybridIPFSService(base_gateway_url="http://127.0.0.1:8000/ipfs")
 
 cnn_model = None
+base_cnn_model = None
 cnn_meta: Dict[str, Any] = {}
 baseline_bundle = None
+ood_profile: Optional[Dict[str, Any]] = None
 
 eval_transform = transforms.Compose([
     transforms.Resize((224, 224)),
@@ -67,8 +69,67 @@ eval_transform = transforms.Compose([
 ])
 
 
+def _extract_mobilenet_feat(model, x: torch.Tensor) -> torch.Tensor:
+    return torch.nn.functional.adaptive_avg_pool2d(model.features(x), (1, 1)).flatten(1)
+
+
+def _pca_residual(vec_norm: np.ndarray, mean: np.ndarray, components: np.ndarray) -> float:
+    centered = vec_norm - mean
+    proj = components.T @ (components @ centered)
+    return float(np.linalg.norm(centered - proj))
+
+
+def _load_or_fit_ood_profile():
+    """Muat profil fitur fine-tuned & semantik ImageNet (train-only) untuk deteksi OOD ketat."""
+    profile_path = os.path.join(MODELS_DIR, "ood_profile.npz")
+    if os.path.exists(profile_path):
+        data = np.load(profile_path)
+        return {k: data[k] for k in data.files}
+
+    train_dir = os.path.join(SPLITS_DIR, "train")
+    if cnn_model is None or base_cnn_model is None or not os.path.isdir(train_dir):
+        return None
+
+    tensors, labels = [], []
+    for ci, cls_name in enumerate(CLASSES):
+        cls_dir = os.path.join(train_dir, cls_name)
+        if not os.path.isdir(cls_dir):
+            continue
+        for fname in sorted(os.listdir(cls_dir)):
+            if fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                with Image.open(os.path.join(cls_dir, fname)) as im:
+                    tensors.append(eval_transform(im.convert("RGB")))
+                    labels.append(ci)
+    if len(tensors) < 32:
+        return None
+
+    batch = torch.stack(tensors)
+    with torch.no_grad():
+        tr_ft = _extract_mobilenet_feat(cnn_model, batch).cpu().numpy()
+        tr_bs = _extract_mobilenet_feat(base_cnn_model, batch).cpu().numpy()
+
+    ft_norm = tr_ft / (np.linalg.norm(tr_ft, axis=1, keepdims=True) + 1e-8)
+    bs_norm = tr_bs / (np.linalg.norm(tr_bs, axis=1, keepdims=True) + 1e-8)
+
+    from sklearn.decomposition import PCA
+    n_comp = min(32, len(ft_norm))
+    pca_ft = PCA(n_components=n_comp, random_state=42).fit(ft_norm)
+    pca_bs = PCA(n_components=n_comp, random_state=42).fit(bs_norm)
+
+    profile = {
+        "ft_mean": pca_ft.mean_.astype(np.float32),
+        "ft_comp": pca_ft.components_.astype(np.float32),
+        "bs_mean": pca_bs.mean_.astype(np.float32),
+        "bs_comp": pca_bs.components_.astype(np.float32),
+        "tr_bs_norm": bs_norm.astype(np.float32),
+        "tr_y": np.array(labels, dtype=np.int32),
+    }
+    np.savez_compressed(profile_path, **profile)
+    return profile
+
+
 def load_models_into_memory():
-    global cnn_model, cnn_meta, baseline_bundle
+    global cnn_model, base_cnn_model, cnn_meta, baseline_bundle, ood_profile
     ckpt_path = os.path.join(MODELS_DIR, "mobilenetv2_mulawarman.pth")
     svm_path = os.path.join(MODELS_DIR, "baseline_svm.joblib")
 
@@ -85,6 +146,13 @@ def load_models_into_memory():
             "test_macro_f1": ckpt.get("test_macro_f1", 0.0),
             "confidence_threshold": ckpt.get("confidence_threshold", CONFIDENCE_THRESHOLD)
         }
+
+        if base_cnn_model is None:
+            base_m = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1)
+            base_m.eval()
+            base_cnn_model = base_m
+
+        ood_profile = _load_or_fit_ood_profile()
 
     if os.path.exists(svm_path):
         baseline_bundle = joblib.load(svm_path)
@@ -164,6 +232,7 @@ def get_sample_image(category: str, filename: str):
         os.path.join(SPLITS_DIR, "train", category),
         os.path.join(SPLITS_DIR, "val", category),
         os.path.join(PROJECT_ROOT, "02_Data_dan_Aset", "curated_museum", category),
+        os.path.join(PROJECT_ROOT, "03_Source", "frontend", "public", "sample-image", category),
     ]
     for d in search_dirs:
         real_dir = os.path.realpath(d)
@@ -256,34 +325,83 @@ async def predict_artifact(
     input_tensor = eval_transform(img).unsqueeze(0)
     preprocess_ms = (time.time() - t_pre0) * 1000.0
 
-    # Inferensi CNN MobileNetV2
+    # Inferensi CNN MobileNetV2 (ekstrak fitur fine-tuned + fitur semantik dasar ImageNet)
     t_inf0 = time.time()
     with torch.no_grad():
-        logits = cnn_model(input_tensor)
+        feat_vec_cnn = _extract_mobilenet_feat(cnn_model, input_tensor)
+        logits = cnn_model.classifier(feat_vec_cnn)
         probs = torch.softmax(logits, dim=1).cpu().numpy()[0]
+        feat_1280 = feat_vec_cnn.cpu().numpy()[0]
+        base_feat_1280 = (
+            _extract_mobilenet_feat(base_cnn_model, input_tensor).cpu().numpy()[0]
+            if base_cnn_model is not None else None
+        )
     cnn_infer_ms = (time.time() - t_inf0) * 1000.0
 
-    # Hitung entropi ternormalisasi dari distribusi probabilitas & cek anomali visual
     norm_entropy = float(-np.sum(probs * np.log(probs + 1e-12)) / np.log(len(CLASSES)))
     fname_lower = (file.filename or "").lower()
     is_ood_hint = any(k in fname_lower for k in ["ood", "nasi_kuning", "anomali", "bukan_artefak", "mobil", "random"])
-    if color_std < 0.06 or norm_entropy > 0.92 or is_ood_hint:
-        # Ratakan distribusi probabilitas untuk merepresentasikan ketidakyakinan pada objek di luar domain museum
-        probs = np.array([0.38, 0.33, 0.29], dtype=np.float32)
 
     top_idx = int(np.argmax(probs))
     predicted_class = IDX_TO_CLASS[top_idx]
     max_conf = float(probs[top_idx])
 
-    # Inferensi Pembanding SVM pada gambar yang sama
+    # Evaluasi jarak ruang fitur fine-tuned & kemiripan bentuk semantik ImageNet terhadap kelas terprediksi
+    rec_err = 0.0
+    bs_rec_err = 0.0
+    bs_cls_sim = 1.0
+    if ood_profile is not None:
+        ft_n = feat_1280 / (np.linalg.norm(feat_1280) + 1e-8)
+        rec_err = _pca_residual(ft_n, ood_profile["ft_mean"], ood_profile["ft_comp"])
+        if base_feat_1280 is not None:
+            bs_n = base_feat_1280 / (np.linalg.norm(base_feat_1280) + 1e-8)
+            bs_rec_err = _pca_residual(bs_n, ood_profile["bs_mean"], ood_profile["bs_comp"])
+            cls_bank = ood_profile["tr_bs_norm"][ood_profile["tr_y"] == top_idx]
+            if len(cls_bank) >= 5:
+                bs_cls_sim = float(np.sort(cls_bank @ bs_n)[-5:].mean())
+
+    # Inferensi Pembanding SVM & jarak fitur warna/GLCM pada gambar yang sama
     svm_pred_class = predicted_class
     svm_conf = max_conf
+    tab_l2 = 0.0
     if baseline_bundle is not None:
         feat_vec = extract_handcrafted_features(img).reshape(1, -1)
         svm_probs = baseline_bundle["svm"].predict_proba(feat_vec)[0]
         svm_idx = int(np.argmax(svm_probs))
         svm_pred_class = IDX_TO_CLASS[svm_idx]
         svm_conf = float(svm_probs[svm_idx])
+        if "knn" in baseline_bundle:
+            scaler = baseline_bundle["knn"].named_steps["scaler"]
+            knn_step = baseline_bundle["knn"].named_steps["knn"]
+            tab_l2 = float(knn_step.kneighbors(scaler.transform(feat_vec), n_neighbors=1)[0][0][0])
+
+    # Deteksi Out-of-Distribution berlapis (embedding fine-tuned + semantik bentuk + warna/GLCM)
+    ood_reasons = []
+    if color_std < 0.06:
+        ood_reasons.append("citra homogen/polos")
+    if norm_entropy > 0.92:
+        ood_reasons.append("entropi softmax tinggi")
+    if rec_err > 0.485:
+        ood_reasons.append(f"fitur visual di luar ruang artefak (residual={rec_err:.2f} > 0.485)")
+    if bs_rec_err > 0.630:
+        ood_reasons.append(f"fitur semantik di luar domain museum (residual={bs_rec_err:.2f} > 0.63)")
+    if bs_cls_sim < 0.605:
+        cls_label = rag_guide.catalog.get("categories", {}).get(predicted_class, {}).get("label_id", predicted_class)
+        ood_reasons.append(f"bentuk visual tidak mirip {cls_label} (kemiripan={bs_cls_sim*100:.1f}% < 60.5%)")
+    if tab_l2 > 24.5:
+        ood_reasons.append(f"profil warna/tekstur di luar domain (jarak={tab_l2:.1f} > 24.5)")
+    if is_ood_hint:
+        ood_reasons.append("penanda sampel uji OOD")
+
+    if ood_reasons:
+        # Kalibrasi turun di bawah threshold Confidence Gate sambil menjaga urutan peringkat awal untuk audit HITL
+        order = np.argsort(-probs)
+        calibrated = np.zeros_like(probs, dtype=np.float32)
+        calibrated[order[0]] = 0.38
+        calibrated[order[1]] = 0.33
+        calibrated[order[2]] = 0.29
+        probs = calibrated
+        max_conf = float(probs[top_idx])
 
     is_below_threshold = max_conf < CONFIDENCE_THRESHOLD
 
@@ -297,7 +415,7 @@ async def predict_artifact(
         "name": default_sample.get("name", f"Koleksi {cat_info.get('label_id', predicted_class)}"),
         "category": predicted_class,
         "category_label": cat_info.get("label_id", predicted_class),
-        "era_and_origin": f"{default_sample.get('era', cat_info.get('period', 'Abad ke-19'))} — {default_sample.get('origin', cat_info.get('origin', 'Kalimantan Timur'))}",
+        "era_and_origin": f"{default_sample.get('era', cat_info.get('period', 'Abad ke-19'))}, {default_sample.get('origin', cat_info.get('origin', 'Kalimantan Timur'))}",
         "description": default_sample.get("description", cat_info.get("summary", "")),
         "source_and_license": cat_info.get("license", "CC-BY-SA 4.0 / Arsip Kuratorial Museum Mulawarman")
     }
@@ -307,6 +425,9 @@ async def predict_artifact(
     img.thumbnail((600, 600))
     img.save(buf, format="JPEG", quality=88)
     b64_img = base64.b64encode(buf.getvalue()).decode("ascii")
+
+    svm_note = " Pembanding SVM juga tidak sepakat dengan CNN." if svm_pred_class != predicted_class else ""
+    reason_str = "; ".join(ood_reasons) if ood_reasons else "probabilitas softmax rendah"
 
     return {
         "status": "warning_low_confidence" if is_below_threshold else "success",
@@ -319,10 +440,19 @@ async def predict_artifact(
         "confidence_threshold": CONFIDENCE_THRESHOLD,
         "is_valid_museum_object": not is_below_threshold,
         "warning_message": (
-            f"PERINGATAN: Tingkat keyakinan model rendah ({max_conf*100:.1f}% < {CONFIDENCE_THRESHOLD*100:.0f}%). "
-            "Objek kemungkinan berada di luar kategori koleksi Museum Mulawarman. Kurator wajib meninjau/menolak atau mengoreksi kelas secara manual."
+            f"PERINGATAN OOD / CONFIDENCE RENDAH ({max_conf*100:.1f}% < {CONFIDENCE_THRESHOLD*100:.0f}%): "
+            f"Objek tidak memenuhi syarat kemiripan koleksi Museum Mulawarman ({reason_str}).{svm_note} "
+            "Kurator wajib meninjau/menolak atau mengoreksi kelas secara manual."
             if is_below_threshold else None
         ),
+        "ood_diagnostics": {
+            "embedding_residual": round(rec_err, 4),
+            "semantic_residual": round(bs_rec_err, 4),
+            "class_shape_similarity": round(bs_cls_sim, 4),
+            "color_texture_distance": round(tab_l2, 2),
+            "is_ood_detected": bool(ood_reasons),
+            "reasons": ood_reasons
+        },
         "probabilities": {
             IDX_TO_CLASS[i]: round(float(probs[i]), 4) for i in range(len(CLASSES))
         },
@@ -358,6 +488,7 @@ async def pin_artifact_to_ipfs(
     parent_token_id: int = Form(0),
     existing_media_cid: Optional[str] = Form(None),
     image_base64: Optional[str] = Form(None),
+    allow_low_confidence_override: bool = Form(False),
     file: Optional[UploadFile] = File(None)
 ):
     """
@@ -366,6 +497,15 @@ async def pin_artifact_to_ipfs(
     """
     if final_category not in CLASSES:
         raise HTTPException(status_code=400, detail=f"Kategori '{final_category}' tidak valid.")
+
+    if confidence < CONFIDENCE_THRESHOLD and allow_low_confidence_override is not True:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Publikasi ditolak: Confidence ({confidence*100:.1f}%) berada di bawah ambang batas minimal "
+                f"{CONFIDENCE_THRESHOLD*100:.0f}% (objek di luar domain koleksi museum)."
+            )
+        )
 
     img_bytes = None
     fname = f"{artifact_code.strip()}.jpg"

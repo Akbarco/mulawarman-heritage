@@ -226,6 +226,9 @@ export function VisitorWorkspace({
                     <img
                       src={ed.imageUrl || `/sample-image/${ed.category}/${ed.category}_001.jpg`}
                       alt={ed.name}
+                      width={320}
+                      height={176}
+                      loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -504,11 +507,14 @@ export function VisitorWorkspace({
                     onChange={(e) => setTransferTokenId(Number(e.target.value))}
                     className="w-full rounded-md bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-xs text-zinc-200"
                   >
-                    {editions.map((ed) => (
-                      <option key={ed.tokenId} value={ed.tokenId}>
-                        Token #{ed.tokenId} — {ed.artifactCode}: {ed.name}
-                      </option>
-                    ))}
+                    {editions.map((ed) => {
+                      const isOwner = ed.owner?.toLowerCase() === walletAddress?.toLowerCase()
+                      return (
+                        <option key={ed.tokenId} value={ed.tokenId}>
+                          Token #{ed.tokenId} | {ed.artifactCode}: {ed.name}{isOwner ? ' (Milik Wallet Anda)' : ''}
+                        </option>
+                      )
+                    })}
                   </select>
                 </div>
 
@@ -575,7 +581,7 @@ export function VisitorWorkspace({
                 >
                   {editions.map((ed) => (
                     <option key={ed.tokenId} value={ed.tokenId}>
-                      Token #{ed.tokenId} ({ed.artifactCode}) — CID: {shortenHex(ed.mediaCid || ed.metadataCid, 10, 6)}
+                      Token #{ed.tokenId} ({ed.artifactCode}) | CID: {shortenHex(ed.mediaCid || ed.metadataCid, 10, 6)}
                     </option>
                   ))}
                 </select>
@@ -704,6 +710,9 @@ export function VisitorWorkspace({
                 <img
                   src={selectedEdition.imageUrl || `/sample-image/${selectedEdition.category}/${selectedEdition.category}_001.jpg`}
                   alt={selectedEdition.name}
+                  width={320}
+                  height={208}
+                  loading="lazy"
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     e.currentTarget.onerror = null;
@@ -715,7 +724,7 @@ export function VisitorWorkspace({
                   }}
                 />
               </div>
-              <div className="p-3.5 rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] backdrop-blur-md space-y-1.5 text-[11px]">
+              <div className="p-3.5 rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] space-y-1.5 text-[11px]">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Gas Used:</span>
                   <span className="font-mono text-amber-200">{selectedEdition.gasUsed} gas</span>
@@ -737,7 +746,7 @@ export function VisitorWorkspace({
                 <p className="text-slate-300 mt-1 leading-relaxed text-[11px]">{selectedEdition.description}</p>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md space-y-2 font-mono text-[11px]">
+              <div className="p-3.5 rounded-2xl border border-white/10 bg-white/[0.03] space-y-2 font-mono text-[11px]">
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase tracking-wider">SHA-256 Digest:</span>
                   <span className="text-amber-200/90 break-all">{selectedEdition.contentHash}</span>

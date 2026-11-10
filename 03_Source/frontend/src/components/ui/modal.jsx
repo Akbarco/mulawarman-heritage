@@ -20,9 +20,8 @@ export function Modal({ open, onClose, title, subtitle, maxWidth = 'max-w-2xl', 
 
         <div className="flex items-center justify-between px-6 py-3.5 border-b border-white/10 bg-white/[0.02]">
           <div>
-            <h3 className="text-base font-semibold text-white tracking-tight flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              <span>{title}</span>
+            <h3 className="text-base font-semibold text-white tracking-tight">
+              {title}
             </h3>
             {subtitle && <p className="text-xs text-amber-200/70 mt-0.5">{subtitle}</p>}
           </div>

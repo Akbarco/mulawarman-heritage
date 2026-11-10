@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { ethers } from 'ethers'
 import {
   LayoutGrid,
-  Sparkles,
+  Cpu,
   History,
   MessageSquare,
   Wallet,
@@ -34,7 +34,7 @@ const ROLE_TABS = {
   ],
   curator: [
     { id: 'overview', label: 'Curator Overview', icon: LayoutGrid },
-    { id: 'wizard', label: '3-Step AI & Mint Studio', icon: Sparkles },
+    { id: 'wizard', label: '3-Step AI & Mint Studio', icon: Cpu },
     { id: 'versioning', label: 'Revisi Versi (v1 -> v2)', icon: History },
   ],
   admin: [

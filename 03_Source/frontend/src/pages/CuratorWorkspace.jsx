@@ -56,9 +56,11 @@ export function CuratorWorkspace({
   })
 
   // Logika Pencegahan Duplikasi Kode Artefak (Tema P2)
+  const cleanDraftCode = draftForm.artifact_code?.trim().toLowerCase()
   const duplicateEdition = editions?.find(
     (ed) =>
-      ed.artifactCode?.trim().toLowerCase() === draftForm.artifact_code?.trim().toLowerCase() &&
+      cleanDraftCode &&
+      ed.artifactCode?.trim().toLowerCase() === cleanDraftCode &&
       Number(ed.version || 1) === 1
   )
   const isDuplicateCode = Boolean(duplicateEdition)
@@ -95,10 +97,17 @@ export function CuratorWorkspace({
     'Revisi Katalog v2: Menambahkan hasil analisis metalurgi bilah dan nomor registrasi Tropenmuseum TMnr 518-38.'
   )
   const [revisionEra, setRevisionEra] = useState(
-    'Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38) — Kalimantan Timur'
+    'Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38), Kalimantan Timur'
   )
   const [publishingV2, setPublishingV2] = useState(false)
   const [v2Feedback, setV2Feedback] = useState(null)
+
+  const confidenceThreshold = predictionResult?.confidence_threshold ?? 0.65
+  const isConfidenceGatePassed = Boolean(
+    predictionResult &&
+    predictionResult.is_valid_museum_object &&
+    (predictionResult.confidence ?? 0) >= confidenceThreshold
+  )
 
   const filteredEditions = editions.filter((ed) => {
     const q = activitySearch.trim().toLowerCase()
@@ -113,6 +122,7 @@ export function CuratorWorkspace({
   // Step 1 Prediction handlers
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
     await executePrediction(file, false)
   }
@@ -162,8 +172,10 @@ export function CuratorWorkspace({
   const executePrediction = async (file, simulate503 = false) => {
     setPredicting(true)
     setPredictionError(null)
+    setMintError(null)
     setPinnedBundle(null)
     setMintReceipt(null)
+    setWizardStep(1)
     setProcessStage(2)
     try {
       const data = await onRunPrediction(file, simulate503)
@@ -208,7 +220,10 @@ export function CuratorWorkspace({
 
   // Step 3 Pinning
   const handlePinBundle = async () => {
-    if (!predictionResult) return
+    if (!isConfidenceGatePassed) {
+      setMintError('Publikasi ditolak: Confidence harus minimal 65% dan objek harus lolos validasi OOD museum.')
+      return
+    }
     setPinning(true)
     setMintError(null)
     try {
@@ -232,7 +247,10 @@ export function CuratorWorkspace({
 
   // Step 3 Minting
   const handleMintConfirmed = async () => {
-    if (!pinnedBundle) return
+    if (!pinnedBundle || !isConfidenceGatePassed) {
+      setMintError('Minting ditolak: Objek belum lolos Confidence Gate (>= 65%) atau IPFS belum terdaftar.')
+      return
+    }
     setMinting(true)
     setMintError(null)
     try {
@@ -257,6 +275,14 @@ export function CuratorWorkspace({
     setV2Feedback(null)
     try {
       const parentEd = editions.find((x) => x.tokenId === Number(parentTokenId)) || editions[0]
+      const isLatest = !editions.some(
+        (other) => other.artifactCode === parentEd.artifactCode && (other.version || 1) > (parentEd.version || 1)
+      )
+      if (!isLatest) {
+        throw new Error(
+          `Gagal menerbitkan revisi: Token #${parentEd.tokenId} bukan versi terbaru untuk ${parentEd.artifactCode}. Sesuai aturan linear versioning smart contract Tema P2, silakan pilih versi aktif terbaru.`
+        )
+      }
       const res = await onPublishNewVersion({
         parentEdition: parentEd,
         revisionNotes,
@@ -414,21 +440,29 @@ export function CuratorWorkspace({
               { step: 1, title: 'Step 1: Unggah & Inferensi AI' },
               { step: 2, title: 'Step 2: Review Kuratorial' },
               { step: 3, title: 'Step 3: Pin IPFS & Minting NFT' },
-            ].map((s) => (
-              <button
-                key={s.step}
-                type="button"
-                onClick={() => setWizardStep(s.step)}
-                className={cn(
-                  'px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer',
-                  wizardStep === s.step
-                    ? 'bg-zinc-800 text-zinc-100 shadow-xs'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                )}
-              >
-                {s.title}
-              </button>
-            ))}
+            ].map((s) => {
+              const isLocked = s.step > 1 && !isConfidenceGatePassed
+              return (
+                <button
+                  key={s.step}
+                  type="button"
+                  disabled={isLocked}
+                  onClick={() => !isLocked && setWizardStep(s.step)}
+                  title={isLocked ? 'Terkunci: Harap unggah citra artefak valid (Confidence >= 65%) terlebih dahulu' : ''}
+                  className={cn(
+                    'px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
+                    isLocked
+                      ? 'text-zinc-600 cursor-not-allowed opacity-60'
+                      : 'cursor-pointer',
+                    wizardStep === s.step
+                      ? 'bg-zinc-800 text-zinc-100 shadow-xs'
+                      : !isLocked && 'text-zinc-400 hover:text-zinc-200'
+                  )}
+                >
+                  {s.title}
+                </button>
+              )
+            })}
           </div>
 
           {/* STEP 1: UPLOAD & INFERENCE */}
@@ -523,7 +557,7 @@ export function CuratorWorkspace({
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <Badge variant={predictionResult.is_valid_museum_object ? 'verified' : 'warning'}>
-                        {predictionResult.is_valid_museum_object ? 'Confidence Gate Lulus' : 'Confidence Rendah (<65%)'}
+                        {predictionResult.is_valid_museum_object ? 'Confidence Gate Lulus' : 'Peringatan OOD / Confidence Rendah (<65%)'}
                       </Badge>
                       <span className="font-mono text-[11px] text-zinc-500">
                         Latency: {predictionResult.timing?.total_ms} ms
@@ -539,20 +573,25 @@ export function CuratorWorkspace({
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                       <div className="md:col-span-5 h-44 rounded-lg overflow-hidden border border-zinc-800 bg-zinc-900">
-                        <img src={predictionResult.image_base64} alt="Preview" className="w-full h-full object-cover" />
+                        <img src={predictionResult.image_base64} alt="Preview" width={300} height={176} loading="lazy" className="w-full h-full object-cover" />
                       </div>
 
                       <div className="md:col-span-7 space-y-2.5">
                         <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/60 space-y-1">
                           <div className="text-[11px] text-zinc-400">Model Utama: {predictionResult.model_name}</div>
                           <div className="font-bold text-sm text-zinc-100">{predictionResult.predicted_label}</div>
-                          <div className="text-xs font-semibold text-emerald-400">
+                          <div className={cn('text-xs font-semibold', predictionResult.is_valid_museum_object ? 'text-emerald-400' : 'text-amber-400')}>
                             Confidence: {(predictionResult.confidence * 100).toFixed(2)}%
                           </div>
                         </div>
 
                         <div className="p-3 rounded-lg border border-zinc-800 bg-zinc-900/40 space-y-1 text-xs">
-                          <div className="text-[11px] text-zinc-400">Pembanding: {predictionResult.comparator_svm?.model}</div>
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-400">
+                            <span>Pembanding: {predictionResult.comparator_svm?.model}</span>
+                            {predictionResult.comparator_svm && !predictionResult.comparator_svm.agrees_with_cnn && (
+                              <span className="text-[10px] font-semibold text-amber-400">Berbeda dengan CNN</span>
+                            )}
+                          </div>
                           <div className="font-medium text-zinc-200">
                             Prediksi SVM: {CATEGORY_LABELS[predictionResult.comparator_svm?.predicted_category] || predictionResult.comparator_svm?.predicted_category}
                           </div>
@@ -563,9 +602,28 @@ export function CuratorWorkspace({
                       </div>
                     </div>
 
+                    {!isConfidenceGatePassed && (
+                      <div className="p-3 rounded-md bg-rose-950/35 border border-rose-800/70 text-rose-200 text-xs flex items-start gap-2">
+                        <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                        <div>
+                          <strong>Publikasi ke Katalog Pengunjung Diblokir:</strong> Confidence di bawah ambang batas{' '}
+                          <strong>{Math.round(confidenceThreshold * 100)}%</strong> atau bentuk visual tidak memenuhi syarat koleksi Museum Mulawarman. Unggah foto artefak museum yang valid untuk melanjutkan ke Step 2 &amp; Minting.
+                        </div>
+                      </div>
+                    )}
+
                     <div className="pt-2 flex justify-end">
-                      <Button variant="default" size="sm" onClick={() => setWizardStep(2)}>
-                        <span>Lanjut ke Step 2: Review Kuratorial</span>
+                      <Button
+                        variant={isConfidenceGatePassed ? 'default' : 'outline'}
+                        size="sm"
+                        disabled={!isConfidenceGatePassed}
+                        onClick={() => isConfidenceGatePassed && setWizardStep(2)}
+                      >
+                        <span>
+                          {isConfidenceGatePassed
+                            ? 'Lanjut ke Step 2: Review Kuratorial'
+                            : `Publikasi Diblokir (Confidence < ${Math.round(confidenceThreshold * 100)}%)`}
+                        </span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </Button>
                     </div>
@@ -707,9 +765,9 @@ export function CuratorWorkspace({
                 <Button
                   variant="default"
                   size="sm"
-                  disabled={isDuplicateCode || !draftForm.artifact_code.trim()}
+                  disabled={!isConfidenceGatePassed || isDuplicateCode || !draftForm.artifact_code.trim()}
                   onClick={() => {
-                    if (isDuplicateCode) return
+                    if (!isConfidenceGatePassed || isDuplicateCode) return
                     setWizardStep(3)
                   }}
                   title={isDuplicateCode ? "Harap ganti kode artefak yang duplikat terlebih dahulu" : "Lanjut ke tahap IPFS & Minting"}
@@ -737,7 +795,7 @@ export function CuratorWorkspace({
                   variant="outline"
                   size="sm"
                   className="w-full border-zinc-700"
-                  disabled={pinning || !predictionResult}
+                  disabled={pinning || !isConfidenceGatePassed}
                   onClick={handlePinBundle}
                 >
                   <Database className="w-3.5 h-3.5" />
@@ -749,7 +807,7 @@ export function CuratorWorkspace({
                     variant="default"
                     size="sm"
                     className="w-full"
-                    disabled={!pinnedBundle || minting}
+                    disabled={!pinnedBundle || !isConfidenceGatePassed || minting}
                     onClick={handleMintConfirmed}
                   >
                     <Wallet className="w-3.5 h-3.5" />
@@ -817,11 +875,16 @@ export function CuratorWorkspace({
                   onChange={(e) => setParentTokenId(Number(e.target.value))}
                   className="w-full rounded-md bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-zinc-200"
                 >
-                  {editions.map((ed) => (
-                    <option key={ed.tokenId} value={ed.tokenId}>
-                      Token #{ed.tokenId} — {ed.artifactCode}: {ed.name} (v{ed.version}.0)
-                    </option>
-                  ))}
+                  {editions.map((ed) => {
+                    const isLatest = !editions.some(
+                      (other) => other.artifactCode === ed.artifactCode && (other.version || 1) > (ed.version || 1)
+                    )
+                    return (
+                      <option key={ed.tokenId} value={ed.tokenId} disabled={!isLatest}>
+                        Token #{ed.tokenId} | {ed.artifactCode}: {ed.name} (v{ed.version}.0){!isLatest ? ' [Usang - Sudah Direvisi]' : ' (Versi Aktif)'}
+                      </option>
+                    )
+                  })}
                 </select>
               </div>
 

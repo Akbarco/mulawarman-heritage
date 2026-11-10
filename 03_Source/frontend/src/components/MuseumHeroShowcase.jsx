@@ -1,5 +1,19 @@
 import React, { useState } from 'react'
-import { ArrowRight, ChevronLeft, ChevronRight, Menu, ShieldCheck, Sparkles, X, Sun, Moon } from 'lucide-react'
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  ShieldCheck,
+  Landmark,
+  Layers,
+  Shield,
+  Feather,
+  ScrollText,
+  X,
+  Sun,
+  Moon,
+} from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import logoImg from '../assets/logo.jpg'
 
@@ -124,7 +138,7 @@ export function MuseumHeroShowcase({ onEnterApp }) {
         {/* Brand */}
         <div className="flex items-center gap-3 cursor-pointer group">
           <div className="w-10 h-10 rounded-xl overflow-hidden p-[1px] bg-slate-800 border border-slate-700 shadow-sm shrink-0">
-            <img src={logoImg} alt="Mulawarman Logo" className="w-full h-full object-cover rounded-[10px]" />
+            <img src={logoImg} alt="Mulawarman Logo" width={40} height={40} className="w-full h-full object-cover rounded-[10px]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -138,17 +152,39 @@ export function MuseumHeroShowcase({ onEnterApp }) {
           </div>
         </div>
 
-        {/* Center Links */}
-        <nav className="hidden md:flex items-center space-x-10 text-sm font-medium tracking-wider">
-          {['Exhibitions', 'Catalogues', 'Web3 Ledger', 'About'].map((item) => (
-            <a
-              key={item}
-              href={`#${item.toLowerCase()}`}
-              className="text-slate-300 hover:text-white transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:w-0 hover:after:w-full after:h-[2px] after:bg-amber-400 after:transition-all"
-            >
-              {item}
-            </a>
-          ))}
+        {/* Center Links (Interactive Action Buttons, No Dead Links) */}
+        <nav className="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wider">
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="text-slate-300 hover:text-white transition-colors relative py-1 cursor-pointer"
+          >
+            Exhibitions
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveCategory(1)
+              setActiveCard(0)
+            }}
+            className="text-slate-300 hover:text-white transition-colors relative py-1 cursor-pointer"
+          >
+            Catalogues
+          </button>
+          <button
+            type="button"
+            onClick={onEnterApp || (() => setModalOpen(true))}
+            className="text-slate-300 hover:text-white transition-colors relative py-1 cursor-pointer"
+          >
+            Web3 Ledger
+          </button>
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="text-slate-300 hover:text-white transition-colors relative py-1 cursor-pointer"
+          >
+            About
+          </button>
         </nav>
 
         {/* Right CTA */}
@@ -157,7 +193,7 @@ export function MuseumHeroShowcase({ onEnterApp }) {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-amber-500/20 hover:border-amber-400/60 backdrop-blur-md text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-amber-500/20 hover:border-amber-400/60 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer shadow-xs"
             title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
           >
             {theme === 'dark' ? (
@@ -361,16 +397,15 @@ export function MuseumHeroShowcase({ onEnterApp }) {
               </svg>
 
               {/* Badges di Samping Patung */}
-              <div className="absolute -right-2 top-10 hidden xl:flex flex-col gap-1.5 p-3 rounded-2xl bg-slate-900/80 border border-amber-500/25 text-left max-w-[160px] shadow-md backdrop-blur-xl">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              <div className="absolute -right-2 top-10 hidden xl:flex flex-col gap-1.5 p-3 rounded-2xl bg-slate-900/95 border border-amber-500/25 text-left max-w-[160px] shadow-sm">
+                <div>
                   <span className="text-[9px] uppercase tracking-widest text-amber-300 font-semibold">AUTHENTICITY</span>
                 </div>
                 <div className="text-[11px] font-mono text-white/90 font-medium">SHA-256 HASH</div>
                 <div className="text-[10px] font-mono text-amber-200/70 truncate">0x9f8c...3a1e</div>
               </div>
 
-              <div className="absolute -left-4 bottom-14 hidden xl:flex items-center gap-3 p-3 rounded-2xl bg-slate-900/80 border border-amber-500/25 shadow-md backdrop-blur-xl">
+              <div className="absolute -left-4 bottom-14 hidden xl:flex items-center gap-3 p-3 rounded-2xl bg-slate-900/95 border border-amber-500/25 shadow-sm">
                 <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
@@ -400,36 +435,38 @@ export function MuseumHeroShowcase({ onEnterApp }) {
                 ].map((cat, idx) => {
                   const isActive = activeCategory === idx
                   return (
-                    <li
-                      key={cat}
-                      onClick={() => {
-                        setActiveCategory(idx)
-                        setActiveCard(EXHIBIT_DATA[idx]?.activeCardIdx ?? 0)
-                      }}
-                      className={`group cursor-pointer py-2.5 transition-colors lg:text-right ${
-                        isActive
-                          ? 'border-b-2 border-amber-400 bg-amber-500/10 px-2 rounded-t'
-                          : 'border-b border-slate-700/60 hover:border-amber-400/40'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between lg:justify-end gap-3">
-                        <span
-                          className={`text-xs font-mono ${
-                            isActive ? 'text-amber-400 font-bold' : 'text-slate-400 group-hover:text-amber-200'
-                          }`}
-                        >
-                          0{idx + 1}
-                        </span>
-                        <span
-                          className={`font-medium transition-colors ${
-                            isActive
-                              ? 'text-white font-semibold'
-                              : 'text-slate-300 group-hover:text-amber-200'
-                          }`}
-                        >
-                          {cat}
-                        </span>
-                      </div>
+                    <li key={cat}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveCategory(idx)
+                          setActiveCard(EXHIBIT_DATA[idx]?.activeCardIdx ?? 0)
+                        }}
+                        className={`w-full group py-2.5 transition-colors lg:text-right cursor-pointer focus:outline-hidden focus:ring-1 focus:ring-amber-400 rounded-sm ${
+                          isActive
+                            ? 'border-b-2 border-amber-400 bg-amber-500/10 px-2'
+                            : 'border-b border-slate-700/60 hover:border-amber-400/40'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between lg:justify-end gap-3">
+                          <span
+                            className={`text-xs font-mono ${
+                              isActive ? 'text-amber-400 font-bold' : 'text-slate-400 group-hover:text-amber-200'
+                            }`}
+                          >
+                            0{idx + 1}
+                          </span>
+                          <span
+                            className={`font-medium transition-colors ${
+                              isActive
+                                ? 'text-white font-semibold'
+                                : 'text-slate-300 group-hover:text-amber-200'
+                            }`}
+                          >
+                            {cat}
+                          </span>
+                        </div>
+                      </button>
                     </li>
                   )
                 })}
@@ -452,7 +489,6 @@ export function MuseumHeroShowcase({ onEnterApp }) {
         <div className="relative z-20 mt-6 pt-4 border-t border-slate-700/60">
           <div className="flex items-center justify-between mb-3 px-1">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
               <span className="text-xs uppercase tracking-[0.25em] text-slate-300 font-semibold">
                 Featured Exhibits
               </span>
@@ -476,25 +512,27 @@ export function MuseumHeroShowcase({ onEnterApp }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {CARDS.map((card, idx) => {
               const isSelected = activeCard === idx
+              const CardIcon = [Layers, Shield, Feather, ScrollText][idx] || Landmark
               return (
-                <div
+                <button
                   key={card.id}
+                  type="button"
                   onClick={() => setActiveCard(idx)}
-                  className={`rounded-2xl p-4 flex gap-4 items-center cursor-pointer transition-all backdrop-blur-2xl ${
+                  className={`text-left rounded-2xl p-4 flex gap-4 items-center cursor-pointer transition-all border ${
                     isSelected
-                      ? 'bg-amber-500/15 border-2 border-amber-400 shadow-md'
-                      : 'bg-[#121624]/45 border border-white/10 hover:border-amber-400/50 hover:bg-[#141926]/65'
+                      ? 'bg-amber-500/15 border-amber-400 shadow-md ring-1 ring-amber-400/30'
+                      : 'bg-slate-900/90 border-slate-800 hover:border-amber-400/50 hover:bg-slate-900'
                   }`}
                 >
                   <div
                     className={`font-serif text-3xl font-bold shrink-0 ${
-                      isSelected ? 'text-amber-400' : 'text-slate-400'
+                      isSelected ? 'text-amber-400' : 'text-slate-500'
                     }`}
                   >
                     {card.number}
                   </div>
-                  <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-slate-900 border border-amber-500/25 flex items-center justify-center p-2 text-amber-400">
-                    <Sparkles className="w-6 h-6" />
+                  <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-slate-950 border border-amber-500/25 flex items-center justify-center p-2 text-amber-400">
+                    <CardIcon className="w-6 h-6" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-semibold text-white truncate tracking-wide">
@@ -504,7 +542,7 @@ export function MuseumHeroShowcase({ onEnterApp }) {
                       {card.desc}
                     </div>
                   </div>
-                </div>
+                </button>
               )
             })}
           </div>
@@ -529,8 +567,7 @@ export function MuseumHeroShowcase({ onEnterApp }) {
               <X className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-2 mb-3">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <div className="mb-3">
               <span className="text-xs uppercase tracking-[0.3em] text-amber-400 font-semibold">
                 {currentCardData.tag}
               </span>

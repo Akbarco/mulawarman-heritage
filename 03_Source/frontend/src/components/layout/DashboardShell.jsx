@@ -12,7 +12,6 @@ import {
   Eye,
   Cpu,
   ChevronRight,
-  Sparkles,
   Sun,
   Moon,
 } from 'lucide-react'
@@ -45,14 +44,14 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen text-slate-100 flex flex-col md:flex-row antialiased relative select-none animate-page-enter">
-      {/* SIDEBAR (Transparan Frosted Glass) */}
-      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-white/10 bg-[#0f172a]/60 backdrop-blur-2xl flex flex-col justify-between">
+      {/* SIDEBAR (Clean Solid Architectural Surface) */}
+      <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-white/10 bg-[#0c1222] flex flex-col justify-between">
         <div>
           {/* Logo & Branding */}
           <div className="p-4 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl overflow-hidden p-[1px] bg-white/[0.08] border border-white/15 backdrop-blur-md shadow-sm shrink-0">
-                <img src={logoImg} alt="Mulawarman Logo" className="w-full h-full object-cover rounded-[10px]" />
+              <div className="w-9 h-9 rounded-xl overflow-hidden p-[1px] bg-slate-800 border border-slate-700/80 shadow-xs shrink-0">
+                <img src={logoImg} alt="Mulawarman Logo" width={36} height={36} className="w-full h-full object-cover rounded-[10px]" />
               </div>
               <div>
                 <div className="font-serif font-semibold text-sm text-white leading-none tracking-wide">
@@ -111,10 +110,10 @@ export function DashboardShell({
                 <button
                   type="button"
                   onClick={onViewShowcase}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/[0.05] hover:bg-amber-500/15 backdrop-blur-md text-amber-200 border border-amber-500/25 hover:border-amber-400/60 transition-all cursor-pointer group shadow-sm"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/[0.07] hover:bg-amber-500/15 text-amber-200 border border-amber-500/25 hover:border-amber-400/60 transition-all cursor-pointer group shadow-xs"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Sparkles className="w-4 h-4 shrink-0 text-amber-400 group-hover:rotate-12 transition-transform" />
+                    <Landmark className="w-4 h-4 shrink-0 text-amber-400 group-hover:scale-105 transition-transform" />
                     <span>Showcase Hero UI</span>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
@@ -126,7 +125,7 @@ export function DashboardShell({
 
         {/* Sidebar Footer: Connected Wallet & Logout */}
         <div className="p-3 border-t border-white/10 space-y-2 bg-white/[0.01]">
-          <div className="p-2.5 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-xs space-y-1">
+          <div className="p-2.5 rounded-xl border border-white/10 bg-white/[0.03] text-xs space-y-1">
             <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span className="flex items-center gap-1.5">
                 <span
@@ -187,7 +186,7 @@ export function DashboardShell({
           {/* Header Controls: Network Switcher & Quick Role Switcher */}
           <div className="flex items-center gap-3">
             {/* Network Selector */}
-            <div className="hidden sm:flex items-center bg-white/[0.04] border border-amber-500/20 rounded-full p-0.5 text-xs backdrop-blur-md">
+            <div className="hidden sm:flex items-center bg-white/[0.04] border border-amber-500/20 rounded-full p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => onSwitchNetwork('localhost')}
@@ -216,7 +215,7 @@ export function DashboardShell({
             </div>
 
             {/* Quick Role Switcher */}
-            <div className="flex items-center bg-white/[0.04] border border-amber-500/20 rounded-full p-0.5 text-xs backdrop-blur-md">
+            <div className="flex items-center bg-white/[0.04] border border-amber-500/20 rounded-full p-0.5 text-xs">
               {[
                 { id: 'visitor', label: 'Pengunjung', icon: Eye },
                 { id: 'curator', label: 'Kurator', icon: UserCheck },
@@ -247,7 +246,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-amber-500/25 hover:border-amber-400/60 backdrop-blur-md text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer shadow-xs"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-amber-500/25 hover:border-amber-400/60 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer shadow-xs"
               title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
             >
               {theme === 'dark' ? (

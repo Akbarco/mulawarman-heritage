@@ -157,6 +157,7 @@ async def run_all_6_scenarios():
             svm_prediction=pred_amb["comparator_svm"]["predicted_category"],
             metadata_version=1,
             parent_token_id=0,
+            allow_low_confidence_override=True,
             file=make_upload_file(ambiguous_bytes, "ood_anomali_objek.jpg"),
         )
         meta_json = pin_corrected["metadata_json"]

@@ -10,13 +10,18 @@ export default defineConfig({
       "/api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,
-        bypass: (req) => {
-          if (req.url && req.url.startsWith("/api/sample-image/")) {
-            return req.url;
-          }
-        },
       },
       "/ipfs": "http://127.0.0.1:8000",
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ["react", "react-dom"],
+          web3: ["ethers"],
+        },
+      },
     },
   },
 });

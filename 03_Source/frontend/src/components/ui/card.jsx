@@ -5,7 +5,7 @@ export function Card({ className, children, ...props }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-white/10 bg-[#121624]/45 backdrop-blur-2xl text-slate-100 shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-all hover:border-amber-400/40 hover:bg-[#141926]/60',
+        'rounded-2xl border border-white/10 bg-[#131c31]/95 text-slate-100 shadow-sm transition-all hover:border-amber-400/40 hover:bg-[#131c31]',
         className
       )}
       {...props}

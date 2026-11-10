@@ -3,7 +3,7 @@
   "contractName": "MulawarmanArtifactNFT",
   "standard": "ERC-721 (OpenZeppelin v5.0)",
   "solidityVersion": "0.8.24",
-  "networkName": "hardhat",
+  "networkName": "localhost",
   "chainId": 31337,
   "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
   "roles": {
@@ -12,7 +12,7 @@
     "visitor_collector": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
   },
   "deploymentReceipt": {
-    "transactionHash": "0x51596cd7210d33bcb7375616842307f22c6a13890169e6dd7dd0fd057ad6494e",
+    "transactionHash": "0xa627a29372223acae6288c1ccea6240118f0f2f4a3aef4403307e6ccd894677b",
     "blockNumber": 1,
     "gasUsed": "2075348"
   },
@@ -53,5 +53,5 @@
     "targetChainId": 11155111,
     "note": "Pengembangan dan verifikasi otomatis dijalankan pada Hardhat Local Network (Chain ID 31337). Siap dideploy ke Sepolia (Chain ID 11155111) dengan mengisi SEPOLIA_PRIVATE_KEY pada .env dan menjalankan 'npm run deploy:sepolia'."
   },
-  "deployedAt": "2026-11-09T05:37:08.870Z"
+  "deployedAt": "2026-11-10T06:12:19.103Z"
 }

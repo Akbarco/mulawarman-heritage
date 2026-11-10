@@ -72,7 +72,7 @@ export const INITIAL_EDITIONS = [
     parentTokenId: 0,
     publisher: contractData.roles?.curator || '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
     owner: contractData.roles?.visitor_collector || '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
-    eraAndOrigin: 'Abad ke-19 (c. 1880) — Hulu Sungai Mahakam, Kalimantan Timur',
+    eraAndOrigin: 'Abad ke-19 (c. 1880), Hulu Sungai Mahakam, Kalimantan Timur',
     description:
       'Mandau asli dengan bilah besi bertatahkan ornamen kuningan motif sulur dan mata kalung. Hulu terbuat dari tanduk rusa berukir paruh burung Enggang, dilengkapi kumpang kayu berbalut anyaman rotan.',
     license: 'CC-BY-SA 4.0 / Arsip Kuratorial Museum Mulawarman & Tropenmuseum GLAM',
@@ -99,7 +99,7 @@ export const INITIAL_EDITIONS = [
     parentTokenId: 0,
     publisher: contractData.roles?.curator || '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
     owner: contractData.roles?.curator || '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
-    eraAndOrigin: 'Abad ke-16 – 17 (Dinasti Ming) — Jingdezhen (Koleksi Keramologika Kutai)',
+    eraAndOrigin: 'Abad ke-16 - 17 (Dinasti Ming), Jingdezhen (Koleksi Keramologika Kutai)',
     description:
       'Guci porselen berglasir biru kobalt dengan lukisan motif naga awan dan bunga teratai. Digunakan sebagai benda pusaka kerajaan dan adat di lembah Sungai Mahakam.',
     license: 'CC-BY-SA 4.0 / Arsip Keramologika Museum Mulawarman',
@@ -126,7 +126,7 @@ export const INITIAL_EDITIONS = [
     parentTokenId: 0,
     publisher: contractData.roles?.curator || '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
     owner: contractData.roles?.curator || '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
-    eraAndOrigin: 'Awal Abad ke-20 — Kutai Kartanegara / Mahakam, Kalimantan Timur',
+    eraAndOrigin: 'Awal Abad ke-20, Kutai Kartanegara / Mahakam, Kalimantan Timur',
     description:
       'Topeng kayu berukir karakter paruh burung Enggang dan ornamen spiral khas Dayak (kelunan/aso). Digunakan dalam tarian sakral Hudoq untuk memohon kesuburan tanah dan kelimpahan panen.',
     license: 'CC-BY-SA 4.0 / Arsip Etnografika Museum Mulawarman',
@@ -153,7 +153,7 @@ export const INITIAL_EDITIONS = [
     parentTokenId: 1,
     publisher: contractData.roles?.curator || '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
     owner: contractData.roles?.curator || '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
-    eraAndOrigin: 'Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38) — Kalimantan Timur',
+    eraAndOrigin: 'Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38), Kalimantan Timur',
     description:
       'Revisi katalog v2: Menambahkan rujukan silang nomor registrasi komparatif Tropenmuseum TMnr 518-38 dan hasil analisis metalurgi bilah. Catatan edisi perdana (Token #1) tetap dibekukan.',
     license: 'CC-BY-SA 4.0 / Arsip Kuratorial Museum Mulawarman',

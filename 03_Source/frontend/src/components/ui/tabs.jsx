@@ -5,7 +5,7 @@ export function Tabs({ tabs, activeTab, onChange, className }) {
   return (
     <div
       className={cn(
-        'inline-flex h-10 items-center justify-start rounded-xl bg-slate-800/40 p-1 text-slate-400 border border-amber-500/20 backdrop-blur-xl',
+        'inline-flex h-10 items-center justify-start rounded-xl bg-slate-800/80 p-1 text-slate-400 border border-amber-500/20',
         className
       )}
     >

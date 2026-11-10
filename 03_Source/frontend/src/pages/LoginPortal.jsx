@@ -60,8 +60,8 @@ export function LoginPortal({
       {/* TOP HEADER: Brand & Node Status */}
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between pb-6 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl overflow-hidden p-[1px] bg-white/[0.08] border border-white/15 backdrop-blur-md shadow-sm shrink-0">
-            <img src={logoImg} alt="Mulawarman Logo" className="w-full h-full object-cover rounded-[10px]" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden p-[1px] bg-slate-800 border border-slate-700/80 shadow-xs shrink-0">
+            <img src={logoImg} alt="Mulawarman Logo" width={40} height={40} className="w-full h-full object-cover rounded-[10px]" />
           </div>
           <div>
             <div className="font-serif text-lg tracking-[0.16em] font-medium text-white uppercase">
@@ -75,7 +75,7 @@ export function LoginPortal({
 
         <div className="flex items-center gap-3">
           {/* AI Backend Status Pill */}
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-amber-500/20 backdrop-blur-md text-xs">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-amber-500/20 text-xs">
             <span
               className={cn(
                 'w-2 h-2 rounded-full',
@@ -88,7 +88,7 @@ export function LoginPortal({
           </div>
 
           {/* Network Switcher */}
-          <div className="flex items-center gap-1 bg-white/[0.05] border border-amber-500/20 rounded-full p-1 backdrop-blur-md">
+          <div className="flex items-center gap-1 bg-white/[0.05] border border-amber-500/20 rounded-full p-1">
             <button
               type="button"
               onClick={() => onSwitchNetwork('localhost')}
@@ -120,7 +120,7 @@ export function LoginPortal({
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.05] border border-amber-500/20 hover:border-amber-400/60 backdrop-blur-md text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.05] border border-amber-500/20 hover:border-amber-400/60 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer shadow-xs"
             title={theme === 'dark' ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap'}
           >
             {theme === 'dark' ? (
@@ -146,22 +146,22 @@ export function LoginPortal({
           <button
             type="button"
             onClick={onViewShowcase}
-            className="w-full py-2.5 px-4 rounded-xl bg-amber-500/[0.05] hover:bg-amber-500/15 backdrop-blur-xl border border-amber-500/25 hover:border-amber-400/80 text-amber-200 text-xs font-semibold flex items-center justify-between transition-all cursor-pointer group shadow-sm"
+            className="w-full py-2.5 px-4 rounded-xl bg-amber-500/[0.07] hover:bg-amber-500/15 border border-amber-500/25 hover:border-amber-400/80 text-amber-200 text-xs font-semibold flex items-center justify-between transition-all cursor-pointer group shadow-xs"
           >
             <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
+              <Landmark className="w-4 h-4 text-amber-400 group-hover:scale-105 transition-transform" />
               <span className="tracking-wide">Buka Desain UI Visual Hero (Gaya Moco Museum)</span>
             </div>
             <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-transform" />
           </button>
         )}
 
-        {/* Centered Glass Card (Transparan + Frosted Blur) */}
-        <div className="rounded-3xl border border-white/15 bg-[#131c31]/45 backdrop-blur-2xl p-6 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.4)]">
+        {/* Centered Solid Heritage Surface */}
+        <div className="rounded-3xl border border-white/15 bg-[#131c31]/95 p-6 sm:p-8 shadow-lg">
           
           <div className="text-center space-y-2 mb-6">
-            <div className="w-20 h-20 rounded-2xl p-[1px] bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-md mx-auto flex items-center justify-center overflow-hidden">
-              <img src={logoImg} alt="Mulawarman Heritage Logo" className="w-full h-full object-cover rounded-[14px]" />
+            <div className="w-20 h-20 rounded-2xl p-[1px] bg-slate-800 border border-slate-700/80 shadow-md mx-auto flex items-center justify-center overflow-hidden">
+              <img src={logoImg} alt="Mulawarman Heritage Logo" width={80} height={80} className="w-full h-full object-cover rounded-[14px]" />
             </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white pt-1">
               Mulawarman <span className="font-light italic text-amber-400">Heritage</span>
@@ -173,7 +173,7 @@ export function LoginPortal({
 
           <div className="space-y-4">
             {/* Wallet Connect Strip */}
-            <div className="p-3.5 rounded-2xl border border-amber-500/20 bg-amber-500/[0.03] backdrop-blur-xl flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl border border-amber-500/20 bg-amber-500/[0.04] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0">
                   <Wallet className="w-4 h-4" />
@@ -198,9 +198,8 @@ export function LoginPortal({
 
             {/* Role Gate Selection */}
             <div className="space-y-2.5 pt-1">
-              <div className="text-[11px] font-semibold text-amber-300 uppercase tracking-[0.2em] px-1 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                <span>Pilih Peran Masuk (Role Gate)</span>
+              <div className="text-[11px] font-semibold text-amber-300 uppercase tracking-[0.2em] px-1">
+                Pilih Peran Masuk (Role Gate)
               </div>
 
               <div className="space-y-2">
@@ -212,7 +211,7 @@ export function LoginPortal({
                       type="button"
                       onClick={() => onSelectRole(r.roleKey)}
                       className={cn(
-                        'w-full p-4 rounded-2xl border border-white/10 bg-[#162138]/40 hover:bg-[#1c2a47]/65 backdrop-blur-xl transition-all text-left flex items-center justify-between gap-4 group cursor-pointer shadow-sm hover:border-amber-400/40'
+                        'w-full p-4 rounded-2xl border border-white/10 bg-[#162138]/60 hover:bg-[#1c2a47] transition-all text-left flex items-center justify-between gap-4 group cursor-pointer shadow-xs hover:border-amber-400/40'
                       )}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
@@ -247,9 +246,8 @@ export function LoginPortal({
           {/* Footer Info Strip */}
           <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
             <span className="font-mono">Kontrak: <span className="text-amber-300 font-semibold">{shortenHex(currentNet.contractAddress, 6, 4)}</span></span>
-            <span className="flex items-center gap-1.5 text-slate-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-              <span>{editionsCount} Koleksi On-Chain</span>
+            <span className="text-slate-300 font-medium">
+              {editionsCount} Koleksi On-Chain
             </span>
           </div>
         </div>

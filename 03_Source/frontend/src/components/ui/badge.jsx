@@ -3,16 +3,16 @@ import { cn } from '../../lib/utils'
 
 export function Badge({ className, variant = 'default', dot = false, children, ...props }) {
   const variants = {
-    default: 'border-white/15 bg-white/10 text-white backdrop-blur-md',
-    gold: 'border-amber-400/35 bg-amber-500/15 text-amber-200 backdrop-blur-md',
-    secondary: 'border-white/10 bg-slate-800/80 text-slate-200 backdrop-blur-md',
+    default: 'border-white/15 bg-white/10 text-white',
+    gold: 'border-amber-400/35 bg-amber-500/15 text-amber-200',
+    secondary: 'border-white/10 bg-slate-800 text-slate-200',
     outline: 'border-amber-500/25 bg-transparent text-amber-200',
-    blue: 'border-sky-500/30 bg-sky-500/15 text-sky-300 backdrop-blur-md',
-    cyan: 'border-cyan-500/30 bg-cyan-500/15 text-cyan-300 backdrop-blur-md',
-    verified: 'border-amber-500/35 bg-amber-500/15 text-amber-300 backdrop-blur-md',
-    destructive: 'border-rose-500/30 bg-rose-500/15 text-rose-300 backdrop-blur-md',
-    warning: 'border-amber-500/30 bg-amber-500/15 text-amber-300 backdrop-blur-md',
-    orange: 'border-orange-500/30 bg-orange-500/15 text-orange-300 backdrop-blur-md',
+    blue: 'border-sky-500/30 bg-sky-500/15 text-sky-300',
+    cyan: 'border-cyan-500/30 bg-cyan-500/15 text-cyan-300',
+    verified: 'border-amber-500/35 bg-amber-500/15 text-amber-300',
+    destructive: 'border-rose-500/30 bg-rose-500/15 text-rose-300',
+    warning: 'border-amber-500/30 bg-amber-500/15 text-amber-300',
+    orange: 'border-orange-500/30 bg-orange-500/15 text-orange-300',
   }
 
   const dotColors = {

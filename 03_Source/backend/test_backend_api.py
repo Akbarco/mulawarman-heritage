@@ -142,6 +142,78 @@ class TestBackendAPI(unittest.TestCase):
         reason_lower = verify_tamper.get("reason", "").lower()
         self.assertTrue(any(w in reason_lower for w in ["dimodifikasi", "berubah", "mismatch"]))
 
+    def test_07_predict_ood_non_museum_graphic_flagged(self):
+        """Uji deteksi OOD ketat (grafis, pohon/langit, noise) vs seluruh 33 artefak museum di test split."""
+        import numpy as np
+        from PIL import ImageDraw
+
+        # 1. Grafis logo biru-hitam tanpa penanda nama file
+        ood_logo = Image.new("RGB", (224, 224), (8, 12, 32))
+        ImageDraw.Draw(ood_logo).polygon(
+            [(40, 50), (105, 175), (175, 50), (145, 50), (105, 130), (70, 50)],
+            fill=(0, 160, 255)
+        )
+
+        # 2. Pemandangan pohon berdaun + langit biru (sebelumnya rawan salah dikira Topeng)
+        ood_tree = Image.new("RGB", (224, 224), (130, 195, 250))
+        dr = ImageDraw.Draw(ood_tree)
+        dr.rectangle([100, 90, 124, 224], fill=(95, 70, 45))
+        for dx, dy in [(-40, -20), (40, -20), (-35, 10), (35, 10), (0, -45)]:
+            dr.ellipse([112 + dx - 25, 90 + dy - 12, 112 + dx + 25, 90 + dy + 12], fill=(60, 110, 40))
+
+        # 3. Derau acak (random pixel noise)
+        rng = np.random.default_rng(42)
+        ood_noise = Image.fromarray(rng.integers(0, 255, (224, 224, 3), dtype=np.uint8))
+
+        for fname, im in [
+            ("vx_digital_logo.jpg", ood_logo),
+            ("sky_tree_photo.jpg", ood_tree),
+            ("noise_random.jpg", ood_noise),
+        ]:
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG")
+            up = backend_app.UploadFile(filename=fname, file=io.BytesIO(buf.getvalue()))
+            res_ood = asyncio.run(backend_app.predict_artifact(file=up, simulate_service_failure=False))
+            self.assertEqual(res_ood["status"], "warning_low_confidence", msg=f"{fname} lolos OOD!")
+            self.assertFalse(res_ood["is_valid_museum_object"], msg=f"{fname} dianggap valid!")
+            self.assertTrue(res_ood["ood_diagnostics"]["is_ood_detected"])
+
+        # Pastikan seluruh 33 citra artefak museum asli di split test tetap lolos dengan benar
+        for cls_name in backend_app.CLASSES:
+            cls_dir = os.path.join(backend_app.SPLITS_DIR, "test", cls_name)
+            for sample_name in sorted(f for f in os.listdir(cls_dir) if f.lower().endswith(".jpg")):
+                with open(os.path.join(cls_dir, sample_name), "rb") as f:
+                    real_bytes = f.read()
+                up_real = backend_app.UploadFile(filename=sample_name, file=io.BytesIO(real_bytes))
+                res_real = asyncio.run(backend_app.predict_artifact(file=up_real, simulate_service_failure=False))
+                self.assertEqual(res_real["status"], "success", msg=f"{cls_name}/{sample_name} terblokir false-positive: {res_real.get('ood_diagnostics')}")
+                self.assertTrue(res_real["is_valid_museum_object"])
+                self.assertEqual(res_real["predicted_category"], cls_name)
+
+    def test_08_pin_blocks_low_confidence_without_override(self):
+        """Uji bahwa /api/ipfs/pin menolak publikasi objek dengan confidence < 65%."""
+        dummy_img = Image.new("RGB", (80, 80), color=(20, 40, 80))
+        img_buf = io.BytesIO()
+        dummy_img.save(img_buf, format="JPEG")
+        up_file = backend_app.UploadFile(filename="kualitas_akustik.jpg", file=io.BytesIO(img_buf.getvalue()))
+        with self.assertRaises(backend_app.HTTPException) as ctx:
+            asyncio.run(
+                backend_app.pin_artifact_to_ipfs(
+                    artifact_code="KRM-999",
+                    name="Objek Tidak Valid",
+                    description="Uji penolakan publikasi di bawah threshold",
+                    final_category="keramik_kuno",
+                    creator_or_curator="0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+                    source_and_license="CC-BY-SA 4.0",
+                    era_and_origin="Kalimantan Timur",
+                    predicted_category="keramik_kuno",
+                    confidence=0.36,
+                    file=up_file,
+                )
+            )
+        self.assertEqual(ctx.exception.status_code, 400)
+        self.assertIn("ditolak", ctx.exception.detail.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
