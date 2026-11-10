@@ -11,7 +11,7 @@
         "predicted_category": "senjata_tradisional",
         "confidence": 1.0,
         "content_hash": "0x536e51021c2c491efcd8982ccfe146ece85689a7a660bf4f3e7412eccca5d912",
-        "token_uri": "ipfs://QmTbgt3x9UwQE1bsNn8h2tfteR1KE4uC4aqUnNnpCQnMUh",
+        "token_uri": "ipfs://Qmf7c1z3GioJp3cBorfb7gJ1Pc6Z4LCQEC31Xr47US6xAK",
         "artifact_code": "KRG-E2E-001"
       },
       "passed": true
@@ -22,7 +22,7 @@
       "expected": "Sistem menolak file rusak (HTTP 400) sebelum inferensi AI dan tidak membuat transaksi blockchain",
       "actual": {
         "rejected": true,
-        "message": "HTTP 400: Berkas citra rusak atau format tidak didukung (cannot identify image file <_io.BytesIO object at 0x000001C129957B50>). Proses inferensi dan penerbitan dibatalkan."
+        "message": "HTTP 400: Berkas citra rusak atau format tidak didukung (cannot identify image file <_io.BytesIO object at 0x000001485795B5B0>). Proses inferensi dan penerbitan dibatalkan."
       },
       "passed": true
     },
@@ -50,18 +50,19 @@
     },
     {
       "scenario_id": 5,
-      "name": "Transaksi Blockchain Ditolak (UnauthorizedAccount / DuplicateArtifactCode / EmptyInput)",
-      "expected": "Smart contract me-revert transaksi dengan custom error (`UnauthorizedAccount`, `DuplicateArtifactCode`, `ArtifactNotFound`) yang diverifikasi melalui 15 unit test Hardhat",
+      "name": "Transaksi Blockchain Ditolak (NotAuthorizedCurator / DuplicateArtifactCode / InvalidParameter)",
+      "expected": "Smart contract me-revert transaksi dengan custom error (`NotAuthorizedCurator`, `DuplicateArtifactCode`, `NonExistentToken`, `InvalidParentVersion`) yang diverifikasi melalui 15 unit test Hardhat",
       "actual": {
         "verified_by_hardhat_tests": 15,
         "coverage_statements_pct": 100.0,
         "custom_errors_tested": [
-          "UnauthorizedAccount",
+          "NotAdmin",
+          "NotAuthorizedCurator",
+          "InvalidRecipientAddress",
+          "InvalidParameter",
           "DuplicateArtifactCode",
-          "EmptyInput",
-          "InvalidSHA256Hash",
-          "MetadataFrozen",
-          "ArtifactNotFound"
+          "NonExistentToken",
+          "InvalidParentVersion"
         ]
       },
       "passed": true

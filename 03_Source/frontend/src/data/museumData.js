@@ -53,7 +53,7 @@ export const ROLE_ACCOUNTS = {
     label: 'Admin & Evaluator Akademik',
     subLabel: 'Contract Owner & AI/Blockchain Auditor',
     description:
-      'Mengelola otorisasi alamat wallet kurator pada smart contract (setCuratorAuthorization), memantau konfigurasi jaringan Local/Sepolia, mengevaluasi Confusion Matrix 3x3 & 10 skenario RAG, serta mengaudit 6 skenario integrasi & biaya gas.',
+      'Mengelola otorisasi alamat wallet kurator pada smart contract (setCurator), memantau konfigurasi jaringan Local/Sepolia, mengevaluasi Confusion Matrix 3x3 & 10 skenario RAG, serta mengaudit 6 skenario integrasi & biaya gas.',
     address: contractData.roles?.admin || '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
     isAuthorizedCurator: true,
     isAdmin: true,
@@ -76,10 +76,10 @@ export const INITIAL_EDITIONS = [
     description:
       'Mandau asli dengan bilah besi bertatahkan ornamen kuningan motif sulur dan mata kalung. Hulu terbuat dari tanduk rusa berukir paruh burung Enggang, dilengkapi kumpang kayu berbalut anyaman rotan.',
     license: 'CC-BY-SA 4.0 / Arsip Kuratorial Museum Mulawarman & Tropenmuseum GLAM',
-    metadataURI: 'ipfs://QmMulawarmanMandauKenyahV1Metadata',
-    mediaCid: 'QmMulawarmanMandauKenyahV1Media',
+    metadataURI: 'ipfs://QmP8nLAmrup1djFL71fbK8qfcMWgS2sEi23id46ipb6of6',
+    mediaCid: 'QmeAmAfRsgw37Dwc1SR25exJaKd9sBBNu1guv62SjNt7at',
     metadataCid: 'QmP8nLAmrup1djFL71fbK8qfcMWgS2sEi23id46ipb6of6',
-    contentHash: '0x6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b',
+    contentHash: '0x058fa3259a850e912e8a3daeb968181607b9b19e795e1089f6ed4f8b648cb6ff',
     imageUrl: '/sample-image/senjata_tradisional/senjata_tradisional_001.jpg',
     txHash:
       contractData.gasObservations?.mint_edition_1_MND001?.txHash ||
@@ -103,10 +103,10 @@ export const INITIAL_EDITIONS = [
     description:
       'Guci porselen berglasir biru kobalt dengan lukisan motif naga awan dan bunga teratai. Digunakan sebagai benda pusaka kerajaan dan adat di lembah Sungai Mahakam.',
     license: 'CC-BY-SA 4.0 / Arsip Keramologika Museum Mulawarman',
-    metadataURI: 'ipfs://QmMulawarmanGuciMingTajauV1Metadata',
-    mediaCid: 'QmMulawarmanGuciMingTajauV1Media',
-    metadataCid: 'QmQPwHxaL1qSpvKyJz51VZ62k2LM5xdFzzs48wWKQSdSsd',
-    contentHash: '0xd4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35',
+    metadataURI: 'ipfs://QmNoZap8s5dGcBjrim5QGPo1FSJ3dz96agcm2ncEvwv4bP',
+    mediaCid: 'QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv',
+    metadataCid: 'QmNoZap8s5dGcBjrim5QGPo1FSJ3dz96agcm2ncEvwv4bP',
+    contentHash: '0x40571674e525f4958667714ba5b35ea2d9b84e6b55bb26f884791fb28ae7d1a1',
     imageUrl: '/sample-image/keramik_kuno/keramik_kuno_016.jpg',
     txHash:
       contractData.gasObservations?.mint_edition_2_KRM001?.txHash ||
@@ -130,10 +130,10 @@ export const INITIAL_EDITIONS = [
     description:
       'Topeng kayu berukir karakter paruh burung Enggang dan ornamen spiral khas Dayak (kelunan/aso). Digunakan dalam tarian sakral Hudoq untuk memohon kesuburan tanah dan kelimpahan panen.',
     license: 'CC-BY-SA 4.0 / Arsip Etnografika Museum Mulawarman',
-    metadataURI: 'ipfs://QmMulawarmanTopengHudoqV1Metadata',
-    mediaCid: 'QmMulawarmanTopengHudoqV1Media',
+    metadataURI: 'ipfs://QmSmCrkRoawTHuasw7V1skDXprU9ooTtwWx2miwPwsSDuZ',
+    mediaCid: 'QmdmPRYedgq8jKTU1TmfiJKKQdCKm1QFvTxY4JWHRf4pCZ',
     metadataCid: 'QmSmCrkRoawTHuasw7V1skDXprU9ooTtwWx2miwPwsSDuZ',
-    contentHash: '0x4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce',
+    contentHash: '0xa71f828958cee4e5caaa32149c4bfde689a6f7465a0e31815b6d6f4876b399e1',
     imageUrl: '/sample-image/topeng_tradisional/topeng_tradisional_004.jpg',
     txHash:
       contractData.gasObservations?.mint_edition_3_TPG001?.txHash ||
@@ -157,10 +157,10 @@ export const INITIAL_EDITIONS = [
     description:
       'Revisi katalog v2: Menambahkan rujukan silang nomor registrasi komparatif Tropenmuseum TMnr 518-38 dan hasil analisis metalurgi bilah. Catatan edisi perdana (Token #1) tetap dibekukan.',
     license: 'CC-BY-SA 4.0 / Arsip Kuratorial Museum Mulawarman',
-    metadataURI: 'ipfs://QmMulawarmanMandauKenyahV2RevisedMetadata',
-    mediaCid: 'QmMulawarmanMandauKenyahV1Media',
-    metadataCid: 'Qmci3RfasFoyqrB5bkW2snX7PApHzD7HNB8ZABhMWNrMfb',
-    contentHash: '0x4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a',
+    metadataURI: 'ipfs://QmPNmVCufTX6Wtw24fRwyymXisAGcKzcVHzBm8ErEbfW8N',
+    mediaCid: 'QmeAmAfRsgw37Dwc1SR25exJaKd9sBBNu1guv62SjNt7at',
+    metadataCid: 'QmPNmVCufTX6Wtw24fRwyymXisAGcKzcVHzBm8ErEbfW8N',
+    contentHash: '0x058fa3259a850e912e8a3daeb968181607b9b19e795e1089f6ed4f8b648cb6ff',
     imageUrl: '/sample-image/senjata_tradisional/senjata_tradisional_001.jpg',
     txHash:
       contractData.gasObservations?.publish_catalog_version_v2?.txHash ||
@@ -198,8 +198,8 @@ export const INTEGRATION_SCENARIOS = [
     title: 'Skenario 3: Penolakan Akses Ilegal Non-Kurator (Smart Contract Access Control)',
     courses: 'Blockchain Security',
     prereq: 'Wallet Pengunjung/Kolektor (tidak terdaftar di authorizedCurators) mencoba memanggil mintArtifactEdition.',
-    expected: 'Transaksi ditolak (revert) secara deterministik oleh EVM dengan custom error UnauthorizedCurator(address).',
-    actual: 'Revert terverifikasi: custom error UnauthorizedCurator(0x3C44...93BC) pada pengujian kontrak & sandbox UI.',
+    expected: 'Transaksi ditolak (revert) secara deterministik oleh EVM dengan custom error NotAuthorizedCurator(address).',
+    actual: 'Revert terverifikasi: custom error NotAuthorizedCurator(0x3C44...93BC) pada pengujian kontrak & sandbox UI.',
     status: 'LULUS',
     evidencePath: '03_Source/contracts/test/MulawarmanArtifactNFT.test.js',
   },

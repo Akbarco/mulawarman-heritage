@@ -8,9 +8,9 @@ Dokumen ini memenuhi ketentuan **Tabel 11 (`04_Portofolio_AI_dan_Blockchain/Bloc
 
 ### A. Pemisahan Data *On-Chain* vs *Off-Chain*
 Sesuai praktik terbaik rekayasa blockchain (Bagian 5C Hal. 12), berkas gambar resolusi tinggi dan dokumen JSON metadata lengkap **tidak disimpan mentah di dalam storage EVM** karena biaya gas yang sangat mahal ($\approx 20.000$ gas per 32 byte *SSTORE*). Sebagai gantinya:
-1. **Off-Chain (Hybrid IPFS Pinning — [`03_Source/backend/ipfs_service.py`](file:///d:/KULIAH/AI%20BC/03_Source/backend/ipfs_service.py)):**
+1. **Off-Chain (Hybrid IPFS Pinning — [`03_Source/backend/ipfs_service.py`](../../03_Source/backend/ipfs_service.py)):**
    * Menyimpan berkas citra artefak (`mediaCid`), laporan telemetri AI (`aiReportCid`), dan bundel standar ERC-721 (`metadataCid`).
-2. **On-Chain ([`MulawarmanArtifactNFT.sol`](file:///d:/KULIAH/AI%20BC/03_Source/contracts/contracts/MulawarmanArtifactNFT.sol)):**
+2. **On-Chain ([`MulawarmanArtifactNFT.sol`](../../03_Source/contracts/contracts/MulawarmanArtifactNFT.sol)):**
    * Hanya menyimpan *pointer* `metadataURI` (`ipfs://<CID>`) dan intisari kriptografi 32-byte `bytes32 contentHash` (hasil fungsi `SHA-256` atas kanonikalisasi JSON metadata & citra).
 
 ### B. Pembuktian Deteksi Manipulasi 1-Byte (*Tamper Detection*)

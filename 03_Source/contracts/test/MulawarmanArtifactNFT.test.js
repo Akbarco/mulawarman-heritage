@@ -195,6 +195,17 @@ describe("MulawarmanArtifactNFT (Tema P2: Museum Digital Terpadu)", function () 
     await expect(
       nftContract.connect(curator).publishNewCatalogVersion(1n, collector.address, SAMPLE_URI_V2, "")
     ).to.be.revertedWithCustomError(nftContract, "InvalidParameter");
+
+    // Setelah v2 (Token #2) terbit, percabangan ulang dari v1 (Token #1) harus ditolak dengan InvalidParentVersion
+    await nftContract
+      .connect(curator)
+      .publishNewCatalogVersion(1n, collector.address, SAMPLE_URI_V2, SAMPLE_HASH_V2);
+
+    await expect(
+      nftContract.connect(curator).publishNewCatalogVersion(1n, collector.address, "ipfs://QmDuplicateV2", SAMPLE_HASH_V2)
+    )
+      .to.be.revertedWithCustomError(nftContract, "InvalidParentVersion")
+      .withArgs(1n, 2n);
   });
 
   it("Test 12: Pemilik sah dapat melakukan transfer token dan mengubah ownerOf serta balanceOf dengan benar", async function () {

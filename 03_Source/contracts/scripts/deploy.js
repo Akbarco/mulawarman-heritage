@@ -37,8 +37,8 @@ async function main() {
       signerCurator.address,
       "MND-001",
       "senjata_tradisional",
-      "ipfs://QmMulawarmanMandauKenyahV1Metadata",
-      "0x6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+      "ipfs://QmP8nLAmrup1djFL71fbK8qfcMWgS2sEi23id46ipb6of6",
+      "0x058fa3259a850e912e8a3daeb968181607b9b19e795e1089f6ed4f8b648cb6ff"
     );
   const rc1 = await tx1.wait();
 
@@ -48,8 +48,8 @@ async function main() {
       signerCurator.address,
       "KRM-001",
       "keramik_kuno",
-      "ipfs://QmMulawarmanGuciMingTajauV1Metadata",
-      "0xd4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+      "ipfs://QmNoZap8s5dGcBjrim5QGPo1FSJ3dz96agcm2ncEvwv4bP",
+      "0x40571674e525f4958667714ba5b35ea2d9b84e6b55bb26f884791fb28ae7d1a1"
     );
   const rc2 = await tx2.wait();
 
@@ -59,8 +59,8 @@ async function main() {
       signerCurator.address,
       "TPG-001",
       "topeng_tradisional",
-      "ipfs://QmMulawarmanTopengHudoqV1Metadata",
-      "0x4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+      "ipfs://QmSmCrkRoawTHuasw7V1skDXprU9ooTtwWx2miwPwsSDuZ",
+      "0xa71f828958cee4e5caaa32149c4bfde689a6f7465a0e31815b6d6f4876b399e1"
     );
   const rc3 = await tx3.wait();
 
@@ -70,8 +70,8 @@ async function main() {
     .publishNewCatalogVersion(
       1n,
       signerCurator.address,
-      "ipfs://QmMulawarmanMandauKenyahV2RevisedMetadata",
-      "0x4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+      "ipfs://QmPNmVCufTX6Wtw24fRwyymXisAGcKzcVHzBm8ErEbfW8N",
+      "0x058fa3259a850e912e8a3daeb968181607b9b19e795e1089f6ed4f8b648cb6ff"
     );
   const rcVer = await txVer.wait();
 

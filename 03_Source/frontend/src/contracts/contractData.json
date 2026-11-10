@@ -9,31 +9,31 @@
   },
   "gasObservations": {
     "mint_edition_1_MND001": {
-      "txHash": "0x22b41ecf8e6706df5373dcfef4ac11f488e3db9c5ff0461584508f3aaa5201ca",
+      "txHash": "0xaad7e572918b29c2f0a09d976fc9845264a089819997af0e22ce9b638c56b2bf",
       "blockNumber": 2,
-      "gasUsed": "442493",
+      "gasUsed": "442644",
       "note": "Mint edisi perdana (inisialisasi storage mapping kode artefak & pemilik)"
     },
     "mint_edition_2_KRM001": {
-      "txHash": "0xa6e4db06b32895f48e5ae00e727293a9647d50d7e859caee06dc486f9c68a518",
+      "txHash": "0x8cc6a98f170f730aff4fd9c59caa4c0ee3481f92cea54e12153ac2fd3f0ee5bf",
       "blockNumber": 3,
-      "gasUsed": "408221",
+      "gasUsed": "408360",
       "note": "Mint edisi kedua (biaya warm storage counter _nextTokenId lebih rendah)"
     },
     "mint_edition_3_TPG001": {
-      "txHash": "0x39864c93b79436401610889afdbe9480c07d6e2194703150259680849e258650",
+      "txHash": "0xc46c46885e11447f8b624220d14c904dfde4793f777a5a2e61525806de322ae4",
       "blockNumber": 4,
-      "gasUsed": "408269",
+      "gasUsed": "408432",
       "note": "Mint edisi ketiga"
     },
     "publish_catalog_version_v2": {
-      "txHash": "0xece40d0ffaed2a99d49f7b7a07741d7327e08470b90feac90994d6b9efca05f0",
+      "txHash": "0xccb5aa6dcd392950590f06825f99a6a9ca825629c367592b11b097025b748d50",
       "blockNumber": 5,
-      "gasUsed": "394259",
+      "gasUsed": "394829",
       "note": "Penerbitan versi katalog baru (v2) merujuk parentTokenId=1 tanpa menimpa versi 1"
     },
     "transfer_edition_token_1": {
-      "txHash": "0x7061dbe15e4e1830cb9c5f82b2d4a2866903945dc4c3aff61c0f9c8ab0c6d51a",
+      "txHash": "0x1ac39f10b98530549c56c89a289fb0b6a7038da6e1f2c5b39247b81f6089fcc9",
       "blockNumber": 6,
       "gasUsed": "59830",
       "note": "Transfer kepemilikan token ERC-721 standar tanpa menulis ulang string metadataURI"
@@ -174,6 +174,22 @@
         }
       ],
       "name": "InvalidParameter",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "parentTokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "latestTokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "InvalidParentVersion",
       "type": "error"
     },
     {

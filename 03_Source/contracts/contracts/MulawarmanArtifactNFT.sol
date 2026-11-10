@@ -19,6 +19,7 @@ contract MulawarmanArtifactNFT is ERC721 {
     error InvalidParameter(string field);
     error DuplicateArtifactCode(string artifactCode);
     error NonExistentToken(uint256 tokenId);
+    error InvalidParentVersion(uint256 parentTokenId, uint256 latestTokenId);
 
     struct ArtifactEdition {
         uint256 tokenId;
@@ -129,8 +130,6 @@ contract MulawarmanArtifactNFT is ERC721 {
         _nextTokenId += 1;
         uint256 newTokenId = _nextTokenId;
 
-        _safeMint(recipient, newTokenId);
-
         _editions[newTokenId] = ArtifactEdition({
             tokenId: newTokenId,
             artifactCode: artifactCode,
@@ -145,6 +144,8 @@ contract MulawarmanArtifactNFT is ERC721 {
 
         initialTokenByArtifactCode[artifactCode] = newTokenId;
         latestTokenByArtifactCode[artifactCode] = newTokenId;
+
+        _safeMint(recipient, newTokenId);
 
         emit ArtifactEditionMinted(
             newTokenId,
@@ -184,12 +185,14 @@ contract MulawarmanArtifactNFT is ERC721 {
         }
 
         ArtifactEdition storage parentEdition = _editions[parentTokenId];
+        uint256 currentLatest = latestTokenByArtifactCode[parentEdition.artifactCode];
+        if (currentLatest != parentTokenId) {
+            revert InvalidParentVersion(parentTokenId, currentLatest);
+        }
         uint256 nextVersion = parentEdition.version + 1;
 
         _nextTokenId += 1;
         uint256 newTokenId = _nextTokenId;
-
-        _safeMint(recipient, newTokenId);
 
         _editions[newTokenId] = ArtifactEdition({
             tokenId: newTokenId,
@@ -204,6 +207,8 @@ contract MulawarmanArtifactNFT is ERC721 {
         });
 
         latestTokenByArtifactCode[parentEdition.artifactCode] = newTokenId;
+
+        _safeMint(recipient, newTokenId);
 
         emit CatalogVersionPublished(
             newTokenId,

@@ -1,6 +1,6 @@
 # Slide Presentasi (10 Halaman) & Naskah Demo Video (5–7 Menit) — MulawarmanHeritage (Tema P2)
 
-Dokumen ini memenuhi ketentuan **Tabel 11 (`06_Laporan_dan_Demo/`)** dan **Bagian 13 (Halaman 26)** pada *Panduan Proyek Terpadu AI & Blockchain*. Versi interaktif HTML juga tersedia pada [`Slide_Presentasi_10_Halaman.html`](file:///d:/KULIAH/AI%20BC/06_Laporan_dan_Demo/Slide_Presentasi_10_Halaman.html).
+Dokumen ini memenuhi ketentuan **Tabel 11 (`06_Laporan_dan_Demo/`)** dan **Bagian 13 (Halaman 26)** pada *Panduan Proyek Terpadu AI & Blockchain*. Versi interaktif HTML juga tersedia pada [`Slide_Presentasi_10_Halaman.html`](../06_Laporan_dan_Demo/Slide_Presentasi_10_Halaman.html).
 
 ---
 

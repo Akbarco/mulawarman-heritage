@@ -47,7 +47,7 @@ Mengembangkan aplikasi terdesentralisasi (*Web3 DApp*) yang memadukan **Klasifik
 
 #### Segmen 1: Konteks Masalah, Arsitektur, & Bukti Dataset (Menit 00:00 – 03:00)
 - Tampilkan diagram alur **AI $\rightarrow$ Human-in-the-Loop $\rightarrow$ IPFS & SHA-256 $\rightarrow$ ERC-721**.
-- Tunjukkan folder [`02_Data_dan_Aset/splits/`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/splits) dan [`manifest_split.json`](file:///d:/KULIAH/AI%20BC/02_Data_dan_Aset/manifest_split.json) (`train=137`, `val=30`, `test=33` tanpa kebocoran data).
+- Tunjukkan folder [`02_Data_dan_Aset/splits/`](../02_Data_dan_Aset/splits) dan [`manifest_split.json`](../02_Data_dan_Aset/manifest_split.json) (`train=137`, `val=30`, `test=33` tanpa kebocoran data).
 
 #### Segmen 2: Demo Klasifikasi AI, Koreksi Kurator, Pinning IPFS & Minting NFT (Menit 03:00 – 08:00)
 1. Buka tab **"1. Studio Kurator (AI -> IPFS -> Mint NFT)"** di aplikasi Web3 (`http://localhost:5173`).

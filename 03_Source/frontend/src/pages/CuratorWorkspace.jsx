@@ -90,7 +90,7 @@ export function CuratorWorkspace({
   const [mintError, setMintError] = useState(null)
 
   // Tab 3: Versioning State (v1 -> v2)
-  const [parentTokenId, setParentTokenId] = useState(1)
+  const [parentTokenId, setParentTokenId] = useState(2)
   const [revisionNotes, setRevisionNotes] = useState(
     'Revisi Katalog v2: Menambahkan hasil analisis metalurgi bilah dan nomor registrasi Tropenmuseum TMnr 518-38.'
   )
@@ -781,7 +781,7 @@ export function CuratorWorkspace({
                     <div className="p-3 rounded-md bg-zinc-900/60 border border-zinc-800 space-y-1 text-[11px]">
                       <div>Media CID: <span className="text-zinc-200">{pinnedBundle.media_pin?.cid}</span></div>
                       <div>Metadata CID: <span className="text-zinc-200">{pinnedBundle.metadata_pin?.cid}</span></div>
-                      <div>SHA-256: <span className="text-emerald-400 break-all">{pinnedBundle.solidity_content_hash_bytes32}</span></div>
+                      <div>SHA-256: <span className="text-emerald-400 break-all">{pinnedBundle.content_hash || pinnedBundle.solidity_content_hash_bytes32}</span></div>
                     </div>
                     <div className="p-3 rounded-md bg-zinc-950 border border-zinc-800 text-[10px] text-zinc-300 max-h-56 overflow-auto">
                       <pre>{JSON.stringify(pinnedBundle.metadata_json, null, 2)}</pre>
