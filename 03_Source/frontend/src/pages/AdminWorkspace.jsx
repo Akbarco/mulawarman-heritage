@@ -1,17 +1,20 @@
 import React, { useState } from 'react'
 import {
   SlidersHorizontal,
-  UserCheck,
-  Globe,
-  BarChart3,
-  CheckCircle2,
   RefreshCw,
   Flame,
+  CheckCircle2,
+  XCircle,
+  ShieldCheck,
+  Cpu,
+  Layers,
 } from 'lucide-react'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../components/ui/card'
+import { Card, CardTitle, CardDescription } from '../components/ui/card'
 import { Button } from '../components/ui/button'
 import { Badge } from '../components/ui/badge'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../components/ui/table'
+import { MetricCard } from '../components/ui/metric-card'
+import { InteractiveBarChart } from '../components/ui/bar-chart'
 import { shortenHex, cn } from '../lib/utils'
 import { NETWORK_CONFIGS, INTEGRATION_SCENARIOS } from '../data/museumData'
 import contractData from '../contracts/contractData.json'
@@ -19,57 +22,55 @@ import contractData from '../contracts/contractData.json'
 function ConfusionMatrixCard({ title, subtitle, badgeText, badgeVariant, matrix, accuracy, f1, errors }) {
   const labels = ['Keramik', 'Senjata', 'Topeng']
   return (
-    <Card className="p-4 space-y-3">
+    <Card className="p-4 sm:p-5 space-y-3.5">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="text-xs font-semibold text-zinc-100">{title}</h4>
-          <p className="text-[11px] text-zinc-400">{subtitle}</p>
+          <h4 className="text-xs font-bold text-slate-900">{title}</h4>
+          <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>
         </div>
-        <Badge variant={badgeVariant} className="text-[10px]">
-          {badgeText}
-        </Badge>
+        <Badge variant={badgeVariant}>{badgeText}</Badge>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 text-center bg-zinc-900/60 border border-zinc-800 rounded-md p-2">
+      <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
         <div>
-          <div className="text-[10px] text-zinc-500 uppercase font-medium">Akurasi</div>
-          <div className="text-sm font-bold text-zinc-100">{(accuracy * 100).toFixed(1)}%</div>
+          <div className="text-[10px] text-slate-500 uppercase font-semibold">Akurasi</div>
+          <div className="text-sm font-bold text-slate-900 tabular-nums">{(accuracy * 100).toFixed(1)}%</div>
         </div>
         <div>
-          <div className="text-[10px] text-zinc-500 uppercase font-medium">Macro F1</div>
-          <div className="text-sm font-bold text-zinc-100">{f1.toFixed(3)}</div>
+          <div className="text-[10px] text-slate-500 uppercase font-semibold">Macro F1</div>
+          <div className="text-sm font-bold text-slate-900 tabular-nums">{f1.toFixed(3)}</div>
         </div>
         <div>
-          <div className="text-[10px] text-zinc-500 uppercase font-medium">Error Uji</div>
-          <div className="text-sm font-bold text-zinc-100">{errors} / 33</div>
+          <div className="text-[10px] text-slate-500 uppercase font-semibold">Error Uji</div>
+          <div className="text-sm font-bold text-slate-900 tabular-nums">{errors} / 33</div>
         </div>
       </div>
 
-      {/* Heatmap 3x3 */}
-      <div className="space-y-1 text-xs">
-        <div className="grid grid-cols-4 gap-1 text-[10px] font-medium text-zinc-500 text-center">
-          <div className="text-left">Kelas</div>
+      {/* Light Heatmap 3x3 */}
+      <div className="space-y-1.5 text-xs">
+        <div className="grid grid-cols-4 gap-1.5 text-[10px] font-semibold text-slate-400 uppercase text-center">
+          <div className="text-left pl-1">Aktual</div>
           {labels.map((l) => (
             <div key={l}>{l}</div>
           ))}
         </div>
         {matrix.map((row, rIdx) => (
-          <div key={rIdx} className="grid grid-cols-4 gap-1 items-center">
-            <div className="text-[11px] font-medium text-zinc-400 truncate">{labels[rIdx]}</div>
+          <div key={rIdx} className="grid grid-cols-4 gap-1.5 items-center">
+            <div className="text-[11px] font-medium text-slate-600 truncate pl-1">{labels[rIdx]}</div>
             {row.map((val, cIdx) => {
               const isDiag = rIdx === cIdx
               return (
                 <div
                   key={cIdx}
                   className={cn(
-                    'h-8 rounded-md flex items-center justify-center font-mono text-xs font-semibold border',
+                    'h-8 rounded-lg flex items-center justify-center font-mono text-xs font-semibold border tabular-nums transition-colors',
                     isDiag && val >= 9
-                      ? 'bg-zinc-100 text-zinc-900 border-zinc-200'
+                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
                       : isDiag
-                      ? 'bg-zinc-800 text-zinc-200 border-zinc-700'
+                      ? 'bg-indigo-100 text-indigo-900 border-indigo-200'
                       : val > 0
-                      ? 'bg-amber-950/40 text-amber-300 border-amber-900/60'
-                      : 'bg-zinc-900/40 text-zinc-600 border-zinc-800/80'
+                      ? 'bg-rose-50 text-rose-700 border-rose-200'
+                      : 'bg-slate-50 text-slate-400 border-slate-200/70'
                   )}
                 >
                   {val}
@@ -97,12 +98,12 @@ export function AdminWorkspace({
   )
   const [newCuratorLabel, setNewCuratorLabel] = useState('Kurator Tamu Balai Pelestarian')
   const [authFeedback, setAuthFeedback] = useState(null)
+  const [authError, setAuthError] = useState(null)
   const [runningAudit, setRunningAudit] = useState(false)
   const [auditVerifiedAt, setAuditVerifiedAt] = useState('Terverifikasi (6/6 Lulus)')
+  const [scenarioFilter, setScenarioFilter] = useState('ALL')
 
   const aiReport = evaluationData?.ai_vision_evaluation || {}
-  const llmReport = evaluationData?.llm_guide_evaluation || {}
-
   const cnnMetrics = aiReport.primary_model?.metrics || {
     accuracy: 1.0,
     macro_f1: 1.0,
@@ -125,11 +126,34 @@ export function AdminWorkspace({
 
   const handleAddOrAuthorize = async (e) => {
     e.preventDefault()
-    if (!newCuratorAddr.startsWith('0x') || newCuratorAddr.length < 10) return
-    const res = await onToggleCuratorAuth(newCuratorAddr.trim(), true, newCuratorLabel.trim())
-    setAuthFeedback(
-      `Otorisasi setCuratorAuthorization(${shortenHex(newCuratorAddr, 8, 6)}, true) berhasil disimpan (${res?.mode || 'On-Chain'}).`
-    )
+    setAuthFeedback(null)
+    setAuthError(null)
+    if (!newCuratorAddr.startsWith('0x') || newCuratorAddr.length < 10) {
+      setAuthError('Format alamat wallet Ethereum tidak valid.')
+      return
+    }
+    try {
+      const res = await onToggleCuratorAuth(newCuratorAddr.trim(), true, newCuratorLabel.trim())
+      setAuthFeedback(
+        `Otorisasi setCurator(${shortenHex(newCuratorAddr, 8, 6)}, true) berhasil disimpan (${res?.mode || 'On-Chain'}).`
+      )
+    } catch (err) {
+      setAuthError(err.message || 'Gagal memanggil setCurator pada smart contract.')
+    }
+  }
+
+  const handleToggleRow = async (item) => {
+    setAuthFeedback(null)
+    setAuthError(null)
+    try {
+      const nextStatus = !item.authorized
+      const res = await onToggleCuratorAuth(item.address, nextStatus, item.label)
+      setAuthFeedback(
+        `Status ${item.label} diubah menjadi ${nextStatus ? 'Authorized' : 'Public'} (${res?.mode || 'On-Chain'}).`
+      )
+    } catch (err) {
+      setAuthError(err.message || 'Gagal mengubah otorisasi kurator.')
+    }
   }
 
   const handleRunAllScenarios = () => {
@@ -139,20 +163,111 @@ export function AdminWorkspace({
       setAuditVerifiedAt(
         `Seluruh 6 Skenario Terverifikasi Lulus (${new Date().toLocaleTimeString('id-ID')})`
       )
-    }, 500)
+    }, 450)
   }
 
   const gasEntries = Object.entries(contractData.gasObservations || {})
+  const gasLabelMap = {
+    mint_edition_1_MND001: 'Mint #1',
+    mint_edition_2_KRM001: 'Mint #2',
+    mint_edition_3_TPG001: 'Mint #3',
+    publish_catalog_version_v2: 'Revisi v2',
+    transfer_edition_token_1: 'Transfer',
+  }
+  const maxGas = Math.max(500000, ...gasEntries.map(([, info]) => Number(info.gasUsed || 0)))
+  const gasChartData = gasEntries.map(([k, info]) => ({
+    label: gasLabelMap[k] || k.slice(0, 8),
+    tooltipTitle: k,
+    primary: Number(info.gasUsed || 0),
+    primaryDisplay: `${Number(info.gasUsed || 0).toLocaleString('id-ID')} gas`,
+    highlight: k === 'mint_edition_1_MND001',
+  }))
+
+  const evalChartData = [
+    {
+      label: 'MobileNetV2',
+      tooltipTitle: 'MobileNetV2 (Fine-Tuned)',
+      primary: Math.round(cnnMetrics.accuracy * 100),
+      secondary: Math.round(cnnMetrics.macro_f1 * 100),
+      primaryDisplay: `${(cnnMetrics.accuracy * 100).toFixed(1)}%`,
+      secondaryDisplay: cnnMetrics.macro_f1.toFixed(3),
+      highlight: true,
+    },
+    {
+      label: 'SVM RBF',
+      tooltipTitle: 'Baseline SVM (HSV + GLCM)',
+      primary: Math.round(svmMetrics.accuracy * 100),
+      secondary: Math.round(svmMetrics.macro_f1 * 100),
+      primaryDisplay: `${(svmMetrics.accuracy * 100).toFixed(1)}%`,
+      secondaryDisplay: svmMetrics.macro_f1.toFixed(3),
+    },
+    {
+      label: 'KNN k=5',
+      tooltipTitle: 'Baseline KNN (Euclidean)',
+      primary: Math.round(knnMetrics.accuracy * 100),
+      secondary: Math.round(knnMetrics.macro_f1 * 100),
+      primaryDisplay: `${(knnMetrics.accuracy * 100).toFixed(1)}%`,
+      secondaryDisplay: knnMetrics.macro_f1.toFixed(3),
+    },
+  ]
+
+  const filteredScenarios = INTEGRATION_SCENARIOS.filter((sc) => {
+    if (scenarioFilter === 'ALL') return true
+    if (scenarioFilter === 'AI') return sc.courses.includes('ML') || sc.courses.includes('DL')
+    return sc.courses.toLowerCase().includes('blockchain')
+  })
+
+  const authorizedCount = curatorRegistry.filter((c) => c.authorized).length
 
   return (
     <div className="space-y-6">
+      {/* Page Title */}
       <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-zinc-100">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">
           Governance Kontrak, Evaluasi AI &amp; Audit Skenario
         </h1>
-        <p className="text-xs text-zinc-400">
-          Kelola otorisasi wallet kurator (`setCuratorAuthorization`), evaluasi metrik 3x3 Confusion Matrix, dan pantau biaya gas smart contract.
+        <p className="text-xs text-slate-500">
+          Kelola otorisasi wallet kurator (setCurator), evaluasi Confusion Matrix 3x3, serta pantau biaya gas smart contract.
         </p>
+      </div>
+
+      {/* Summary Top Metric Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <MetricCard
+          icon={SlidersHorizontal}
+          aura="indigo"
+          value={`${authorizedCount} Akun`}
+          label="Kurator Terotorisasi"
+          subtext={`Total ${curatorRegistry.length} alamat terdaftar`}
+          actionLabel="Kelola Akses"
+          onAction={() => onTabChange('governance')}
+        />
+        <MetricCard
+          icon={Cpu}
+          aura="sky"
+          value={`${(cnnMetrics.accuracy * 100).toFixed(1)}%`}
+          label="CNN MobileNetV2 (Uji)"
+          subtext="0 kesalahan dari 33 sampel test"
+          actionLabel="Lihat Matriks"
+          onAction={() => onTabChange('ai_eval')}
+        />
+        <MetricCard
+          icon={ShieldCheck}
+          aura="emerald"
+          value="100%"
+          label="Hardhat Coverage"
+          subtext="15/15 pengujian kontrak lulus"
+          badge={<Badge variant="verified" dot>Audited</Badge>}
+        />
+        <MetricCard
+          icon={Layers}
+          aura="violet"
+          value="6 / 6"
+          label="Skenario Integrasi Lulus"
+          subtext="Lintas AI, IPFS, & ERC-721"
+          actionLabel="Audit Gas"
+          onAction={() => onTabChange('scenarios')}
+        />
       </div>
 
       {/* TAB 1: GOVERNANCE & NETWORK */}
@@ -161,35 +276,57 @@ export function AdminWorkspace({
           {/* Curator Wallet Authorization */}
           <Card className="lg:col-span-7 p-5 space-y-4">
             <div className="space-y-1">
-              <CardTitle className="text-sm font-semibold">Otorisasi Alamat Wallet Kurator (`setCuratorAuthorization`)</CardTitle>
-              <CardDescription className="text-xs text-zinc-400">
-                Memberikan atau mencabut izin penerbitan NFT bagi alamat wallet kurator.
+              <CardTitle>Otorisasi Alamat Wallet Kurator (setCurator)</CardTitle>
+              <CardDescription>
+                Memberikan atau mencabut izin penerbitan NFT ERC-721 bagi alamat wallet kurator resmi.
               </CardDescription>
             </div>
 
-            <form onSubmit={handleAddOrAuthorize} className="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
-              <input
-                type="text"
-                value={newCuratorAddr}
-                onChange={(e) => setNewCuratorAddr(e.target.value)}
-                placeholder="0x..."
-                className="sm:col-span-6 rounded-md bg-zinc-900 border border-zinc-800 px-3 py-1.5 font-mono text-zinc-200"
-              />
-              <input
-                type="text"
-                value={newCuratorLabel}
-                onChange={(e) => setNewCuratorLabel(e.target.value)}
-                placeholder="Identitas Kurator"
-                className="sm:col-span-4 rounded-md bg-zinc-900 border border-zinc-800 px-3 py-1.5 text-zinc-200"
-              />
-              <Button type="submit" variant="default" size="sm" className="sm:col-span-2">
-                Otorisasi
-              </Button>
+            <form onSubmit={handleAddOrAuthorize} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs items-end">
+              <div className="sm:col-span-6 space-y-1">
+                <label htmlFor="admin-curator-addr" className="text-[11px] font-semibold text-slate-600 block">
+                  Alamat Wallet Ethereum
+                </label>
+                <input
+                  id="admin-curator-addr"
+                  type="text"
+                  value={newCuratorAddr}
+                  onChange={(e) => setNewCuratorAddr(e.target.value)}
+                  placeholder="0x..."
+                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-mono text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                />
+              </div>
+              <div className="sm:col-span-4 space-y-1">
+                <label htmlFor="admin-curator-label" className="text-[11px] font-semibold text-slate-600 block">
+                  Identitas Kurator
+                </label>
+                <input
+                  id="admin-curator-label"
+                  type="text"
+                  value={newCuratorLabel}
+                  onChange={(e) => setNewCuratorLabel(e.target.value)}
+                  placeholder="Identitas Kurator"
+                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Button type="submit" variant="default" size="default" className="w-full">
+                  Otorisasi
+                </Button>
+              </div>
             </form>
 
             {authFeedback && (
-              <div className="p-2.5 rounded-md bg-emerald-950/30 border border-emerald-900/60 text-emerald-300 text-xs">
-                {authFeedback}
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>{authFeedback}</span>
+              </div>
+            )}
+
+            {authError && (
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center gap-2">
+                <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <span>{authError}</span>
               </div>
             )}
 
@@ -205,21 +342,21 @@ export function AdminWorkspace({
               <TableBody>
                 {curatorRegistry.map((item) => (
                   <TableRow key={item.address}>
-                    <TableCell className="font-medium text-zinc-200">{item.label}</TableCell>
-                    <TableCell className="font-mono text-xs text-zinc-400">
+                    <TableCell className="font-semibold text-slate-900">{item.label}</TableCell>
+                    <TableCell className="font-mono text-xs text-slate-500">
                       {shortenHex(item.address, 8, 6)}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={item.authorized ? 'verified' : 'secondary'} className="text-[10px]">
+                      <Badge variant={item.authorized ? 'verified' : 'secondary'} dot>
                         {item.authorized ? 'Authorized' : 'Public'}
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <Button
-                        variant="outline"
+                        variant={item.authorized ? 'destructive-outline' : 'outline'}
                         size="sm"
-                        className="text-[11px] h-7 border-zinc-800"
-                        onClick={() => onToggleCuratorAuth(item.address, !item.authorized, item.label)}
+                        className="h-7 px-2.5 text-[11px]"
+                        onClick={() => handleToggleRow(item)}
                       >
                         {item.authorized ? 'Cabut' : 'Beri Izin'}
                       </Button>
@@ -233,38 +370,40 @@ export function AdminWorkspace({
           {/* Network Separation */}
           <Card className="lg:col-span-5 p-5 space-y-4">
             <div className="space-y-1">
-              <CardTitle className="text-sm font-semibold">Pemisahan Jaringan (PDF Hal. 25)</CardTitle>
-              <CardDescription className="text-xs text-zinc-400">
+              <CardTitle>Pemisahan Jaringan (Local vs Testnet)</CardTitle>
+              <CardDescription>
                 Konfigurasi node RPC dan alamat kontrak terpisah antara Hardhat lokal dan Sepolia testnet.
               </CardDescription>
             </div>
 
-            <div className="space-y-2.5 text-xs">
+            <div className="space-y-3 text-xs">
               {Object.values(NETWORK_CONFIGS).map((net) => {
                 const isSelected = networkMode === net.key
                 return (
                   <div
                     key={net.key}
                     className={cn(
-                      'p-3 rounded-lg border space-y-1.5 transition-colors',
-                      isSelected ? 'border-zinc-700 bg-zinc-900/80' : 'border-zinc-800 bg-zinc-900/30'
+                      'p-4 rounded-xl border space-y-2 transition-colors',
+                      isSelected
+                        ? 'border-indigo-300 bg-indigo-50/40'
+                        : 'border-slate-200 bg-slate-50/60'
                     )}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-zinc-200">{net.name}</span>
-                      <Badge variant={isSelected ? 'verified' : 'secondary'} className="text-[10px]">
-                        Chain ID: {net.chainId}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-900">{net.name}</span>
+                      <Badge variant={isSelected ? 'indigo' : 'secondary'} dot>
+                        Chain {net.chainId}
                       </Badge>
                     </div>
-                    <div className="font-mono text-[11px] text-zinc-400 break-all">
+                    <div className="font-mono text-[11px] text-slate-600 break-all bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5">
                       {net.contractAddress}
                     </div>
                     {!isSelected && (
-                      <div className="pt-1">
+                      <div className="pt-0.5">
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 text-[11px] border-zinc-800"
+                          className="h-7 text-[11px]"
                           onClick={() => onSwitchNetwork(net.key)}
                         >
                           Pilih Mode Ini
@@ -316,55 +455,77 @@ export function AdminWorkspace({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <Card className="lg:col-span-6 p-5 space-y-3">
-              <CardTitle className="text-sm font-semibold">Eksperimen Terkontrol (Frozen vs Fine-Tuned)</CardTitle>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Konfigurasi</TableHead>
-                    <TableHead>Val Acc (Ep 1)</TableHead>
-                    <TableHead>Test F1</TableHead>
-                    <TableHead>Latency</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  <TableRow>
-                    <TableCell className="font-medium text-zinc-300">Frozen Backbone</TableCell>
-                    <TableCell className="font-mono">73.3%</TableCell>
-                    <TableCell className="font-mono">1.000</TableCell>
-                    <TableCell className="font-mono">59.8 ms</TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell className="font-medium text-emerald-400">Fine-Tuned Top-4</TableCell>
-                    <TableCell className="font-mono font-semibold text-emerald-400">100.0%</TableCell>
-                    <TableCell className="font-mono font-semibold text-emerald-400">1.000</TableCell>
-                    <TableCell className="font-mono">67.1 ms</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
+            <Card className="lg:col-span-5 p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <CardTitle>Benchmark Model (N=33)</CardTitle>
+                  <CardDescription>Akurasi &amp; Macro-F1 Komparatif</CardDescription>
+                </div>
+                <Badge variant="indigo">Test Split</Badge>
+              </div>
+              <InteractiveBarChart
+                data={evalChartData}
+                primaryLabel="Akurasi"
+                secondaryLabel="Macro-F1"
+                unit="%"
+                maxVal={100}
+                height={195}
+              />
             </Card>
 
-            <Card className="lg:col-span-6 p-5 space-y-3">
-              <CardTitle className="text-sm font-semibold">Studi Kasus Error Klasifikasi SVM</CardTitle>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Sampel Uji</TableHead>
-                    <TableHead>Kelas Asli</TableHead>
-                    <TableHead>Prediksi SVM</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {(svmMetrics.error_examples || []).slice(0, 3).map((err, i) => (
-                    <TableRow key={i}>
-                      <TableCell className="font-mono text-zinc-300">{err.filename}</TableCell>
-                      <TableCell>{err.true_class}</TableCell>
-                      <TableCell className="text-rose-400 font-medium">{err.predicted_class}</TableCell>
+            <div className="lg:col-span-7 space-y-5">
+              <Card className="p-5 space-y-3">
+                <CardTitle>Eksperimen Terkontrol (Frozen vs Fine-Tuned)</CardTitle>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Konfigurasi</TableHead>
+                      <TableHead>Val Acc (Ep 1)</TableHead>
+                      <TableHead>Test F1</TableHead>
+                      <TableHead>Latency</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Card>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell className="font-medium text-slate-700">Frozen Backbone</TableCell>
+                      <TableCell className="font-mono">73.3%</TableCell>
+                      <TableCell className="font-mono">1.000</TableCell>
+                      <TableCell className="font-mono">59.8 ms</TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell className="font-semibold text-emerald-700">Fine-Tuned Top-4</TableCell>
+                      <TableCell className="font-mono font-semibold text-emerald-700">100.0%</TableCell>
+                      <TableCell className="font-mono font-semibold text-emerald-700">1.000</TableCell>
+                      <TableCell className="font-mono">67.1 ms</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </Card>
+
+              <Card className="p-5 space-y-3">
+                <CardTitle>Studi Kasus Error Klasifikasi SVM</CardTitle>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Sampel Uji</TableHead>
+                      <TableHead>Kelas Asli</TableHead>
+                      <TableHead>Prediksi SVM</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {(svmMetrics.error_examples || []).slice(0, 3).map((err, i) => (
+                      <TableRow key={i}>
+                        <TableCell className="font-mono text-slate-700">{err.filename}</TableCell>
+                        <TableCell className="text-slate-600">{err.true_class}</TableCell>
+                        <TableCell>
+                          <Badge variant="destructive">{err.predicted_class}</Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Card>
+            </div>
           </div>
         </div>
       )}
@@ -375,14 +536,38 @@ export function AdminWorkspace({
           <Card className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-sm font-semibold">Verifikasi 6 Skenario Integrasi (PDF Bagian 9)</CardTitle>
-                <CardDescription className="text-xs text-zinc-400">Status: {auditVerifiedAt}</CardDescription>
+                <CardTitle>Verifikasi 6 Skenario Integrasi Lintas Mata Kuliah</CardTitle>
+                <CardDescription>Status: {auditVerifiedAt}</CardDescription>
               </div>
 
-              <Button variant="default" size="sm" onClick={handleRunAllScenarios} disabled={runningAudit}>
-                <RefreshCw className={cn('w-3.5 h-3.5', runningAudit && 'animate-spin')} />
-                {runningAudit ? 'Memverifikasi...' : 'Jalankan 6 Skenario'}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-xs">
+                  {[
+                    { id: 'ALL', label: 'Semua' },
+                    { id: 'AI', label: 'AI / ML' },
+                    { id: 'BC', label: 'Blockchain' },
+                  ].map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setScenarioFilter(f.id)}
+                      className={cn(
+                        'px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer',
+                        scenarioFilter === f.id
+                          ? 'bg-white text-indigo-700 font-semibold shadow-2xs'
+                          : 'text-slate-600 hover:text-slate-900'
+                      )}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+
+                <Button variant="default" size="sm" onClick={handleRunAllScenarios} disabled={runningAudit}>
+                  <RefreshCw className={cn('w-3.5 h-3.5', runningAudit && 'animate-spin')} />
+                  {runningAudit ? 'Memverifikasi...' : 'Verifikasi Ulang'}
+                </Button>
+              </div>
             </div>
 
             <Table>
@@ -390,24 +575,24 @@ export function AdminWorkspace({
                 <TableRow>
                   <TableHead>ID</TableHead>
                   <TableHead>Skenario &amp; Mata Kuliah</TableHead>
-                  <TableHead>Expected vs Actual</TableHead>
+                  <TableHead>Hasil Aktual &amp; Bukti</TableHead>
                   <TableHead>Status</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {INTEGRATION_SCENARIOS.map((sc) => (
+                {filteredScenarios.map((sc) => (
                   <TableRow key={sc.id}>
-                    <TableCell className="font-mono font-bold text-zinc-300">{sc.id}</TableCell>
+                    <TableCell className="font-mono font-bold text-slate-900">{sc.id}</TableCell>
                     <TableCell>
-                      <div className="font-medium text-zinc-200">{sc.title}</div>
-                      <Badge variant="outline" className="mt-1 text-[10px]">{sc.courses}</Badge>
+                      <div className="font-semibold text-slate-900">{sc.title}</div>
+                      <Badge variant="indigo" className="mt-1">{sc.courses}</Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-zinc-400 max-w-sm">
+                    <TableCell className="text-xs text-slate-600 max-w-md">
                       <div>{sc.actual}</div>
-                      <div className="font-mono text-[10px] text-zinc-500 mt-0.5">{sc.evidencePath}</div>
+                      <div className="font-mono text-[10px] text-slate-400 mt-0.5">{sc.evidencePath}</div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="verified">LULUS</Badge>
+                      <Badge variant="verified" dot>LULUS</Badge>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -415,36 +600,58 @@ export function AdminWorkspace({
             </Table>
           </Card>
 
-          {/* Gas Observation */}
-          <Card className="p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold">Observasi Penggunaan Gas Smart Contract</CardTitle>
-              <Flame className="w-4 h-4 text-zinc-400" />
-            </div>
+          {/* Gas Observation Chart + Table */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <Card className="lg:col-span-5 p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Profil Biaya Gas Kontrak</CardTitle>
+                  <CardDescription>Perbandingan gas tiap transaksi ERC-721</CardDescription>
+                </div>
+                <Flame className="w-4 h-4 text-indigo-600" />
+              </div>
+              <InteractiveBarChart
+                data={gasChartData}
+                primaryLabel="Gas Used"
+                unit=""
+                maxVal={maxGas}
+                height={200}
+              />
+            </Card>
 
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Operasi</TableHead>
-                  <TableHead>Block</TableHead>
-                  <TableHead>Gas Used</TableHead>
-                  <TableHead>Keterangan Storage</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {gasEntries.map(([k, info]) => (
-                  <TableRow key={k}>
-                    <TableCell className="font-mono font-medium text-zinc-300">{k}</TableCell>
-                    <TableCell className="font-mono">#{info.blockNumber}</TableCell>
-                    <TableCell className="font-mono font-semibold text-emerald-400">
-                      {Number(info.gasUsed).toLocaleString('id-ID')}
-                    </TableCell>
-                    <TableCell className="text-zinc-400 text-xs">{info.note}</TableCell>
+            <Card className="lg:col-span-7 p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Rincian Observasi Gas Smart Contract</CardTitle>
+                  <CardDescription>Pengukuran langsung saat deployment Hardhat lokal</CardDescription>
+                </div>
+                <Badge variant="secondary">Solidity 0.8.24</Badge>
+              </div>
+
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Operasi</TableHead>
+                    <TableHead>Block</TableHead>
+                    <TableHead>Gas Used</TableHead>
+                    <TableHead>Keterangan Storage</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
+                </TableHeader>
+                <TableBody>
+                  {gasEntries.map(([k, info]) => (
+                    <TableRow key={k}>
+                      <TableCell className="font-mono font-semibold text-slate-800">{k}</TableCell>
+                      <TableCell className="font-mono text-slate-600">#{info.blockNumber}</TableCell>
+                      <TableCell className="font-mono font-semibold text-emerald-700 tabular-nums">
+                        {Number(info.gasUsed).toLocaleString('id-ID')}
+                      </TableCell>
+                      <TableCell className="text-slate-600 text-xs">{info.note}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
+          </div>
         </div>
       )}
     </div>

@@ -832,7 +832,7 @@ export function CuratorWorkspace({
                             const pct = Math.round(probVal * 100)
                             return (
                               <div key={clsKey} className="flex items-center gap-3 text-[11px]">
-                                <span className="w-36 text-slate-700 font-medium truncate">
+                                <span className="w-44 sm:w-48 text-slate-700 font-medium truncate shrink-0">
                                   {CATEGORY_LABELS[clsKey] || clsKey}
                                 </span>
                                 <div className="flex-1 h-2 rounded-full bg-slate-200/80 overflow-hidden">

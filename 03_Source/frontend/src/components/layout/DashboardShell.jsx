@@ -344,6 +344,7 @@ export function DashboardShell({
                         : 'text-slate-500 hover:text-slate-800'
                     )}
                     title={`Beralih ke workspace ${r.label}`}
+                    aria-label={r.label}
                   >
                     <Icon className="w-3 h-3" />
                     <span className="hidden sm:inline">{r.label}</span>
