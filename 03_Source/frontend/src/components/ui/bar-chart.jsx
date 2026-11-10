@@ -2,8 +2,8 @@ import React, { useState } from 'react'
 import { cn } from '../../lib/utils'
 
 /**
- * Lightweight custom SVG interactive bar chart styled after Taskk dashboard bars,
- * featuring rounded top caps, subtle dashed gridlines, and a dark floating tooltip.
+ * Lightweight interactive bar chart styled after Taskk dashboard bars,
+ * supporting both Light Mode and Dark Mode cleanly.
  */
 export function InteractiveBarChart({
   data = [],
@@ -35,10 +35,10 @@ export function InteractiveBarChart({
                 : `${labelVal}${unit}`
             return (
               <div key={idx} className="flex items-center gap-2.5 w-full">
-                <span className="w-10 text-right text-[10px] font-mono text-slate-400 tabular-nums shrink-0">
+                <span className="w-10 text-right text-[10px] font-mono text-slate-400 dark:text-neutral-400 tabular-nums shrink-0">
                   {formatted}
                 </span>
-                <div className="flex-1 border-b border-dashed border-slate-200/90" />
+                <div className="flex-1 border-b border-dashed border-slate-200/90 dark:border-[#323232]" />
               </div>
             )
           })}
@@ -66,9 +66,9 @@ export function InteractiveBarChart({
                 onBlur={() => setHoveredIdx(null)}
                 className="relative flex-1 h-full flex flex-col justify-end items-center group cursor-pointer focus:outline-none"
               >
-                {/* Floating Dark Tooltip (Taskk style) */}
+                {/* Floating Dark Tooltip */}
                 {hoveredIdx === idx && (
-                  <div className="absolute -top-2 z-20 -translate-y-full bg-slate-900 text-white rounded-xl px-3 py-2 shadow-xl text-[11px] whitespace-nowrap pointer-events-none border border-slate-800">
+                  <div className="absolute -top-2 z-20 -translate-y-full bg-slate-900 dark:bg-[#2B2B2B] text-white rounded-xl px-3 py-2 shadow-xl text-[11px] whitespace-nowrap pointer-events-none border border-slate-800 dark:border-[#3D3D3D]">
                     <div className="font-semibold text-slate-100 mb-1">{item.tooltipTitle || item.label}</div>
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-slate-300 flex items-center gap-1.5">
@@ -100,7 +100,7 @@ export function InteractiveBarChart({
                       'w-full max-w-[26px] rounded-t-lg transition-all duration-200',
                       isHighlighted
                         ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 shadow-xs'
-                        : 'bg-slate-200/80 group-hover:bg-indigo-300'
+                        : 'bg-slate-200/80 dark:bg-[#2B2B2B] group-hover:bg-indigo-300 dark:group-hover:bg-indigo-500/60'
                     )}
                     style={{ height: `${Math.round(pRatio * 100)}%` }}
                   />
@@ -110,7 +110,7 @@ export function InteractiveBarChart({
                         'w-full max-w-[26px] rounded-t-lg transition-all duration-200',
                         isHighlighted
                           ? 'bg-gradient-to-b from-sky-400 to-cyan-500 shadow-xs'
-                          : 'bg-slate-100 border border-slate-200/70 group-hover:bg-sky-200'
+                          : 'bg-slate-100 dark:bg-[#282828] border border-slate-200/70 dark:border-[#363636] group-hover:bg-sky-200 dark:group-hover:bg-sky-500/50'
                       )}
                       style={{ height: `${Math.round(sRatio * 100)}%` }}
                     />
@@ -121,7 +121,9 @@ export function InteractiveBarChart({
                 <span
                   className={cn(
                     'absolute -bottom-6 text-[11px] font-medium truncate max-w-full px-1',
-                    isHighlighted ? 'text-slate-900 font-semibold' : 'text-slate-500'
+                    isHighlighted
+                      ? 'text-slate-900 dark:text-neutral-100 font-semibold'
+                      : 'text-slate-500 dark:text-neutral-400'
                   )}
                 >
                   {item.label}

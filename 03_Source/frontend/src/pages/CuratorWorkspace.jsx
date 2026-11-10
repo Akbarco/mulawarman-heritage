@@ -41,11 +41,11 @@ export function CuratorWorkspace({
   globalSearch = '',
 }) {
   const [activitySearch, setActivitySearch] = useState('')
-  const [versionFilter, setVersionFilter] = useState('ALL') // 'ALL' | 'V1' | 'REVISED'
+  const [versionFilter, setVersionFilter] = useState('ALL')
 
   // 3-Step Wizard State
-  const [wizardStep, setWizardStep] = useState(1) // 1: Upload & AI, 2: Review, 3: IPFS & Mint
-  const [processStage, setProcessStage] = useState(1) // 1..4 stages
+  const [wizardStep, setWizardStep] = useState(1)
+  const [processStage, setProcessStage] = useState(1)
   const [predicting, setPredicting] = useState(false)
   const [predictionError, setPredictionError] = useState(null)
   const [predictionResult, setPredictionResult] = useState(null)
@@ -61,7 +61,7 @@ export function CuratorWorkspace({
     creator_or_curator: `Kurator Museum Mulawarman (${shortenHex(walletAddress, 6, 4)})`,
   })
 
-  // Dynamic metrics from evaluationData with clean fallbacks
+  // Dynamic metrics from evaluationData
   const aiReport = evaluationData?.ai_vision_evaluation || {}
   const llmReport = evaluationData?.llm_guide_evaluation || {}
   const cnnMetrics = aiReport.primary_model?.metrics || { accuracy: 1.0, macro_f1: 1.0, error_count: 0 }
@@ -359,10 +359,10 @@ export function CuratorWorkspace({
       {/* Page Title */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
             Studio Kurasi AI &amp; Penerbitan Koleksi
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-neutral-400">
             Pantau performa klasifikasi, jalankan alur 3-Step AI Studio, atau terbitkan revisi katalog berantai on-chain.
           </p>
         </div>
@@ -383,7 +383,6 @@ export function CuratorWorkspace({
       {/* TAB 1: CURATOR OVERVIEW */}
       {activeTab === 'overview' && (
         <div className="space-y-5">
-          {/* Top 4 Pastel Metric Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <MetricCard
               icon={Layers}
@@ -421,7 +420,6 @@ export function CuratorWorkspace({
             />
           </div>
 
-          {/* Middle 2-Column Analytics Row (Taskk pattern: BarChart + Recent Activity Feed) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <Card className="lg:col-span-7 p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -431,7 +429,7 @@ export function CuratorWorkspace({
                     Evaluasi konsisten pada Test Split (N=33): Akurasi Uji vs Macro-F1 Score
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-3 text-[11px] text-slate-600">
+                <div className="flex items-center gap-3 text-[11px] text-slate-600 dark:text-neutral-400">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-xs bg-indigo-500" />
                     Akurasi
@@ -466,22 +464,24 @@ export function CuratorWorkspace({
                 {editions.slice(0, 4).map((ed) => (
                   <div
                     key={ed.tokenId}
-                    className="flex items-start justify-between gap-3 pb-3 last:pb-0 border-b last:border-b-0 border-slate-100"
+                    className="flex items-start justify-between gap-3 pb-3 last:pb-0 border-b last:border-b-0 border-slate-100 dark:border-[#323232]"
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
                       <div
                         className={cn(
-                          'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[11px] font-mono font-bold',
+                          'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[11px] font-mono font-bold border',
                           ed.version > 1
-                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                            : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                            ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                            : 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30'
                         )}
                       >
                         #{ed.tokenId}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-900 truncate">{ed.name}</div>
-                        <div className="text-[11px] text-slate-500 font-mono truncate">
+                        <div className="text-xs font-semibold text-slate-900 dark:text-neutral-100 truncate">
+                          {ed.name}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-neutral-400 font-mono truncate">
                           {ed.artifactCode} • v{ed.version}.0 • {shortenHex(ed.txHash, 8, 6)}
                         </div>
                       </div>
@@ -495,7 +495,6 @@ export function CuratorWorkspace({
             </Card>
           </div>
 
-          {/* Filterable Table (Taskk style with search, pill filter, and completion progress bar) */}
           <Card className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -506,7 +505,7 @@ export function CuratorWorkspace({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-xs">
+                <div className="inline-flex items-center bg-slate-100 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] rounded-xl p-0.5 text-xs">
                   {[
                     { id: 'ALL', label: 'Semua' },
                     { id: 'V1', label: 'Edisi v1' },
@@ -519,8 +518,8 @@ export function CuratorWorkspace({
                       className={cn(
                         'px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer',
                         versionFilter === f.id
-                          ? 'bg-white text-indigo-700 font-semibold shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white dark:bg-[#222222] text-indigo-700 dark:text-indigo-300 font-semibold shadow-2xs'
+                          : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-200'
                       )}
                     >
                       {f.label}
@@ -536,7 +535,7 @@ export function CuratorWorkspace({
                     onChange={(e) => setActivitySearch(e.target.value)}
                     placeholder="Cari kode atau nama..."
                     aria-label="Filter tabel penerbitan"
-                    className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-400"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] text-xs text-slate-900 dark:text-neutral-100 placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                   />
                 </div>
               </div>
@@ -558,24 +557,24 @@ export function CuratorWorkspace({
                   const confPct = Math.round((ed.aiConfidence ?? 0.99) * 100)
                   return (
                     <TableRow key={ed.tokenId}>
-                      <TableCell className="font-mono font-bold text-slate-900">#{ed.tokenId}</TableCell>
+                      <TableCell className="font-mono font-bold text-slate-900 dark:text-neutral-100">
+                        #{ed.tokenId}
+                      </TableCell>
                       <TableCell>
-                        <div className="font-semibold text-slate-900">{ed.name}</div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-semibold text-slate-900 dark:text-neutral-100">{ed.name}</div>
+                        <div className="font-mono text-[11px] text-slate-500 dark:text-neutral-400">
                           {ed.artifactCode} (v{ed.version}.0) • CID: {shortenHex(ed.metadataCid, 8, 6)}
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary">
-                          {CATEGORY_LABELS[ed.category] || ed.category}
-                        </Badge>
+                        <Badge variant="secondary">{CATEGORY_LABELS[ed.category] || ed.category}</Badge>
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2 min-w-[120px]">
-                          <span className="font-mono text-[11px] font-semibold text-slate-700 tabular-nums w-9">
+                          <span className="font-mono text-[11px] font-semibold text-slate-700 dark:text-neutral-300 tabular-nums w-9">
                             {confPct}%
                           </span>
-                          <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                          <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-[#2B2B2B] overflow-hidden">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400"
                               style={{ width: `${Math.min(100, confPct)}%` }}
@@ -583,7 +582,9 @@ export function CuratorWorkspace({
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="font-mono text-slate-600 tabular-nums">{ed.gasUsed}</TableCell>
+                      <TableCell className="font-mono text-slate-600 dark:text-neutral-400 tabular-nums">
+                        {ed.gasUsed}
+                      </TableCell>
                       <TableCell>
                         <Badge variant={ed.version > 1 ? 'warning' : 'verified'} dot>
                           {ed.status}
@@ -603,8 +604,7 @@ export function CuratorWorkspace({
         <div className="space-y-5">
           <ProcessStatusStepper currentStage={processStage} />
 
-          {/* Clean Step Tabs */}
-          <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white border border-slate-200 shadow-2xs">
+          <div className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-[#222222] border border-slate-200 dark:border-[#323232] shadow-2xs">
             {[
               { step: 1, title: 'Step 1: Unggah & Inferensi AI' },
               { step: 2, title: 'Step 2: Review Kuratorial' },
@@ -624,10 +624,10 @@ export function CuratorWorkspace({
                   }
                   className={cn(
                     'px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all',
-                    isLocked ? 'text-slate-400 cursor-not-allowed opacity-60' : 'cursor-pointer',
+                    isLocked ? 'text-slate-400 dark:text-neutral-500 cursor-not-allowed opacity-60' : 'cursor-pointer',
                     wizardStep === s.step
-                      ? 'bg-indigo-600 text-white font-semibold shadow-2xs'
-                      : !isLocked && 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-indigo-600 dark:bg-indigo-500 text-white font-semibold shadow-2xs'
+                      : !isLocked && 'text-slate-600 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-[#303030] hover:text-slate-900 dark:hover:text-neutral-100'
                   )}
                 >
                   {s.title}
@@ -647,17 +647,21 @@ export function CuratorWorkspace({
                   </CardDescription>
                 </div>
 
-                <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-6 bg-slate-50/70 hover:bg-indigo-50/30 cursor-pointer transition-all text-center group">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-indigo-600 mb-2.5 shadow-2xs group-hover:scale-105 transition-transform">
+                <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-[#3D3D3D] hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl p-6 bg-slate-50/70 dark:bg-[#262626] hover:bg-indigo-50/30 dark:hover:bg-indigo-500/15 cursor-pointer transition-all text-center group">
+                  <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#222222] border border-slate-200 dark:border-[#3D3D3D] flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-2.5 shadow-2xs group-hover:scale-105 transition-transform">
                     <Upload className="w-5 h-5" />
                   </div>
-                  <span className="text-xs font-semibold text-slate-900">Unggah Berkas Citra (JPG / PNG)</span>
-                  <span className="text-[11px] text-slate-500 mt-0.5">Resolusi minimal 50x50 piksel, maks. 10 MB</span>
+                  <span className="text-xs font-semibold text-slate-900 dark:text-neutral-100">
+                    Unggah Berkas Citra (JPG / PNG)
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-neutral-400 mt-0.5">
+                    Resolusi minimal 50x50 piksel, maks. 10 MB
+                  </span>
                   <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
                 </label>
 
-                <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#323232]">
+                  <div className="text-[11px] font-semibold text-slate-500 dark:text-neutral-400 uppercase tracking-wider">
                     Sampel Uji Cepat (Split Test)
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
@@ -709,8 +713,8 @@ export function CuratorWorkspace({
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <div className="text-[11px] font-semibold text-amber-700 uppercase tracking-wider">
+                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#323232]">
+                  <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                     Uji Ketahanan &amp; Edge-Case
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -720,7 +724,7 @@ export function CuratorWorkspace({
                       disabled={predicting}
                       onClick={() => handleSampleSelect('', '', true, false)}
                     >
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       OOD (&lt;65%)
                     </Button>
                     <Button
@@ -739,16 +743,16 @@ export function CuratorWorkspace({
               {/* Inference Result */}
               <Card className="lg:col-span-7 p-5 flex flex-col justify-between">
                 {predicting ? (
-                  <div className="h-72 flex flex-col items-center justify-center space-y-2.5 text-slate-500">
-                    <RefreshCw className="w-6 h-6 animate-spin text-indigo-600" />
-                    <div className="text-xs font-medium text-slate-700">
+                  <div className="h-72 flex flex-col items-center justify-center space-y-2.5 text-slate-500 dark:text-neutral-400">
+                    <RefreshCw className="w-6 h-6 animate-spin text-indigo-600 dark:text-indigo-400" />
+                    <div className="text-xs font-medium text-slate-700 dark:text-neutral-300">
                       Menjalankan inferensi CNN MobileNetV2 &amp; deteksi OOD...
                     </div>
                   </div>
                 ) : predictionError ? (
-                  <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1.5 text-xs">
+                  <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 space-y-1.5 text-xs">
                     <div className="font-semibold flex items-center gap-1.5">
-                      <XCircle className="w-4 h-4 text-rose-600" />
+                      <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                       Proses Inferensi Terhenti
                     </div>
                     <p>{predictionError}</p>
@@ -763,20 +767,20 @@ export function CuratorWorkspace({
                           ? 'Anomali OOD (Bukan Artefak <65%)'
                           : 'Confidence Rendah (<65%)'}
                       </Badge>
-                      <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      <span className="font-mono text-[11px] text-slate-500 dark:text-neutral-400 tabular-nums">
                         Latency: {predictionResult.timing?.total_ms} ms
                       </span>
                     </div>
 
                     {predictionResult.warning_message && (
-                      <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
-                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2.5">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                         <div className="leading-relaxed">{predictionResult.warning_message}</div>
                       </div>
                     )}
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                      <div className="md:col-span-5 h-44 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                      <div className="md:col-span-5 h-44 rounded-xl overflow-hidden border border-slate-200 dark:border-[#3D3D3D] bg-slate-100 dark:bg-[#2B2B2B]">
                         <img
                           src={predictionResult.image_base64}
                           alt="Preview artefak"
@@ -788,13 +792,19 @@ export function CuratorWorkspace({
                       </div>
 
                       <div className="md:col-span-7 space-y-2.5">
-                        <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-1">
-                          <div className="text-[11px] text-slate-500">Model Utama: {predictionResult.model_name}</div>
-                          <div className="font-bold text-sm text-slate-900">{predictionResult.predicted_label}</div>
+                        <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#3B3B3B] bg-slate-50/80 dark:bg-[#282828] space-y-1">
+                          <div className="text-[11px] text-slate-500 dark:text-neutral-400">
+                            Model Utama: {predictionResult.model_name}
+                          </div>
+                          <div className="font-bold text-sm text-slate-900 dark:text-white">
+                            {predictionResult.predicted_label}
+                          </div>
                           <div
                             className={cn(
                               'text-xs font-semibold tabular-nums',
-                              predictionResult.is_valid_museum_object ? 'text-emerald-700' : 'text-amber-700'
+                              predictionResult.is_valid_museum_object
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-amber-700 dark:text-amber-400'
                             )}
                           >
                             Confidence: {(predictionResult.confidence * 100).toFixed(2)}%
@@ -802,29 +812,28 @@ export function CuratorWorkspace({
                           </div>
                         </div>
 
-                        <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1 text-xs">
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#3B3B3B] bg-white dark:bg-[#222222] space-y-1 text-xs">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-neutral-400">
                             <span>Pembanding: {predictionResult.comparator_svm?.model}</span>
                             {predictionResult.comparator_svm && !predictionResult.comparator_svm.agrees_with_cnn && (
                               <Badge variant="warning">Berbeda dengan CNN</Badge>
                             )}
                           </div>
-                          <div className="font-semibold text-slate-800">
+                          <div className="font-semibold text-slate-800 dark:text-neutral-200">
                             Prediksi SVM:{' '}
                             {CATEGORY_LABELS[predictionResult.comparator_svm?.predicted_category] ||
                               predictionResult.comparator_svm?.predicted_category}
                           </div>
-                          <div className="text-[11px] text-slate-500 tabular-nums">
+                          <div className="text-[11px] text-slate-500 dark:text-neutral-400 tabular-nums">
                             Confidence SVM: {((predictionResult.comparator_svm?.confidence || 0) * 100).toFixed(2)}%
                           </div>
                         </div>
                       </div>
                     </div>
 
-                    {/* Probability Bars across 3 classes */}
                     {predictionResult.probabilities && (
-                      <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2">
-                        <div className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                      <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#323232] bg-slate-50/50 dark:bg-[#262626] space-y-2">
+                        <div className="text-[11px] font-semibold text-slate-600 dark:text-neutral-300 uppercase tracking-wider">
                           Distribusi Probabilitas Softmax
                         </div>
                         <div className="space-y-1.5">
@@ -832,21 +841,21 @@ export function CuratorWorkspace({
                             const pct = Math.round(probVal * 100)
                             return (
                               <div key={clsKey} className="flex items-center gap-3 text-[11px]">
-                                <span className="w-44 sm:w-48 text-slate-700 font-medium truncate shrink-0">
+                                <span className="w-44 sm:w-48 text-slate-700 dark:text-neutral-300 font-medium truncate shrink-0">
                                   {CATEGORY_LABELS[clsKey] || clsKey}
                                 </span>
-                                <div className="flex-1 h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                                <div className="flex-1 h-2 rounded-full bg-slate-200/80 dark:bg-[#383838] overflow-hidden">
                                   <div
                                     className={cn(
                                       'h-full rounded-full transition-all duration-300',
                                       clsKey === predictionResult.predicted_category
-                                        ? 'bg-indigo-600'
-                                        : 'bg-slate-400'
+                                        ? 'bg-indigo-600 dark:bg-indigo-400'
+                                        : 'bg-slate-400 dark:bg-neutral-500'
                                     )}
                                     style={{ width: `${Math.max(2, pct)}%` }}
                                   />
                                 </div>
-                                <span className="w-11 text-right font-mono font-semibold text-slate-800 tabular-nums">
+                                <span className="w-11 text-right font-mono font-semibold text-slate-800 dark:text-neutral-200 tabular-nums">
                                   {pct}%
                                 </span>
                               </div>
@@ -857,8 +866,8 @@ export function CuratorWorkspace({
                     )}
 
                     {!isConfidenceGatePassed && (
-                      <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-start gap-2.5">
-                        <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 text-xs flex items-start gap-2.5">
+                        <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                         <div>
                           <strong>Publikasi ke Katalog Diblokir:</strong> Confidence di bawah ambang batas{' '}
                           <strong>{Math.round(confidenceThreshold * 100)}%</strong> atau bentuk visual tidak memenuhi
@@ -884,12 +893,14 @@ export function CuratorWorkspace({
                     </div>
                   </div>
                 ) : (
-                  <div className="h-72 flex flex-col items-center justify-center text-center space-y-2 text-slate-500">
-                    <div className="w-11 h-11 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400">
+                  <div className="h-72 flex flex-col items-center justify-center text-center space-y-2 text-slate-500 dark:text-neutral-400">
+                    <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] flex items-center justify-center text-slate-400">
                       <Cpu className="w-5 h-5" />
                     </div>
-                    <div className="text-xs font-semibold text-slate-800">Belum Ada Citra yang Dianalisis</div>
-                    <p className="text-xs max-w-xs text-slate-500">
+                    <div className="text-xs font-semibold text-slate-800 dark:text-neutral-200">
+                      Belum Ada Citra yang Dianalisis
+                    </div>
+                    <p className="text-xs max-w-xs text-slate-500 dark:text-neutral-400">
                       Pilih salah satu sampel split test atau unggah berkas citra artefak di panel kiri.
                     </p>
                   </div>
@@ -901,7 +912,7 @@ export function CuratorWorkspace({
           {/* STEP 2: CURATORIAL REVIEW */}
           {wizardStep === 2 && (
             <Card className="p-5 sm:p-6 space-y-5">
-              <div className="space-y-1 border-b border-slate-200 pb-3.5">
+              <div className="space-y-1 border-b border-slate-200 dark:border-[#323232] pb-3.5">
                 <CardTitle>2. Tinjauan &amp; Kurasi Manusia (Human-in-the-Loop)</CardTitle>
                 <CardDescription>
                   Verifikasi kode unik katalog dan deskripsi sebelum dibekukan ke IPFS serta dicatat ke smart contract.
@@ -910,7 +921,7 @@ export function CuratorWorkspace({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div className="space-y-1.5">
-                  <label htmlFor="draft-artifact-code" className="font-semibold text-slate-700 block">
+                  <label htmlFor="draft-artifact-code" className="font-semibold text-slate-700 dark:text-neutral-300 block">
                     Kode Artefak (Wajib Unik untuk v1)
                   </label>
                   <input
@@ -919,21 +930,21 @@ export function CuratorWorkspace({
                     value={draftForm.artifact_code}
                     onChange={(e) => setDraftForm({ ...draftForm, artifact_code: e.target.value })}
                     className={cn(
-                      'w-full rounded-xl border px-3 py-2 font-mono text-slate-900 uppercase focus:outline-none focus:ring-2 transition-colors',
+                      'w-full rounded-xl border px-3 py-2 font-mono uppercase focus:outline-none focus:ring-2 transition-colors',
                       isDuplicateCode
-                        ? 'border-rose-300 bg-rose-50/70 text-rose-800 focus:border-rose-500 focus:ring-rose-100'
-                        : 'border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-400 focus:ring-indigo-100'
+                        ? 'border-rose-300 dark:border-rose-700 bg-rose-50/70 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 focus:border-rose-500'
+                        : 'border-slate-200 dark:border-[#3D3D3D] bg-slate-50 dark:bg-[#2B2B2B] text-slate-900 dark:text-neutral-100 focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400'
                     )}
                     placeholder="Contoh: MND-005, KRM-003"
                   />
                   {isDuplicateCode && (
-                    <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-900 mt-1">
-                      <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-[11px] text-rose-900 dark:text-rose-200 mt-1">
+                      <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                       <div className="space-y-1.5">
                         <p className="font-semibold">
                           Duplikasi Kode Terdeteksi: &quot;{draftForm.artifact_code}&quot;
                         </p>
-                        <p className="text-rose-700 leading-relaxed">
+                        <p className="opacity-90 leading-relaxed">
                           Sudah terdaftar pada{' '}
                           <strong>
                             Token #{duplicateEdition.tokenId} ({duplicateEdition.name})
@@ -944,14 +955,14 @@ export function CuratorWorkspace({
                           <button
                             type="button"
                             onClick={() => generateUniqueArtifactCode(draftForm.final_category)}
-                            className="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#222222] hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-semibold transition-colors cursor-pointer"
                           >
                             Buat Kode Unik Otomatis
                           </button>
                           <button
                             type="button"
                             onClick={() => onTabChange('versioning')}
-                            className="text-[11px] text-rose-700 font-semibold underline hover:text-rose-900 cursor-pointer"
+                            className="text-[11px] text-rose-700 dark:text-rose-300 font-semibold underline cursor-pointer"
                           >
                             Buat Revisi (v1 -&gt; v2)
                           </button>
@@ -962,14 +973,14 @@ export function CuratorWorkspace({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="draft-final-cat" className="font-semibold text-slate-700 block">
+                  <label htmlFor="draft-final-cat" className="font-semibold text-slate-700 dark:text-neutral-300 block">
                     Kategori Final Disetujui
                   </label>
                   <select
                     id="draft-final-cat"
                     value={draftForm.final_category}
                     onChange={(e) => setDraftForm({ ...draftForm, final_category: e.target.value })}
-                    className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                   >
                     <option value="senjata_tradisional">Senjata Tradisional (Historika)</option>
                     <option value="keramik_kuno">Keramik Kuno (Keramologika)</option>
@@ -978,7 +989,7 @@ export function CuratorWorkspace({
                 </div>
 
                 <div className="md:col-span-2 space-y-1.5">
-                  <label htmlFor="draft-name" className="font-semibold text-slate-700 block">
+                  <label htmlFor="draft-name" className="font-semibold text-slate-700 dark:text-neutral-300 block">
                     Nama Resmi Koleksi
                   </label>
                   <input
@@ -986,12 +997,12 @@ export function CuratorWorkspace({
                     type="text"
                     value={draftForm.name}
                     onChange={(e) => setDraftForm({ ...draftForm, name: e.target.value })}
-                    className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="draft-era" className="font-semibold text-slate-700 block">
+                  <label htmlFor="draft-era" className="font-semibold text-slate-700 dark:text-neutral-300 block">
                     Periode &amp; Asal Temuan
                   </label>
                   <input
@@ -999,12 +1010,12 @@ export function CuratorWorkspace({
                     type="text"
                     value={draftForm.era_and_origin}
                     onChange={(e) => setDraftForm({ ...draftForm, era_and_origin: e.target.value })}
-                    className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="draft-license" className="font-semibold text-slate-700 block">
+                  <label htmlFor="draft-license" className="font-semibold text-slate-700 dark:text-neutral-300 block">
                     Lisensi Kuratorial
                   </label>
                   <input
@@ -1012,12 +1023,12 @@ export function CuratorWorkspace({
                     type="text"
                     value={draftForm.source_and_license}
                     onChange={(e) => setDraftForm({ ...draftForm, source_and_license: e.target.value })}
-                    className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                   />
                 </div>
 
                 <div className="md:col-span-2 space-y-1.5">
-                  <label htmlFor="draft-desc" className="font-semibold text-slate-700 block">
+                  <label htmlFor="draft-desc" className="font-semibold text-slate-700 dark:text-neutral-300 block">
                     Deskripsi Kuratorial
                   </label>
                   <textarea
@@ -1025,12 +1036,12 @@ export function CuratorWorkspace({
                     rows={3}
                     value={draftForm.description}
                     onChange={(e) => setDraftForm({ ...draftForm, description: e.target.value })}
-                    className="w-full rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-900 leading-relaxed focus:outline-none focus:bg-white focus:border-indigo-400"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] p-3 text-slate-900 dark:text-neutral-100 leading-relaxed focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3.5 border-t border-slate-200">
+              <div className="flex items-center justify-between pt-3.5 border-t border-slate-200 dark:border-[#323232]">
                 <Button variant="outline" size="sm" onClick={() => setWizardStep(1)}>
                   Kembali ke Step 1
                 </Button>
@@ -1063,8 +1074,8 @@ export function CuratorWorkspace({
                 </div>
 
                 {!isAuthorizedCurator && (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 text-xs flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                     <span>
                       Wallet aktif Anda saat ini tidak berstatus kurator terotorisasi. Transaksi on-chain mungkin di-revert dengan <code>NotAuthorizedCurator</code>.
                     </span>
@@ -1079,7 +1090,7 @@ export function CuratorWorkspace({
                     disabled={pinning || !isConfidenceGatePassed}
                     onClick={handlePinBundle}
                   >
-                    <Database className="w-3.5 h-3.5 text-indigo-600" />
+                    <Database className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     {pinning
                       ? 'Membekukan ke IPFS...'
                       : pinnedBundle
@@ -1100,15 +1111,15 @@ export function CuratorWorkspace({
                 </div>
 
                 {mintError && (
-                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs">
+                  <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 text-xs">
                     {mintError}
                   </div>
                 )}
 
                 {mintReceipt && (
-                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1 font-mono">
-                    <div className="font-sans font-semibold text-emerald-800 flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200 text-xs space-y-1 font-mono">
+                    <div className="font-sans font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                       Sertifikat Token #{mintReceipt.tokenId} Terbit On-Chain!
                     </div>
                     <div>TxHash: {shortenHex(mintReceipt.txHash, 14, 10)}</div>
@@ -1116,7 +1127,7 @@ export function CuratorWorkspace({
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-slate-100 flex justify-start">
+                <div className="pt-2 border-t border-slate-100 dark:border-[#323232] flex justify-start">
                   <Button variant="ghost" size="sm" onClick={() => setWizardStep(2)}>
                     Kembali ke Step 2
                   </Button>
@@ -1129,28 +1140,32 @@ export function CuratorWorkspace({
 
                 {pinnedBundle ? (
                   <div className="space-y-3 text-xs font-mono">
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-[11px]">
+                    <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#282828] border border-slate-200 dark:border-[#3B3B3B] space-y-1.5 text-[11px]">
                       <div>
-                        <span className="text-slate-500">Media CID:</span>{' '}
-                        <span className="text-slate-900 font-semibold">{pinnedBundle.media_pin?.cid}</span>
+                        <span className="text-slate-500 dark:text-neutral-400">Media CID:</span>{' '}
+                        <span className="text-slate-900 dark:text-neutral-100 font-semibold">
+                          {pinnedBundle.media_pin?.cid}
+                        </span>
                       </div>
                       <div>
-                        <span className="text-slate-500">Metadata CID:</span>{' '}
-                        <span className="text-slate-900 font-semibold">{pinnedBundle.metadata_pin?.cid}</span>
+                        <span className="text-slate-500 dark:text-neutral-400">Metadata CID:</span>{' '}
+                        <span className="text-slate-900 dark:text-neutral-100 font-semibold">
+                          {pinnedBundle.metadata_pin?.cid}
+                        </span>
                       </div>
                       <div>
-                        <span className="text-slate-500">SHA-256:</span>{' '}
-                        <span className="text-emerald-700 font-semibold break-all">
+                        <span className="text-slate-500 dark:text-neutral-400">SHA-256:</span>{' '}
+                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold break-all">
                           {pinnedBundle.content_hash || pinnedBundle.solidity_content_hash_bytes32}
                         </span>
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-200 max-h-56 overflow-auto">
+                    <div className="p-3.5 rounded-xl bg-slate-900 dark:bg-[#161616] border border-slate-800 dark:border-[#323232] text-[11px] text-slate-200 dark:text-neutral-200 max-h-56 overflow-auto">
                       <pre>{JSON.stringify(pinnedBundle.metadata_json, null, 2)}</pre>
                     </div>
                   </div>
                 ) : (
-                  <div className="h-56 flex flex-col items-center justify-center text-center text-slate-400 text-xs border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
+                  <div className="h-56 flex flex-col items-center justify-center text-center text-slate-400 dark:text-neutral-400 text-xs border border-dashed border-slate-200 dark:border-[#3D3D3D] rounded-xl bg-slate-50/50 dark:bg-[#252525]">
                     <div>Menunggu eksekusi pinning IPFS...</div>
                   </div>
                 )}
@@ -1173,14 +1188,14 @@ export function CuratorWorkspace({
 
             <form onSubmit={handlePublishV2} className="space-y-3.5 text-xs">
               <div className="space-y-1.5">
-                <label htmlFor="v2-parent-select" className="text-slate-700 font-semibold block">
+                <label htmlFor="v2-parent-select" className="text-slate-700 dark:text-neutral-300 font-semibold block">
                   Pilih Token Induk (Versi Aktif Terbaru)
                 </label>
                 <select
                   id="v2-parent-select"
                   value={parentTokenId}
                   onChange={(e) => setParentTokenId(Number(e.target.value))}
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                 >
                   {editions.map((ed) => {
                     const isLatest = !editions.some(
@@ -1197,7 +1212,7 @@ export function CuratorWorkspace({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="v2-era-input" className="text-slate-700 font-semibold block">
+                <label htmlFor="v2-era-input" className="text-slate-700 dark:text-neutral-300 font-semibold block">
                   Pembaruan Periode / Asal Temuan
                 </label>
                 <input
@@ -1205,12 +1220,12 @@ export function CuratorWorkspace({
                   type="text"
                   value={revisionEra}
                   onChange={(e) => setRevisionEra(e.target.value)}
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="v2-notes-input" className="text-slate-700 font-semibold block">
+                <label htmlFor="v2-notes-input" className="text-slate-700 dark:text-neutral-300 font-semibold block">
                   Catatan Revisi Kuratorial
                 </label>
                 <textarea
@@ -1218,7 +1233,7 @@ export function CuratorWorkspace({
                   rows={3}
                   value={revisionNotes}
                   onChange={(e) => setRevisionNotes(e.target.value)}
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 p-3 text-slate-900 leading-relaxed focus:outline-none focus:bg-white focus:border-indigo-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] p-3 text-slate-900 dark:text-neutral-100 leading-relaxed focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                 />
               </div>
 
@@ -1233,8 +1248,8 @@ export function CuratorWorkspace({
                 className={cn(
                   'p-3.5 rounded-xl border text-xs space-y-1',
                   v2Feedback.type === 'success'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-rose-50 border-rose-200 text-rose-900'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200'
+                    : 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200'
                 )}
               >
                 <div className="font-semibold">{v2Feedback.title}</div>
@@ -1255,8 +1270,8 @@ export function CuratorWorkspace({
                   className={cn(
                     'p-3.5 rounded-xl border text-xs flex items-start justify-between gap-3',
                     ed.version > 1
-                      ? 'border-amber-200 bg-amber-50/50 ml-4'
-                      : 'border-slate-200 bg-slate-50/70'
+                      ? 'border-amber-200 dark:border-amber-800/70 bg-amber-50/50 dark:bg-amber-950/30 ml-4'
+                      : 'border-slate-200 dark:border-[#323232] bg-slate-50/70 dark:bg-[#262626]'
                   )}
                 >
                   <div>
@@ -1264,14 +1279,14 @@ export function CuratorWorkspace({
                       <Badge variant={ed.version > 1 ? 'warning' : 'indigo'}>
                         Token #{ed.tokenId} (v{ed.version}.0)
                       </Badge>
-                      <span className="font-mono text-slate-500">{ed.artifactCode}</span>
+                      <span className="font-mono text-slate-500 dark:text-neutral-400">{ed.artifactCode}</span>
                       {ed.parentTokenId > 0 && (
-                        <span className="font-mono text-[10px] text-amber-700">
+                        <span className="font-mono text-[10px] text-amber-700 dark:text-amber-400">
                           &lt;- Induk #{ed.parentTokenId}
                         </span>
                       )}
                     </div>
-                    <div className="font-semibold text-slate-900 mt-1.5">{ed.name}</div>
+                    <div className="font-semibold text-slate-900 dark:text-neutral-100 mt-1.5">{ed.name}</div>
                   </div>
                   <Badge variant="verified" dot>Immutable</Badge>
                 </div>

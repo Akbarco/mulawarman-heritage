@@ -25,30 +25,32 @@ function ConfusionMatrixCard({ title, subtitle, badgeText, badgeVariant, matrix,
     <Card className="p-4 sm:p-5 space-y-3.5">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="text-xs font-bold text-slate-900">{title}</h4>
-          <p className="text-[11px] text-slate-500 mt-0.5">{subtitle}</p>
+          <h4 className="text-xs font-bold text-slate-900 dark:text-neutral-100">{title}</h4>
+          <p className="text-[11px] text-slate-500 dark:text-neutral-400 mt-0.5">{subtitle}</p>
         </div>
         <Badge variant={badgeVariant}>{badgeText}</Badge>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+      <div className="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-[#2A2A2A] border border-slate-200/80 dark:border-[#3B3B3B] rounded-xl p-2.5">
         <div>
-          <div className="text-[10px] text-slate-500 uppercase font-semibold">Akurasi</div>
-          <div className="text-sm font-bold text-slate-900 tabular-nums">{(accuracy * 100).toFixed(1)}%</div>
+          <div className="text-[10px] text-slate-500 dark:text-neutral-400 uppercase font-semibold">Akurasi</div>
+          <div className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+            {(accuracy * 100).toFixed(1)}%
+          </div>
         </div>
         <div>
-          <div className="text-[10px] text-slate-500 uppercase font-semibold">Macro F1</div>
-          <div className="text-sm font-bold text-slate-900 tabular-nums">{f1.toFixed(3)}</div>
+          <div className="text-[10px] text-slate-500 dark:text-neutral-400 uppercase font-semibold">Macro F1</div>
+          <div className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">{f1.toFixed(3)}</div>
         </div>
         <div>
-          <div className="text-[10px] text-slate-500 uppercase font-semibold">Error Uji</div>
-          <div className="text-sm font-bold text-slate-900 tabular-nums">{errors} / 33</div>
+          <div className="text-[10px] text-slate-500 dark:text-neutral-400 uppercase font-semibold">Error Uji</div>
+          <div className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">{errors} / 33</div>
         </div>
       </div>
 
-      {/* Light Heatmap 3x3 */}
+      {/* Adaptive Light & Dark Heatmap 3x3 */}
       <div className="space-y-1.5 text-xs">
-        <div className="grid grid-cols-4 gap-1.5 text-[10px] font-semibold text-slate-400 uppercase text-center">
+        <div className="grid grid-cols-4 gap-1.5 text-[10px] font-semibold text-slate-400 dark:text-neutral-400 uppercase text-center">
           <div className="text-left pl-1">Aktual</div>
           {labels.map((l) => (
             <div key={l}>{l}</div>
@@ -56,7 +58,9 @@ function ConfusionMatrixCard({ title, subtitle, badgeText, badgeVariant, matrix,
         </div>
         {matrix.map((row, rIdx) => (
           <div key={rIdx} className="grid grid-cols-4 gap-1.5 items-center">
-            <div className="text-[11px] font-medium text-slate-600 truncate pl-1">{labels[rIdx]}</div>
+            <div className="text-[11px] font-medium text-slate-600 dark:text-neutral-300 truncate pl-1">
+              {labels[rIdx]}
+            </div>
             {row.map((val, cIdx) => {
               const isDiag = rIdx === cIdx
               return (
@@ -65,12 +69,12 @@ function ConfusionMatrixCard({ title, subtitle, badgeText, badgeVariant, matrix,
                   className={cn(
                     'h-8 rounded-lg flex items-center justify-center font-mono text-xs font-semibold border tabular-nums transition-colors',
                     isDiag && val >= 9
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                      ? 'bg-indigo-600 dark:bg-indigo-500 text-white border-indigo-600 dark:border-indigo-500 shadow-2xs'
                       : isDiag
-                      ? 'bg-indigo-100 text-indigo-900 border-indigo-200'
+                      ? 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-900 dark:text-indigo-200 border-indigo-200 dark:border-indigo-500/40'
                       : val > 0
-                      ? 'bg-rose-50 text-rose-700 border-rose-200'
-                      : 'bg-slate-50 text-slate-400 border-slate-200/70'
+                      ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/80'
+                      : 'bg-slate-50 dark:bg-[#262626] text-slate-400 dark:text-neutral-400 border-slate-200/70 dark:border-[#323232]'
                   )}
                 >
                   {val}
@@ -223,10 +227,10 @@ export function AdminWorkspace({
     <div className="space-y-6">
       {/* Page Title */}
       <div className="space-y-1">
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
           Governance Kontrak, Evaluasi AI &amp; Audit Skenario
         </h1>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-500 dark:text-neutral-400">
           Kelola otorisasi wallet kurator (setCurator), evaluasi Confusion Matrix 3x3, serta pantau biaya gas smart contract.
         </p>
       </div>
@@ -284,7 +288,10 @@ export function AdminWorkspace({
 
             <form onSubmit={handleAddOrAuthorize} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs items-end">
               <div className="sm:col-span-6 space-y-1">
-                <label htmlFor="admin-curator-addr" className="text-[11px] font-semibold text-slate-600 block">
+                <label
+                  htmlFor="admin-curator-addr"
+                  className="text-[11px] font-semibold text-slate-600 dark:text-neutral-300 block"
+                >
                   Alamat Wallet Ethereum
                 </label>
                 <input
@@ -293,11 +300,14 @@ export function AdminWorkspace({
                   value={newCuratorAddr}
                   onChange={(e) => setNewCuratorAddr(e.target.value)}
                   placeholder="0x..."
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 font-mono text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 font-mono text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                 />
               </div>
               <div className="sm:col-span-4 space-y-1">
-                <label htmlFor="admin-curator-label" className="text-[11px] font-semibold text-slate-600 block">
+                <label
+                  htmlFor="admin-curator-label"
+                  className="text-[11px] font-semibold text-slate-600 dark:text-neutral-300 block"
+                >
                   Identitas Kurator
                 </label>
                 <input
@@ -306,7 +316,7 @@ export function AdminWorkspace({
                   value={newCuratorLabel}
                   onChange={(e) => setNewCuratorLabel(e.target.value)}
                   placeholder="Identitas Kurator"
-                  className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-400"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -317,15 +327,15 @@ export function AdminWorkspace({
             </form>
 
             {authFeedback && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{authFeedback}</span>
               </div>
             )}
 
             {authError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs flex items-center gap-2">
-                <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/80 text-rose-900 dark:text-rose-200 text-xs flex items-center gap-2">
+                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{authError}</span>
               </div>
             )}
@@ -342,8 +352,8 @@ export function AdminWorkspace({
               <TableBody>
                 {curatorRegistry.map((item) => (
                   <TableRow key={item.address}>
-                    <TableCell className="font-semibold text-slate-900">{item.label}</TableCell>
-                    <TableCell className="font-mono text-xs text-slate-500">
+                    <TableCell className="font-semibold text-slate-900 dark:text-neutral-100">{item.label}</TableCell>
+                    <TableCell className="font-mono text-xs text-slate-500 dark:text-neutral-400">
                       {shortenHex(item.address, 8, 6)}
                     </TableCell>
                     <TableCell>
@@ -385,17 +395,17 @@ export function AdminWorkspace({
                     className={cn(
                       'p-4 rounded-xl border space-y-2 transition-colors',
                       isSelected
-                        ? 'border-indigo-300 bg-indigo-50/40'
-                        : 'border-slate-200 bg-slate-50/60'
+                        ? 'border-indigo-300 dark:border-indigo-500/50 bg-indigo-50/40 dark:bg-indigo-500/10'
+                        : 'border-slate-200 dark:border-[#323232] bg-slate-50/60 dark:bg-[#262626]'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900">{net.name}</span>
+                      <span className="font-semibold text-slate-900 dark:text-neutral-100">{net.name}</span>
                       <Badge variant={isSelected ? 'indigo' : 'secondary'} dot>
                         Chain {net.chainId}
                       </Badge>
                     </div>
-                    <div className="font-mono text-[11px] text-slate-600 break-all bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5">
+                    <div className="font-mono text-[11px] text-slate-600 dark:text-neutral-300 break-all bg-white dark:bg-[#222222] border border-slate-200/80 dark:border-[#3D3D3D] rounded-lg px-2.5 py-1.5">
                       {net.contractAddress}
                     </div>
                     {!isSelected && (
@@ -487,15 +497,19 @@ export function AdminWorkspace({
                   </TableHeader>
                   <TableBody>
                     <TableRow>
-                      <TableCell className="font-medium text-slate-700">Frozen Backbone</TableCell>
+                      <TableCell className="font-medium text-slate-700 dark:text-neutral-300">Frozen Backbone</TableCell>
                       <TableCell className="font-mono">73.3%</TableCell>
                       <TableCell className="font-mono">1.000</TableCell>
                       <TableCell className="font-mono">59.8 ms</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell className="font-semibold text-emerald-700">Fine-Tuned Top-4</TableCell>
-                      <TableCell className="font-mono font-semibold text-emerald-700">100.0%</TableCell>
-                      <TableCell className="font-mono font-semibold text-emerald-700">1.000</TableCell>
+                      <TableCell className="font-semibold text-emerald-700 dark:text-emerald-400">Fine-Tuned Top-4</TableCell>
+                      <TableCell className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                        100.0%
+                      </TableCell>
+                      <TableCell className="font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                        1.000
+                      </TableCell>
                       <TableCell className="font-mono">67.1 ms</TableCell>
                     </TableRow>
                   </TableBody>
@@ -515,8 +529,8 @@ export function AdminWorkspace({
                   <TableBody>
                     {(svmMetrics.error_examples || []).slice(0, 3).map((err, i) => (
                       <TableRow key={i}>
-                        <TableCell className="font-mono text-slate-700">{err.filename}</TableCell>
-                        <TableCell className="text-slate-600">{err.true_class}</TableCell>
+                        <TableCell className="font-mono text-slate-700 dark:text-neutral-300">{err.filename}</TableCell>
+                        <TableCell className="text-slate-600 dark:text-neutral-400">{err.true_class}</TableCell>
                         <TableCell>
                           <Badge variant="destructive">{err.predicted_class}</Badge>
                         </TableCell>
@@ -541,7 +555,7 @@ export function AdminWorkspace({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-xs">
+                <div className="inline-flex items-center bg-slate-100 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] rounded-xl p-0.5 text-xs">
                   {[
                     { id: 'ALL', label: 'Semua' },
                     { id: 'AI', label: 'AI / ML' },
@@ -554,8 +568,8 @@ export function AdminWorkspace({
                       className={cn(
                         'px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer',
                         scenarioFilter === f.id
-                          ? 'bg-white text-indigo-700 font-semibold shadow-2xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white dark:bg-[#222222] text-indigo-700 dark:text-indigo-300 font-semibold shadow-2xs'
+                          : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-200'
                       )}
                     >
                       {f.label}
@@ -582,14 +596,16 @@ export function AdminWorkspace({
               <TableBody>
                 {filteredScenarios.map((sc) => (
                   <TableRow key={sc.id}>
-                    <TableCell className="font-mono font-bold text-slate-900">{sc.id}</TableCell>
+                    <TableCell className="font-mono font-bold text-slate-900 dark:text-neutral-100">{sc.id}</TableCell>
                     <TableCell>
-                      <div className="font-semibold text-slate-900">{sc.title}</div>
+                      <div className="font-semibold text-slate-900 dark:text-neutral-100">{sc.title}</div>
                       <Badge variant="indigo" className="mt-1">{sc.courses}</Badge>
                     </TableCell>
-                    <TableCell className="text-xs text-slate-600 max-w-md">
+                    <TableCell className="text-xs text-slate-600 dark:text-neutral-300 max-w-md">
                       <div>{sc.actual}</div>
-                      <div className="font-mono text-[10px] text-slate-400 mt-0.5">{sc.evidencePath}</div>
+                      <div className="font-mono text-[10px] text-slate-400 dark:text-neutral-400 mt-0.5">
+                        {sc.evidencePath}
+                      </div>
                     </TableCell>
                     <TableCell>
                       <Badge variant="verified" dot>LULUS</Badge>
@@ -600,7 +616,6 @@ export function AdminWorkspace({
             </Table>
           </Card>
 
-          {/* Gas Observation Chart + Table */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <Card className="lg:col-span-5 p-5 space-y-4">
               <div className="flex items-center justify-between">
@@ -608,7 +623,7 @@ export function AdminWorkspace({
                   <CardTitle>Profil Biaya Gas Kontrak</CardTitle>
                   <CardDescription>Perbandingan gas tiap transaksi ERC-721</CardDescription>
                 </div>
-                <Flame className="w-4 h-4 text-indigo-600" />
+                <Flame className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               </div>
               <InteractiveBarChart
                 data={gasChartData}
@@ -640,12 +655,12 @@ export function AdminWorkspace({
                 <TableBody>
                   {gasEntries.map(([k, info]) => (
                     <TableRow key={k}>
-                      <TableCell className="font-mono font-semibold text-slate-800">{k}</TableCell>
-                      <TableCell className="font-mono text-slate-600">#{info.blockNumber}</TableCell>
-                      <TableCell className="font-mono font-semibold text-emerald-700 tabular-nums">
+                      <TableCell className="font-mono font-semibold text-slate-800 dark:text-neutral-200">{k}</TableCell>
+                      <TableCell className="font-mono text-slate-600 dark:text-neutral-400">#{info.blockNumber}</TableCell>
+                      <TableCell className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                         {Number(info.gasUsed).toLocaleString('id-ID')}
                       </TableCell>
-                      <TableCell className="text-slate-600 text-xs">{info.note}</TableCell>
+                      <TableCell className="text-slate-600 dark:text-neutral-400 text-xs">{info.note}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

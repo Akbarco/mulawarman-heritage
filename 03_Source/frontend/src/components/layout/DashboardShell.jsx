@@ -13,11 +13,14 @@ import {
   X,
   Home,
   Database,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
 import { shortenHex, cn } from '../../lib/utils'
 import { NETWORK_CONFIGS, ROLE_ACCOUNTS } from '../../data/museumData'
+import { useTheme } from '../../context/ThemeContext'
 import logoImg from '../../assets/logo.jpg'
 
 export function DashboardShell({
@@ -37,6 +40,7 @@ export function DashboardShell({
   onGlobalSearchChange,
   children,
 }) {
+  const { theme, toggleTheme } = useTheme()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const searchInputRef = useRef(null)
 
@@ -47,7 +51,7 @@ export function DashboardShell({
   const totalMeterSlots = 20
   const filledSlots = Math.min(totalMeterSlots, Math.max(6, Math.round((pinnedCount / 60) * totalMeterSlots)))
 
-  // Keyboard shortcut `/` to focus sidebar quick search (matches Taskk search hint)
+  // Keyboard shortcut `/` to focus sidebar quick search
   useEffect(() => {
     const handleKey = (e) => {
       if (
@@ -74,14 +78,18 @@ export function DashboardShell({
     <div className="flex flex-col justify-between h-full">
       <div>
         {/* Brand Header */}
-        <div className="px-4 h-14 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="px-4 h-14 border-b border-slate-200 dark:border-[#323232] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+            <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 dark:border-[#3D3D3D] bg-slate-100 dark:bg-[#2B2B2B] shrink-0">
               <img src={logoImg} alt="Mulawarman Logo" width={32} height={32} className="w-full h-full object-cover" />
             </div>
             <div className="min-w-0">
-              <div className="font-bold text-sm text-slate-900 leading-none truncate">Mulawarman</div>
-              <div className="text-[10px] font-medium text-slate-500 mt-0.5 truncate">Heritage Studio</div>
+              <div className="font-bold text-sm text-slate-900 dark:text-neutral-100 leading-none truncate">
+                Mulawarman
+              </div>
+              <div className="text-[10px] font-medium text-slate-500 dark:text-neutral-400 mt-0.5 truncate">
+                Heritage Studio
+              </div>
             </div>
           </div>
           <Badge variant={roleBadgeMap[activeRole] || 'indigo'} className="text-[10px] font-mono">
@@ -89,7 +97,7 @@ export function DashboardShell({
           </Badge>
         </div>
 
-        {/* Taskk-style Quick Search Input */}
+        {/* Quick Search Input */}
         <div className="p-3 pb-2">
           <div className="relative flex items-center">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
@@ -100,9 +108,9 @@ export function DashboardShell({
               onChange={(e) => onGlobalSearchChange?.(e.target.value)}
               placeholder="Cari kode / koleksi..."
               aria-label="Pencarian cepat koleksi"
-              className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 transition-all"
+              className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] text-xs text-slate-900 dark:text-neutral-100 placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-neutral-600/40 transition-all"
             />
-            <kbd className="absolute right-2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 bg-white border border-slate-200 rounded-md leading-none">
+            <kbd className="absolute right-2 px-1.5 py-0.5 text-[10px] font-mono text-slate-400 dark:text-neutral-400 bg-white dark:bg-[#222222] border border-slate-200 dark:border-[#3D3D3D] rounded-md leading-none">
               /
             </kbd>
           </div>
@@ -110,7 +118,7 @@ export function DashboardShell({
 
         {/* Role Banner Pill */}
         <div className="px-4 py-2 flex items-center justify-between text-[11px]">
-          <span className="text-slate-500 font-medium">Peran Aktif</span>
+          <span className="text-slate-500 dark:text-neutral-400 font-medium">Peran Aktif</span>
           <Badge variant={roleBadgeMap[activeRole] || 'indigo'} dot>
             {activeRole === 'visitor' ? 'Pengunjung' : activeRole === 'curator' ? 'Kurator' : 'Admin'}
           </Badge>
@@ -118,7 +126,7 @@ export function DashboardShell({
 
         {/* Navigation Links */}
         <nav className="px-3 pt-2 space-y-1" aria-label="Navigasi Workspace">
-          <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-400">
             Menu Utama
           </div>
           {tabs.map((tab) => {
@@ -135,35 +143,39 @@ export function DashboardShell({
                 className={cn(
                   'w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-100'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 font-medium'
+                    ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-100 dark:border-indigo-500/30'
+                    : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-neutral-100 hover:bg-slate-100/70 dark:hover:bg-[#2F2F2F] font-medium'
                 )}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Icon className={cn('w-4 h-4 shrink-0', isActive ? 'text-indigo-600' : 'text-slate-400')} />
+                  <Icon
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-neutral-400'
+                    )}
+                  />
                   <span className="truncate">{tab.label}</span>
                 </div>
-                {isActive && <ChevronRight className="w-3.5 h-3.5 text-indigo-500 shrink-0" />}
+                {isActive && <ChevronRight className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />}
               </button>
             )
           })}
         </nav>
       </div>
 
-      {/* Bottom Sidebar Widget (Taskk-inspired Status Card + Wallet & Exit) */}
-      <div className="p-3 space-y-2.5 border-t border-slate-200 bg-slate-50/50">
-        <div className="p-3 rounded-xl border border-slate-200 bg-white space-y-2 shadow-2xs">
+      {/* Bottom Sidebar Widget */}
+      <div className="p-3 space-y-2.5 border-t border-slate-200 dark:border-[#323232] bg-slate-50/50 dark:bg-[#1D1D1D]">
+        <div className="p-3 rounded-xl border border-slate-200 dark:border-[#323232] bg-white dark:bg-[#1C1C1C] space-y-2 shadow-2xs">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-semibold text-slate-800 inline-flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-indigo-600" />
+            <span className="font-semibold text-slate-800 dark:text-neutral-200 inline-flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               IPFS &amp; Node Lokal
             </span>
-            <span className="font-mono text-[10px] font-semibold text-indigo-600">
+            <span className="font-mono text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
               {pinnedCount} pin
             </span>
           </div>
 
-          {/* Segmented vertical ticks meter (Taskk style) */}
           <div className="flex items-center gap-[3px]" aria-hidden="true">
             {Array.from({ length: totalMeterSlots }).map((_, idx) => (
               <span
@@ -174,13 +186,13 @@ export function DashboardShell({
                     ? idx > filledSlots - 4
                       ? 'bg-sky-400'
                       : 'bg-indigo-500'
-                    : 'bg-slate-200'
+                    : 'bg-slate-200 dark:bg-[#2B2B2B]'
                 )}
               />
             ))}
           </div>
 
-          <div className="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+          <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-neutral-400 pt-0.5">
             <span className="inline-flex items-center gap-1.5">
               <span
                 className={cn(
@@ -190,16 +202,18 @@ export function DashboardShell({
               />
               {backendHealth?.cnn_loaded ? 'AI & RPC Aktif' : 'Menghubungkan...'}
             </span>
-            <span className="font-mono font-medium text-slate-700">Chain {currentNet.chainId}</span>
+            <span className="font-mono font-medium text-slate-700 dark:text-neutral-300">
+              Chain {currentNet.chainId}
+            </span>
           </div>
         </div>
 
-        <div className="p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+        <div className="p-2.5 rounded-xl border border-slate-200 dark:border-[#323232] bg-white dark:bg-[#1C1C1C] flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[10px] text-slate-500 font-medium">
+            <div className="text-[10px] text-slate-500 dark:text-neutral-400 font-medium">
               {walletMode === 'metamask' ? 'MetaMask' : 'Akun Simulasi'}
             </div>
-            <div className="font-mono text-[11px] font-semibold text-slate-800 truncate">
+            <div className="font-mono text-[11px] font-semibold text-slate-800 dark:text-neutral-200 truncate">
               {shortenHex(walletAddress, 7, 5)}
             </div>
           </div>
@@ -210,13 +224,14 @@ export function DashboardShell({
               className="h-7 px-2 text-[11px]"
               onClick={onConnectMetaMask}
               title="Hubungkan atau sinkronkan Wallet"
+              aria-label="Hubungkan atau sinkronkan Wallet"
             >
-              <Wallet className="w-3 h-3 text-indigo-600" />
+              <Wallet className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+              className="h-7 px-2 text-slate-500 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50"
               onClick={onLogout}
               title="Keluar ke Portal Login"
               aria-label="Keluar ke Portal Login"
@@ -230,26 +245,26 @@ export function DashboardShell({
   )
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex antialiased">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#181818] text-slate-900 dark:text-neutral-100 flex antialiased transition-colors duration-200">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white dark:bg-[#222222] border-r border-slate-200 dark:border-[#323232] z-30">
         {SidebarContent}
       </aside>
 
       {/* Mobile Drawer Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 md:hidden bg-slate-900/40 backdrop-blur-xs"
+          className="fixed inset-0 z-40 md:hidden bg-slate-900/40 dark:bg-black/65 backdrop-blur-xs"
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
-            className="w-72 max-w-[85vw] h-full bg-white border-r border-slate-200 shadow-2xl relative"
+            className="w-72 max-w-[85vw] h-full bg-white dark:bg-[#222222] border-r border-slate-200 dark:border-[#323232] shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 cursor-pointer"
+              className="absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 dark:text-neutral-400 hover:bg-slate-100 dark:hover:bg-[#303030] cursor-pointer"
               aria-label="Tutup menu"
             >
               <X className="w-4 h-4" />
@@ -262,12 +277,12 @@ export function DashboardShell({
       {/* Main Content Area */}
       <div className="flex-1 md:pl-64 flex flex-col min-w-0">
         {/* Top Breadcrumb & Controls Header */}
-        <header className="h-14 sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header className="h-14 sticky top-0 z-20 bg-white/95 dark:bg-[#222222]/95 backdrop-blur-xs border-b border-slate-200 dark:border-[#323232] px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+              className="md:hidden p-2 rounded-lg border border-slate-200 dark:border-[#3D3D3D] text-slate-600 dark:text-neutral-300 hover:bg-slate-50 dark:hover:bg-[#303030] cursor-pointer"
               aria-label="Buka menu navigasi"
             >
               <Menu className="w-4 h-4" />
@@ -277,17 +292,18 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={onLogout}
-                className="text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                className="text-slate-400 dark:text-neutral-400 hover:text-slate-700 dark:hover:text-neutral-300 transition-colors cursor-pointer"
                 title="Kembali ke Login Portal"
+                aria-label="Kembali ke Login Portal"
               >
                 <Home className="w-3.5 h-3.5" />
               </button>
-              <span className="text-slate-300">/</span>
-              <span className="text-slate-500 font-medium hidden sm:inline truncate">
+              <span className="text-slate-300 dark:text-neutral-400">/</span>
+              <span className="text-slate-500 dark:text-neutral-400 font-medium hidden sm:inline truncate">
                 {currentRoleInfo.label}
               </span>
-              <span className="text-slate-300 hidden sm:inline">/</span>
-              <span className="font-semibold text-slate-900 truncate">
+              <span className="text-slate-300 dark:text-neutral-400 hidden sm:inline">/</span>
+              <span className="font-semibold text-slate-900 dark:text-neutral-100 truncate">
                 {activeTabInfo?.label || 'Dashboard'}
               </span>
             </nav>
@@ -295,15 +311,15 @@ export function DashboardShell({
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Network Switcher */}
-            <div className="hidden lg:inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
+            <div className="hidden lg:inline-flex items-center bg-slate-100 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] rounded-xl p-0.5">
               <button
                 type="button"
                 onClick={() => onSwitchNetwork('localhost')}
                 className={cn(
                   'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer',
                   networkMode === 'localhost'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white dark:bg-[#222222] text-slate-900 dark:text-neutral-100 shadow-2xs'
+                    : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
                 )}
               >
                 Local 31337
@@ -314,8 +330,8 @@ export function DashboardShell({
                 className={cn(
                   'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1',
                   networkMode === 'sepolia'
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white dark:bg-[#222222] text-slate-900 dark:text-neutral-100 shadow-2xs'
+                    : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
                 )}
               >
                 <Globe className="w-3 h-3" />
@@ -324,7 +340,7 @@ export function DashboardShell({
             </div>
 
             {/* Quick Role Switcher */}
-            <div className="inline-flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5">
+            <div className="inline-flex items-center bg-slate-100 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] rounded-xl p-0.5">
               {[
                 { id: 'visitor', label: 'Pengunjung', icon: Eye },
                 { id: 'curator', label: 'Kurator', icon: UserCheck },
@@ -340,8 +356,8 @@ export function DashboardShell({
                     className={cn(
                       'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer',
                       isSelected
-                        ? 'bg-white text-indigo-700 shadow-2xs border border-slate-200/80'
-                        : 'text-slate-500 hover:text-slate-800'
+                        ? 'bg-white dark:bg-[#222222] text-indigo-700 dark:text-indigo-300 shadow-2xs border border-slate-200/80 dark:border-[#3D3D3D]'
+                        : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
                     )}
                     title={`Beralih ke workspace ${r.label}`}
                     aria-label={r.label}
@@ -352,6 +368,21 @@ export function DashboardShell({
                 )
               })}
             </div>
+
+            {/* Clean Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'light' ? 'Aktifkan Mode Gelap' : 'Aktifkan Mode Terang'}
+              title={theme === 'light' ? 'Beralih ke Mode Gelap' : 'Beralih ke Mode Terang'}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-100 dark:bg-[#2B2B2B] hover:bg-slate-200/80 dark:hover:bg-[#3D3D3D] border border-slate-200 dark:border-[#3D3D3D] text-slate-600 dark:text-neutral-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              {theme === 'light' ? (
+                <Moon className="w-3.5 h-3.5 text-slate-600" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+              )}
+            </button>
           </div>
         </header>
 

@@ -5,7 +5,7 @@ export function Card({ className, children, ...props }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-slate-200/90 bg-white text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-colors',
+        'rounded-2xl border border-slate-200/90 dark:border-[#323232] bg-white dark:bg-[#222222] text-slate-900 dark:text-neutral-100 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none transition-colors',
         className
       )}
       {...props}
@@ -25,7 +25,13 @@ export function CardHeader({ className, children, ...props }) {
 
 export function CardTitle({ className, children, ...props }) {
   return (
-    <h3 className={cn('font-semibold text-sm text-slate-900 tracking-tight leading-snug', className)} {...props}>
+    <h3
+      className={cn(
+        'font-semibold text-sm text-slate-900 dark:text-neutral-100 tracking-tight leading-snug',
+        className
+      )}
+      {...props}
+    >
       {children}
     </h3>
   )
@@ -33,7 +39,7 @@ export function CardTitle({ className, children, ...props }) {
 
 export function CardDescription({ className, children, ...props }) {
   return (
-    <p className={cn('text-xs text-slate-500 leading-relaxed', className)} {...props}>
+    <p className={cn('text-xs text-slate-500 dark:text-neutral-400 leading-relaxed', className)} {...props}>
       {children}
     </p>
   )

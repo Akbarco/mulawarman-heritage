@@ -11,8 +11,15 @@
       rel="stylesheet"
     />
     <title>MulawarmanHeritage — DApp Museum Digital Terpadu (AI &amp; Blockchain)</title>
+    <script>
+      try {
+        if (localStorage.getItem('mulawarman-ui-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {}
+    </script>
   </head>
-  <body class="bg-[#F8FAFC] text-slate-900 antialiased">
+  <body class="bg-[#F8FAFC] dark:bg-[#181818] text-slate-900 dark:text-neutral-100 antialiased transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
