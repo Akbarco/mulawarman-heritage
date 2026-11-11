@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import {
   ShieldCheck,
   Wallet,
@@ -12,6 +12,9 @@ import {
   CheckCircle2,
   Sun,
   Moon,
+  ChevronDown,
+  ChevronUp,
+  Sparkles,
 } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Badge } from '../components/ui/badge'
@@ -23,68 +26,81 @@ import logoImg from '../assets/logo.jpg'
 export function LoginPortal({
   onSelectRole,
   onConnectMetaMask,
+  onEnterGuest,
+  onSelectSandboxAccount,
   walletAddress,
   walletMode,
+  detectedRole,
+  isConnectingWallet,
   networkMode,
   onSwitchNetwork,
   editionsCount,
   backendHealth,
 }) {
   const { theme, toggleTheme } = useTheme()
+  const [showSandbox, setShowSandbox] = useState(false)
   const currentNet = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
-
-  const roles = [
-    {
-      ...ROLE_ACCOUNTS.visitor,
-      icon: Eye,
-      accent: 'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/30',
-      badgeVariant: 'blue',
-      hint: 'Jelajahi galeri koleksi, tanya AI Docent RAG, transfer NFT & cek SHA-256',
-    },
-    {
-      ...ROLE_ACCOUNTS.curator,
-      icon: UserCheck,
-      accent:
-        'bg-indigo-50 text-indigo-600 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-400 dark:border-indigo-500/30',
-      badgeVariant: 'indigo',
-      hint: 'Studio kurasi 3-tahap: inferensi CNN MobileNetV2, pin IPFS & mint ERC-721',
-    },
-    {
-      ...ROLE_ACCOUNTS.admin,
-      icon: SlidersHorizontal,
-      accent:
-        'bg-violet-50 text-violet-600 border-violet-200 dark:bg-violet-500/15 dark:text-violet-400 dark:border-violet-500/30',
-      badgeVariant: 'violet',
-      hint: 'Otorisasi wallet kurator, Confusion Matrix 3x3 & audit biaya gas kontrak',
-    },
-  ]
 
   const capabilities = [
     {
       icon: Cpu,
       iconClass:
         'bg-indigo-50 text-indigo-600 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-400 dark:border-indigo-500/30',
-      title: 'Klasifikasi AI & OOD Confidence Gate',
-      desc: 'MobileNetV2 Fine-Tuned vs pembanding SVM/KNN serta penahanan otomatis objek non-artefak (<65%).',
+      title: 'Klasifikasi Visual Cagar Budaya',
+      desc: 'Model MobileNetV2 mengenali kategori artefak dan otomatis menahan citra non-koleksi.',
     },
     {
       icon: MessageSquare,
       iconClass: 'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-500/15 dark:text-sky-400 dark:border-sky-500/30',
-      title: 'AI Museum Docent (RAG 5-Turn)',
-      desc: 'Dialog kuratorial tervalidasi 21 korpus pengetahuan dengan sitasi dokumen & guardrail topik.',
+      title: 'Pemandu Dialog Berbasis Dokumen',
+      desc: 'Tanya jawab sejarah yang merujuk langsung pada naskah kuratorial resmi museum.',
     },
     {
       icon: ShieldCheck,
       iconClass:
         'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30',
-      title: 'Sertifikasi ERC-721 & IPFS SHA-256',
-      desc: 'Pembekuan metadata immutable, sidik jari hash kriptografi, dan silsilah revisi v1 -> v2.',
+      title: 'Sertifikat Digital & Pembuktian Hash',
+      desc: 'Pencatatan kepemilikan ERC-721 dan verifikasi keaslian berkas melalui sidik jari SHA-256.',
     },
   ]
 
+  const getRoleMeta = (roleKey) => {
+    switch (roleKey) {
+      case 'admin':
+        return {
+          title: 'Admin Museum & Evaluator',
+          badge: 'Admin',
+          badgeVariant: 'violet',
+          hint: 'Pengelolaan otorisasi kurator, evaluasi model kecerdasan buatan, dan audit gas.',
+          icon: SlidersHorizontal,
+        }
+      case 'curator':
+        return {
+          title: 'Kurator Resmi Museum',
+          badge: 'Kurator',
+          badgeVariant: 'indigo',
+          hint: 'Studio kurasi 3 langkah, validasi AI, penyimpanan IPFS, dan penerbitan NFT.',
+          icon: UserCheck,
+        }
+      case 'visitor':
+      default:
+        return {
+          title: 'Pengunjung & Kolektor',
+          badge: 'Pengunjung',
+          badgeVariant: 'blue',
+          hint: 'Eksplorasi galeri, dialog pemandu cerdas, klaim artefak, dan transfer sertifikat.',
+          icon: Eye,
+        }
+    }
+  }
+
+  const activeRoleMeta = getRoleMeta(detectedRole || 'visitor')
+  const ActiveRoleIcon = activeRoleMeta.icon
+  const isMetaMaskConnected = walletMode === 'metamask' && !!walletAddress
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#181818] text-slate-900 dark:text-neutral-100 flex flex-col justify-between antialiased animate-page-enter transition-colors duration-200">
-      {/* Top Minimal Header */}
+      {/* Top Header */}
       <header className="w-full bg-white dark:bg-[#222222] border-b border-slate-200 dark:border-[#323232]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -111,11 +127,11 @@ export function LoginPortal({
                 )}
               />
               <span className="font-medium text-slate-700 dark:text-neutral-200 text-[11px]">
-                {backendHealth?.cnn_loaded ? 'AI Backend Online' : 'AI Backend Standby'}
+                {backendHealth?.cnn_loaded ? 'Layanan AI Siap' : 'Layanan AI Menunggu'}
               </span>
             </div>
 
-            {/* Clean Network Switcher */}
+            {/* Network Selector */}
             <div className="inline-flex items-center bg-slate-100 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] rounded-xl p-0.5">
               <button
                 type="button"
@@ -127,7 +143,7 @@ export function LoginPortal({
                     : 'text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200'
                 )}
               >
-                Local (31337)
+                Lokal (31337)
               </button>
               <button
                 type="button"
@@ -144,7 +160,7 @@ export function LoginPortal({
               </button>
             </div>
 
-            {/* Clean Theme Toggle */}
+            {/* Theme Toggle */}
             <button
               type="button"
               onClick={toggleTheme}
@@ -171,17 +187,17 @@ export function LoginPortal({
       {/* Main Split Content */}
       <main className="flex-1 flex items-center py-8 sm:py-12 px-4 sm:px-6">
         <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: Platform Value & Live Status */}
+          {/* Left Column: Platform Overview */}
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-3">
               <Badge variant="indigo" dot>
-                Tema P2 • D4 Teknik Informatika Multimedia
+                D4 Teknik Informatika Multimedia • Tema P2
               </Badge>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-                Manajemen Koleksi Museum Berbasis AI &amp; Smart Contract
+                Katalog Cagar Budaya &amp; Sertifikasi Digital
               </h1>
               <p className="text-sm text-slate-600 dark:text-neutral-400 leading-relaxed max-w-xl">
-                Platform kurasi terpadu Museum Negeri Mulawarman untuk klasifikasi visual otomatis, dialog kuratorial berbasis fakta (RAG), penyimpanan IPFS, serta sertifikasi keaslian NFT ERC-721.
+                Sistem kurasi terpadu Museum Negeri Mulawarman untuk verifikasi artefak bersejarah, penyimpanan berkas desentralisasi di IPFS, dan sertifikat kepemilikan di blockchain.
               </p>
             </div>
 
@@ -217,105 +233,162 @@ export function LoginPortal({
               </span>
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <CheckCircle2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                15/15 Unit Test Kontrak Lulus
+                Pengujian Kontrak Lengkap (15/15 Lulus)
               </span>
             </div>
           </div>
 
-          {/* Right Column: Clean Auth & Role Gate Card */}
+          {/* Right Column: Web3 Wallet-First Access Card */}
           <div className="lg:col-span-6">
             <div className="bg-white dark:bg-[#222222] rounded-2xl border border-slate-200 dark:border-[#323232] shadow-sm dark:shadow-none p-6 sm:p-7 space-y-5">
               <div className="space-y-1">
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                  Masuk ke Workspace
+                  Pintu Masuk Ruang Kerja
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-neutral-400">
-                  Hubungkan akun MetaMask atau pilih peran simulasi di bawah ini untuk memulai sesi.
+                  Hubungkan dompet Web3 Anda untuk mengakses fitur sesuai izin, atau jelajahi koleksi sebagai pengunjung tamu.
                 </p>
               </div>
 
-              {/* Connected Wallet Card */}
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#282828] border border-slate-200 dark:border-[#3B3B3B] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#222222] border border-slate-200 dark:border-[#3D3D3D] flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0 shadow-2xs">
-                    <Wallet className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-medium text-slate-500 dark:text-neutral-400">
-                      Wallet Web3 Aktif ({walletMode === 'metamask' ? 'MetaMask' : 'Mode Simulasi'})
+              {/* SECTION 1: METAMASK CONNECTION & AUTO ROLE DETECTION */}
+              {isMetaMaskConnected ? (
+                <div className="p-4 rounded-xl bg-indigo-50/40 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+                        Dompet MetaMask Terhubung
+                      </span>
                     </div>
-                    <div className="font-mono text-xs font-semibold text-slate-900 dark:text-neutral-100 truncate">
-                      {shortenHex(walletAddress, 10, 8)}
-                    </div>
+                    <Badge variant={activeRoleMeta.badgeVariant}>
+                      {activeRoleMeta.badge}
+                    </Badge>
                   </div>
-                </div>
 
+                  <div className="p-3 rounded-lg bg-white dark:bg-[#1c1c1c] border border-indigo-100 dark:border-[#323232] flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[11px] text-slate-500 dark:text-neutral-400">Alamat Wallet Aktif:</div>
+                      <div className="font-mono text-xs font-bold text-slate-900 dark:text-neutral-100 truncate">
+                        {walletAddress}
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={onConnectMetaMask}
+                      className="text-[11px] text-indigo-600 dark:text-indigo-400 shrink-0"
+                    >
+                      Ganti Akun
+                    </Button>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-neutral-100">
+                      {activeRoleMeta.title}
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-neutral-400 leading-snug">
+                      {activeRoleMeta.hint}
+                    </p>
+                  </div>
+
+                  <Button
+                    size="lg"
+                    className="w-full flex items-center justify-center gap-2 font-semibold"
+                    onClick={() => onSelectRole(detectedRole || 'visitor')}
+                  >
+                    Buka Ruang Kerja {activeRoleMeta.badge}
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <Button
+                    size="lg"
+                    className="w-full py-3.5 flex items-center justify-center gap-2.5 text-sm font-semibold shadow-sm"
+                    onClick={onConnectMetaMask}
+                    disabled={isConnectingWallet}
+                  >
+                    <Wallet className="w-4 h-4" />
+                    {isConnectingWallet ? 'Menghubungkan ke MetaMask...' : 'Hubungkan Dompet MetaMask'}
+                  </Button>
+                  <p className="text-[11px] text-center text-slate-500 dark:text-neutral-400">
+                    Sistem akan membaca hak akses secara otomatis dari smart contract.
+                  </p>
+                </div>
+              )}
+
+              {/* SECTION 2: GUEST ACCESS */}
+              <div className="pt-2">
                 <Button
-                  variant={walletMode === 'metamask' ? 'subtle' : 'default'}
-                  size="sm"
-                  onClick={onConnectMetaMask}
+                  variant="outline"
+                  className="w-full py-2.5 flex items-center justify-center gap-2 text-xs font-medium border-slate-200 dark:border-[#3D3D3D]"
+                  onClick={onEnterGuest}
                 >
-                  {walletMode === 'metamask' ? 'MetaMask Aktif' : 'Konek MetaMask'}
+                  <Eye className="w-4 h-4 text-slate-500 dark:text-neutral-400" />
+                  Masuk sebagai Pengunjung Tamu (Tanpa Dompet)
                 </Button>
               </div>
 
-              {/* Role Gate List */}
-              <div className="space-y-2.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
-                  Pilih Peran Masuk (Role Gate)
-                </div>
+              {/* SECTION 3: EVALUATOR / SANDBOX TESTING PANEL */}
+              <div className="pt-2 border-t border-slate-100 dark:border-[#323232]">
+                <button
+                  type="button"
+                  onClick={() => setShowSandbox(!showSandbox)}
+                  className="w-full flex items-center justify-between py-1 text-xs font-semibold text-slate-600 dark:text-neutral-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+                    Mode Uji Coba Evaluator (Hardhat Sandbox)
+                  </span>
+                  {showSandbox ? (
+                    <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  )}
+                </button>
 
-                <div className="space-y-2">
-                  {roles.map((r) => {
-                    const Icon = r.icon
-                    return (
-                      <button
-                        key={r.roleKey}
-                        type="button"
-                        onClick={() => onSelectRole(r.roleKey)}
-                        className="w-full p-3.5 rounded-xl border border-slate-200 dark:border-[#323232] bg-white dark:bg-[#222222] hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 hover:border-indigo-300 dark:hover:border-indigo-500/50 transition-all text-left flex items-center justify-between gap-3 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div
-                            className={cn(
-                              'w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105',
-                              r.accent
-                            )}
-                          >
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-semibold text-slate-900 dark:text-neutral-100 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">
-                                {r.label}
-                              </span>
-                              <Badge variant={r.badgeVariant} className="uppercase text-[10px] font-mono">
-                                {r.roleKey}
-                              </Badge>
+                {showSandbox && (
+                  <div className="mt-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#1d1d1d] border border-slate-200 dark:border-[#323232] space-y-2 text-xs animate-page-enter">
+                    <p className="text-[11px] text-slate-500 dark:text-neutral-400 leading-snug">
+                      Pilihan akun pengujian bawaan node lokal untuk memeriksa hak akses dan skenario tanpa memasang extension MetaMask:
+                    </p>
+
+                    <div className="space-y-1.5 pt-1">
+                      {Object.entries(ROLE_ACCOUNTS).map(([key, r]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => onSelectSandboxAccount(key)}
+                          className="w-full p-2 rounded-lg bg-white dark:bg-[#252525] hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 border border-slate-200/80 dark:border-[#3D3D3D] flex items-center justify-between text-left transition-colors cursor-pointer"
+                        >
+                          <div className="min-w-0 pr-2">
+                            <div className="font-semibold text-slate-900 dark:text-neutral-100 text-[11px]">
+                              {r.label}
                             </div>
-                            <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5 line-clamp-1">{r.hint}</p>
+                            <div className="font-mono text-[10px] text-slate-500 dark:text-neutral-400 truncate">
+                              {shortenHex(r.address, 10, 8)}
+                            </div>
                           </div>
-                        </div>
-
-                        <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-[#2B2B2B] group-hover:bg-indigo-600 text-slate-500 dark:text-neutral-400 group-hover:text-white flex items-center justify-center transition-colors shrink-0">
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </div>
-                      </button>
-                    )
-                  })}
-                </div>
+                          <Badge variant={r.badgeVariant} className="text-[10px] uppercase">
+                            {key}
+                          </Badge>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Contract & Chain Meta Footer */}
-              <div className="pt-3 border-t border-slate-100 dark:border-[#323232] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-neutral-400">
+              <div className="pt-2 border-t border-slate-100 dark:border-[#323232] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-neutral-400">
                 <span>
-                  Smart Contract:{' '}
+                  Kontrak:{' '}
                   <span className="font-mono font-semibold text-slate-700 dark:text-neutral-200">
                     {shortenHex(currentNet.contractAddress, 8, 6)}
                   </span>
                 </span>
                 <span className="font-mono text-slate-600 dark:text-neutral-300 font-medium">
-                  {currentNet.name} • Chain {currentNet.chainId}
+                  {currentNet.name} • ID {currentNet.chainId}
                 </span>
               </div>
             </div>
@@ -323,7 +396,7 @@ export function LoginPortal({
         </div>
       </main>
 
-      {/* Clean Footer */}
+      {/* Footer */}
       <footer className="w-full border-t border-slate-200 dark:border-[#323232] bg-white dark:bg-[#222222]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between text-xs text-slate-500 dark:text-neutral-400">
           <span>Museum Negeri Mulawarman Tenggarong &copy; 2026</span>

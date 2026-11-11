@@ -721,26 +721,18 @@ export function CuratorWorkspace({
 
                 <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-[#323232]">
                   <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
-                    Uji Ketahanan &amp; Edge-Case
+                    Uji Ketahanan Kurasi (Edge-Case)
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div>
                     <Button
                       variant="secondary"
                       size="sm"
+                      className="w-full text-xs"
                       disabled={predicting}
                       onClick={() => handleSampleSelect('', '', true, false)}
                     >
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                      OOD (&lt;65%)
-                    </Button>
-                    <Button
-                      variant="destructive-outline"
-                      size="sm"
-                      disabled={predicting}
-                      onClick={() => handleSampleSelect('', '', false, true)}
-                    >
-                      <XCircle className="w-3.5 h-3.5" />
-                      Simulasi 503
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 mr-1.5" />
+                      Uji Sampel Anomali / OOD (&lt;65%)
                     </Button>
                   </div>
                 </div>
@@ -1056,6 +1048,70 @@ export function CuratorWorkspace({
                     onChange={(e) => setDraftForm({ ...draftForm, description: e.target.value })}
                     className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] p-3 text-slate-900 dark:text-neutral-100 leading-relaxed focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                   />
+                </div>
+
+                <div className="md:col-span-2 space-y-2 pt-2 border-t border-slate-100 dark:border-[#323232]">
+                  <label className="font-semibold text-slate-700 dark:text-neutral-300 block text-xs">
+                    Target Alamat Penerima Token NFT (Recipient)
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDraftForm((prev) => ({ ...prev, recipientAddress: walletAddress }))}
+                      className={cn(
+                        'p-2.5 rounded-xl border text-left text-xs transition-colors cursor-pointer',
+                        !draftForm.recipientAddress || draftForm.recipientAddress === walletAddress
+                          ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-500/10 text-indigo-900 dark:text-indigo-200 font-medium'
+                          : 'border-slate-200 dark:border-[#3B3B3B] bg-slate-50 dark:bg-[#282828] text-slate-600 dark:text-neutral-400'
+                      )}
+                    >
+                      <div className="font-semibold text-slate-900 dark:text-neutral-100">
+                        Inventori Museum (Dompet Kurator)
+                      </div>
+                      <div className="font-mono text-[11px] text-slate-500 dark:text-neutral-400 truncate">
+                        {shortenHex(walletAddress, 7, 5)}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!draftForm.recipientAddress || draftForm.recipientAddress === walletAddress) {
+                          setDraftForm((prev) => ({
+                            ...prev,
+                            recipientAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+                          }))
+                        }
+                      }}
+                      className={cn(
+                        'p-2.5 rounded-xl border text-left text-xs transition-colors cursor-pointer',
+                        draftForm.recipientAddress && draftForm.recipientAddress !== walletAddress
+                          ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-500/10 text-indigo-900 dark:text-indigo-200 font-medium'
+                          : 'border-slate-200 dark:border-[#3B3B3B] bg-slate-50 dark:bg-[#282828] text-slate-600 dark:text-neutral-400'
+                      )}
+                    >
+                      <div className="font-semibold text-slate-900 dark:text-neutral-100">
+                        Dompet Kolektor / Pengunjung
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-neutral-400">
+                        Terbitkan langsung ke alamat publik
+                      </div>
+                    </button>
+                  </div>
+
+                  {draftForm.recipientAddress && draftForm.recipientAddress !== walletAddress && (
+                    <div className="pt-1">
+                      <input
+                        type="text"
+                        value={draftForm.recipientAddress}
+                        onChange={(e) =>
+                          setDraftForm((prev) => ({ ...prev, recipientAddress: e.target.value }))
+                        }
+                        placeholder="0x..."
+                        className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-xs font-mono text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
 

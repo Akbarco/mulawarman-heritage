@@ -34,6 +34,7 @@ export function DashboardShell({
   onSwitchNetwork,
   walletAddress,
   walletMode,
+  isGuest = false,
   onConnectMetaMask,
   backendHealth,
   globalSearch = '',
@@ -119,9 +120,15 @@ export function DashboardShell({
         {/* Role Banner Pill */}
         <div className="px-4 py-2 flex items-center justify-between text-[11px]">
           <span className="text-slate-500 dark:text-neutral-400 font-medium">Peran Aktif</span>
-          <Badge variant={roleBadgeMap[activeRole] || 'indigo'} dot>
-            {activeRole === 'visitor' ? 'Pengunjung' : activeRole === 'curator' ? 'Kurator' : 'Admin'}
-          </Badge>
+          {isGuest ? (
+            <Badge variant="secondary" dot>
+              Pengunjung Tamu
+            </Badge>
+          ) : (
+            <Badge variant={roleBadgeMap[activeRole] || 'indigo'} dot>
+              {activeRole === 'visitor' ? 'Pengunjung' : activeRole === 'curator' ? 'Kurator' : 'Admin'}
+            </Badge>
+          )}
         </div>
 
         {/* Navigation Links */}
@@ -211,10 +218,14 @@ export function DashboardShell({
         <div className="p-2.5 rounded-xl border border-slate-200 dark:border-[#323232] bg-white dark:bg-[#1C1C1C] flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="text-[10px] text-slate-500 dark:text-neutral-400 font-medium">
-              {walletMode === 'metamask' ? 'MetaMask' : 'Akun Simulasi'}
+              {isGuest
+                ? 'Status Akses'
+                : walletMode === 'metamask'
+                ? 'MetaMask Aktif'
+                : 'Hardhat Sandbox'}
             </div>
             <div className="font-mono text-[11px] font-semibold text-slate-800 dark:text-neutral-200 truncate">
-              {shortenHex(walletAddress, 7, 5)}
+              {isGuest ? 'Tanpa Dompet' : shortenHex(walletAddress, 7, 5)}
             </div>
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -223,8 +234,8 @@ export function DashboardShell({
               size="sm"
               className="h-7 px-2 text-[11px]"
               onClick={onConnectMetaMask}
-              title="Hubungkan atau sinkronkan Wallet"
-              aria-label="Hubungkan atau sinkronkan Wallet"
+              title={isGuest ? 'Hubungkan MetaMask' : 'Sinkronkan Dompet'}
+              aria-label={isGuest ? 'Hubungkan MetaMask' : 'Sinkronkan Dompet'}
             >
               <Wallet className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
             </Button>
@@ -233,8 +244,8 @@ export function DashboardShell({
               size="sm"
               className="h-7 px-2 text-slate-500 dark:text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50"
               onClick={onLogout}
-              title="Keluar ke Portal Login"
-              aria-label="Keluar ke Portal Login"
+              title="Ganti Akun / Keluar ke Portal Login"
+              aria-label="Ganti Akun / Keluar ke Portal Login"
             >
               <LogOut className="w-3.5 h-3.5" />
             </Button>

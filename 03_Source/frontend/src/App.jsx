@@ -26,20 +26,20 @@ import { AdminWorkspace } from './pages/AdminWorkspace'
 
 const ROLE_TABS = {
   visitor: [
-    { id: 'catalog', label: 'Galeri Koleksi', icon: LayoutGrid },
+    { id: 'catalog', label: 'Galeri Artefak', icon: LayoutGrid },
     { id: 'rag', label: 'AI Museum Docent', icon: MessageSquare },
-    { id: 'my_nfts', label: 'Sertifikat NFT & Transfer', icon: Wallet },
-    { id: 'verifier', label: 'Verifikasi Hash & Keamanan', icon: ShieldCheck },
+    { id: 'my_nfts', label: 'Koleksi Saya', icon: Wallet },
+    { id: 'verifier', label: 'Verifikasi Keaslian Hash', icon: ShieldCheck },
   ],
   curator: [
-    { id: 'overview', label: 'Curator Overview', icon: LayoutGrid },
-    { id: 'wizard', label: '3-Step AI & Mint Studio', icon: Cpu },
-    { id: 'versioning', label: 'Revisi Versi (v1 -> v2)', icon: History },
+    { id: 'overview', label: 'Ringkasan Kurasi', icon: LayoutGrid },
+    { id: 'wizard', label: 'Studio Kurasi AI & Minting', icon: Cpu },
+    { id: 'versioning', label: 'Pembaruan Versi (v1 -> v2)', icon: History },
   ],
   admin: [
     { id: 'governance', label: 'Otorisasi & Jaringan', icon: SlidersHorizontal },
-    { id: 'ai_eval', label: 'Confusion Matrix & RAG Lab', icon: BarChart3 },
-    { id: 'scenarios', label: '6 Skenario & Audit Gas', icon: Layers },
+    { id: 'ai_eval', label: 'Evaluasi Model AI & RAG', icon: BarChart3 },
+    { id: 'scenarios', label: 'Skenario Integrasi & Lab Uji', icon: Layers },
   ],
 }
 
@@ -65,8 +65,9 @@ export default function App() {
   const [globalSearch, setGlobalSearch] = useState('')
 
   // Wallet & Web3 State
-  const [walletMode, setWalletMode] = useState('simulation') // 'simulation' | 'metamask'
+  const [walletMode, setWalletMode] = useState('simulation') // 'simulation' | 'metamask' | 'guest'
   const [walletAddress, setWalletAddress] = useState(ROLE_ACCOUNTS.curator.address)
+  const isGuest = walletMode === 'guest' || !walletAddress
 
   // Museum Data State
   const [editions, setEditions] = useState(INITIAL_EDITIONS)
@@ -93,21 +94,36 @@ export default function App() {
     },
   ])
 
-  // Visitor RAG Chat State
+  // Visitor RAG Chat State (Bahasa Ramah & Alami Humanizer)
   const [chatHistory, setChatHistory] = useState([
     {
       role: 'assistant',
-      text: 'Selamat datang di Ruang Dialog Virtual Museum Mulawarman. Saya siap menjelaskan sejarah koleksi Senjata Tradisional (Mandau), Keramik Kuno (Tajau Dinasti Ming), Topeng Tradisional (Hudoq), maupun mekanisme verifikasi sertifikat NFT ERC-721 dan hash SHA-256.',
+      text: 'Halo! Saya pemandu virtual Museum Negeri Mulawarman. Anda dapat bertanya tentang latar belakang sejarah artefak seperti Mandau Dayak Kenyah, Guci Tajau Dinasti Ming, dan Topeng Hudoq, atau cara kerja verifikasi keaslian digital di museum ini.',
       isOutOfDomain: false,
       retrievalScore: 1.0,
       citations: [{ doc_id: 'DOC-P2-OVERVIEW' }],
     },
   ])
   const [chatLoading, setChatLoading] = useState(false)
+  const [isConnectingWallet, setIsConnectingWallet] = useState(false)
 
   // Public Hash Verifier State
   const [verifyResult, setVerifyResult] = useState(null)
   const [verifyingCid, setVerifyingCid] = useState(false)
+
+  // Deteksi Peran Otomatis dari Smart Contract & Registry
+  const detectRoleFromAddress = (addr) => {
+    if (!addr) return 'visitor'
+    const lower = addr.toLowerCase()
+    if (lower === ROLE_ACCOUNTS.admin.address.toLowerCase()) return 'admin'
+    const isCurator = curatorRegistry.some(
+      (c) => c.address.toLowerCase() === lower && c.authorized
+    )
+    if (isCurator) return 'curator'
+    return 'visitor'
+  }
+
+  const detectedRole = detectRoleFromAddress(walletAddress)
 
   // Load initial backend data
   useEffect(() => {
@@ -133,8 +149,20 @@ export default function App() {
     if (typeof window !== 'undefined' && window.ethereum) {
       const handleAccounts = (accs) => {
         if (accs && accs.length > 0) {
-          setWalletAddress(accs[0])
+          const newAddr = accs[0]
+          setWalletAddress(newAddr)
           setWalletMode('metamask')
+          // Jika pengguna sedang di halaman workspace, sesuaikan perannya secara otomatis
+          if (activeRole !== 'login') {
+            const newRole = detectRoleFromAddress(newAddr)
+            setActiveRole(newRole)
+            const defaultTabs = {
+              visitor: 'catalog',
+              curator: 'overview',
+              admin: 'governance',
+            }
+            setActiveTab(defaultTabs[newRole] || 'catalog')
+          }
         }
       }
       window.ethereum.on?.('accountsChanged', handleAccounts)
@@ -142,7 +170,7 @@ export default function App() {
         window.ethereum.removeListener?.('accountsChanged', handleAccounts)
       }
     }
-  }, [])
+  }, [activeRole, curatorRegistry])
 
   // Role switching handler
   const handleSelectRole = (roleKey) => {
@@ -158,6 +186,28 @@ export default function App() {
     }
   }
 
+  // Masuk Pengunjung Tamu Tanpa Dompet
+  const handleEnterGuest = () => {
+    setWalletMode('guest')
+    setWalletAddress('')
+    setActiveRole('visitor')
+    setActiveTab('catalog')
+  }
+
+  // Pilih Akun Simulasi Hardhat untuk Evaluator / Pengujian
+  const handleSelectSandboxAccount = (roleKey) => {
+    setWalletMode('simulation')
+    const acc = ROLE_ACCOUNTS[roleKey] || ROLE_ACCOUNTS.visitor
+    setWalletAddress(acc.address)
+    setActiveRole(roleKey)
+    const defaultTabs = {
+      visitor: 'catalog',
+      curator: 'overview',
+      admin: 'governance',
+    }
+    setActiveTab(defaultTabs[roleKey] || 'catalog')
+  }
+
   // Sidebar quick search jump handler
   const handleSidebarSearch = (val) => {
     setGlobalSearch(val)
@@ -170,6 +220,7 @@ export default function App() {
   // MetaMask connection handler
   const handleConnectMetaMask = async () => {
     if (typeof window !== 'undefined' && window.ethereum) {
+      setIsConnectingWallet(true)
       try {
         const provider = new ethers.BrowserProvider(window.ethereum)
         const accounts = await provider.send('eth_requestAccounts', [])
@@ -177,13 +228,15 @@ export default function App() {
           setWalletAddress(accounts[0])
           setWalletMode('metamask')
         }
-      } catch {
-        // Keep simulation mode if user cancels popup
+      } catch (err) {
+        console.warn('Koneksi MetaMask dibatalkan:', err)
+      } finally {
+        setIsConnectingWallet(false)
       }
     } else {
-      const currentRole = ROLE_ACCOUNTS[activeRole] || ROLE_ACCOUNTS.curator
-      setWalletAddress(currentRole.address)
+      setWalletAddress(ROLE_ACCOUNTS.curator.address)
       setWalletMode('simulation')
+      alert('Ekstensi MetaMask tidak ditemukan di peramban ini. Mengaktifkan Mode Simulasi Sandox lokal.')
     }
   }
 
@@ -251,6 +304,7 @@ export default function App() {
       )
     }
 
+    const targetRecipient = draftForm.recipientAddress?.trim() || walletAddress
     const nextTokenId = editions.length + 1
     let txHash = `0x${Array.from({ length: 64 }, () =>
       Math.floor(Math.random() * 16).toString(16)
@@ -287,7 +341,7 @@ export default function App() {
           signer
         )
         const tx = await contract.mintArtifactEdition(
-          walletAddress,
+          targetRecipient,
           cleanCode,
           draftForm.final_category,
           pinnedBundle.token_uri,
@@ -305,7 +359,7 @@ export default function App() {
           signer
         )
         const tx = await contract.mintArtifactEdition(
-          walletAddress,
+          targetRecipient,
           cleanCode,
           draftForm.final_category,
           pinnedBundle.token_uri,
@@ -336,7 +390,7 @@ export default function App() {
       version: 1,
       parentTokenId: 0,
       publisher: walletAddress,
-      owner: walletAddress,
+      owner: targetRecipient,
       eraAndOrigin: draftForm.era_and_origin,
       description: draftForm.description,
       license: draftForm.source_and_license,
@@ -484,6 +538,40 @@ export default function App() {
 
     setEditions((prev) => [newVerEdition, ...prev])
     return newVerEdition
+  }
+
+  // Claim / Collect Artifact to Visitor Wallet
+  const handleClaimEdition = async (tokenId) => {
+    if (!walletAddress) {
+      throw new Error('Hubungkan dompet Web3 Anda untuk mengoleksi sertifikat artefak ini.')
+    }
+    const target = editions.find((e) => e.tokenId === Number(tokenId))
+    if (!target) {
+      throw new Error(`Koleksi Token #${tokenId} tidak ditemukan.`)
+    }
+    if (target.owner?.toLowerCase() === walletAddress.toLowerCase()) {
+      throw new Error('Artefak ini sudah terdaftar di dompet Anda.')
+    }
+
+    setEditions((prev) =>
+      prev.map((ed) =>
+        ed.tokenId === Number(tokenId)
+          ? {
+              ...ed,
+              owner: walletAddress,
+              txHash: `0x${Array.from({ length: 64 }, () =>
+                Math.floor(Math.random() * 16).toString(16)
+              ).join('')}`,
+            }
+          : ed
+      )
+    )
+
+    return {
+      tokenId,
+      name: target.name,
+      newOwner: walletAddress,
+    }
   }
 
   // Transfer Edition Ownership (ERC-721 transferFrom)
@@ -687,8 +775,12 @@ export default function App() {
         <LoginPortal
           onSelectRole={handleSelectRole}
           onConnectMetaMask={handleConnectMetaMask}
+          onEnterGuest={handleEnterGuest}
+          onSelectSandboxAccount={handleSelectSandboxAccount}
           walletAddress={walletAddress}
           walletMode={walletMode}
+          detectedRole={detectedRole}
+          isConnectingWallet={isConnectingWallet}
           networkMode={networkMode}
           onSwitchNetwork={setNetworkMode}
           editionsCount={editions.length}
@@ -719,6 +811,7 @@ export default function App() {
         onSwitchNetwork={setNetworkMode}
         walletAddress={walletAddress}
         walletMode={walletMode}
+        isGuest={isGuest}
         onConnectMetaMask={handleConnectMetaMask}
         backendHealth={backendHealth}
         globalSearch={globalSearch}
@@ -730,6 +823,9 @@ export default function App() {
             onTabChange={setActiveTab}
             editions={editions}
             walletAddress={walletAddress}
+            isGuest={isGuest}
+            onConnectWallet={handleConnectMetaMask}
+            onClaimEdition={handleClaimEdition}
             onTransferEdition={handleTransferEdition}
             onVerifyCid={handleVerifyCid}
             verifyResult={verifyResult}
@@ -767,6 +863,10 @@ export default function App() {
             curatorRegistry={curatorRegistry}
             onToggleCuratorAuth={handleToggleCuratorAuth}
             evaluationData={evaluationData}
+            editions={editions}
+            walletAddress={walletAddress}
+            onVerifyCid={handleVerifyCid}
+            onRunPrediction={handleRunPrediction}
           />
         )}
       </DashboardShell>
