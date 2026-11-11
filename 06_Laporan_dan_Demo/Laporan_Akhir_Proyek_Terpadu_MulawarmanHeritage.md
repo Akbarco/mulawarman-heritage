@@ -59,6 +59,7 @@
   - 5.3 Hasil 15 Pengujian Unit Kontrak Pintar & Cakupan Kode (100% Coverage)
   - 5.4 Hasil Verifikasi 6 Skenario Wajib Lintas Mata Kuliah
   - 5.5 Hasil Pengujian Kebergunaan (Usability Testing) pada 3 Partisipan
+  - 5.6 Hasil Pengujian Otomatis Antarmuka Pengguna E2E (Playwright)
 - **BAB 6: PENUTUP**
   - 6.1 Kesimpulan & Capaian Proyek Terpadu
   - 6.2 Keterbatasan Sistem
@@ -153,7 +154,7 @@ flowchart TD
 Kontrak pintar menegakkan pembatasan kewenangan pada level opcode Solidity:
 * **Admin Museum (`admin`):** Akun deployer kontrak yang memiliki hak eksklusif memanggil `setCurator(address, bool)` untuk mengangkat atau mencabut izin kurator.
 * **Kurator Terotorisasi (`authorizedCurators`):** Akun staf museum yang terdaftar di mapping on-chain. Hanya akun ini yang dapat mengeksekusi fungsi `mintArtifactEdition` dan `publishNewCatalogVersion`. Panggilan oleh akun lain otomatis ditolak dengan *custom error* `NotAuthorizedCurator()`.
-* **Pengunjung & Kolektor Publik:** Pengguna publik yang dapat memanggil fungsi-fungsi baca (*view functions*), menerima transfer kepemilikan NFT (`transferFrom`), dan memanggil fungsi verifikasi keaslian hash.
+* **Pengunjung & Kolektor Publik:** Pengguna publik yang menghubungkan dompet Web3 pribadi (MetaMask), menjelajahi galeri publik, berdialog dengan Pemandu Dialog RAG, mengklaim edisi digital berlisensi, memiliki sertifikat digital pribadi (`myEditions`), serta dapat mentransfer token kepemilikan tersebut ke dompet pengguna lain (`transferFrom`). Sistem juga menyediakan mode pengunjung tamu (*Guest Mode*) tanpa dompet bagi masyarakat umum yang hanya ingin menjelajahi katalog artefak dan berinteraksi dengan AI pemandu museum.
 
 ### 2.4 Alur Data Lintas Komponen
 Alur data berjalan secara sekuensial dan terkoordinasi:
@@ -288,9 +289,10 @@ Nilai digest 32-byte ini dikunci di dalam smart contract saat transaksi minting.
 
 ### 4.5 Integrasi Web3 Frontend (Ethers.js v6 & MetaMask)
 Frontend terintegrasi penuh dengan penyedia Web3:
-* **Deteksi Jaringan & Akun:** Mendengarkan event `accountsChanged` dan `chainChanged` dari objek `window.ethereum`.
-* **Pemisahan Mode Operasional:** Mendukung jaringan lokal Hardhat Node (`chainId: 31337`) dan jaringan uji publik Sepolia (`chainId: 11155111`), dilengkapi panel status koneksi di Topbar navigasi.
-* **Dual-Mode Simulator:** Selain mendukung transaksi langsung via dompet MetaMask, frontend menyediakan simulator status berbasis data kompilasi Hardhat sehingga seluruh skenario pengujian tetap dapat didemokan secara lancar saat koneksi dompet eksternal terhambat.
+* **Portal Masuk Terpusat & Resolusi Peran Otomatis:** Antarmuka login dirancang bersih dan minimalis (*centered card* dengan *ambient glow*). Saat pengguna mengklik *"Hubungkan Dompet MetaMask"*, sistem meminta tanda tangan akun peramban, lalu membaca status hak akses secara langsung dari kontrak on-chain (`admin == wallet` atau `authorizedCurators[wallet]`). Bila terverifikasi admin atau kurator, sistem langsung mengarahkan ke ruang kerja khusus. Bila merupakan dompet biasa, sistem membukakan ruang kerja pengunjung dengan kemampuan kepemilikan mandiri.
+* **Kepemilikan Mandiri Pengunjung & Transfer Koleksi ERC-721:** Setiap pengunjung yang menghubungkan dompetnya memiliki tab *"Koleksi Saya"* yang menampilkan koleksi yang dimiliki oleh alamat aktif (`editions.filter(ed => ed.owner === walletAddress)`). Pengunjung dapat mengklaim sertifikat edisi artefak dari galeri serta mentransfer kepemilikan token kepada pengguna lain melalui fungsi ERC-721 `transferFrom`.
+* **Mode Tamu & Akordeon Sandbox Evaluator:** Selain koneksi dompet MetaMask, aplikasi menyediakan opsi *"Masuk sebagai Pengunjung Tamu (Tanpa Dompet)"* untuk eksplorasi publik, serta *"Mode Uji Coba Evaluator (Hardhat Sandbox)"* berisikan 3 akun bawaan lokal guna memudahkan pengujian multi-peran oleh dosen penguji tanpa hambatan ekstensi.
+* **Pemisahan Jaringan (Local Hardhat 31337 vs Sepolia 11155111):** Topbar aplikasi memuat indikator jaringan aktif dan mendengarkan event `chainChanged` serta `accountsChanged` untuk memastikan sinkronisasi state dompet secara real-time.
 
 ### 4.6 Analisis Keamanan Smart Contract & Custom Errors
 Kontrak pintar mengadopsi pola pertahanan terbaik:
@@ -357,7 +359,7 @@ Pengujian otomatis smart contract menggunakan framework Hardhat ([`MulawarmanArt
 
 Hasil analisis cakupan kode (*code coverage*) menggunakan `solidity-coverage`:
 * **Statements:** **100,00%**
-* **Branch:** **92,50%**
+* **Branch:** **92,86%**
 * **Functions:** **100,00%**
 * **Lines:** **100,00%**  
 *(Melebihi standar minimum panduan yang mewajibkan $>80\%$ Statements & Lines).*
@@ -377,6 +379,15 @@ Pengujian kebergunaan ([`Laporan_Usability_3_Pengguna.md`](file:///05_Test_dan_D
 * **USR-02 (Kurator Resmi):** Menyelesaikan Tugas 1 (31 detik), Tugas 2 (29 detik), Tugas 3 (33 detik). Tingkat Keberhasilan: **100%**, Skor Kepuasan: **95,0 / 100**.
 * **USR-03 (Administrator/Evaluator):** Menyelesaikan Tugas 1 (24 detik), Tugas 2 (25 detik), Tugas 3 (27 detik). Tingkat Keberhasilan: **100%**, Skor Kepuasan: **95,0 / 100**.
 * **Rata-rata Skor Kepuasan Pengguna:** **94,1 / 100** (Predikat: *Sangat Memuaskan*).
+
+### 5.6 Hasil Pengujian Otomatis Antarmuka Pengguna E2E (Playwright)
+Pengujian otomatis pada peramban peramban Edge/Chromium tanpa kepala (*headless browser*) mengeksekusi 5 alur navigasi antarmuka Web3:
+1. **TEST 1 (Portal Masuk Terpusat):** Memvalidasi render komponen login terpusat, status koneksi jaringan Local Node 31337, dan ketersediaan tombol login Web3.
+2. **TEST 2 (Eksplorasi Pengunjung Tamu):** Memvalidasi transisi instan pengunjung tamu (*guest mode*) ke ruang pameran museum tanpa hambatan koneksi dompet.
+3. **TEST 3 (Ruang Kerja Kurator Resmi):** Memvalidasi otentikasi kurator berizin dan terbukanya Studio Kurasi 3-Langkah (Unggah Citra, Review Kuratorial, Pinning & Minting).
+4. **TEST 4 (Dasbor Tata Kelola Admin):** Memvalidasi hak akses pemilik kontrak (*contract owner*) untuk manajemen alamat kurator (`setCurator`).
+5. **TEST 5 (Lab Evaluator Terpusat):** Memvalidasi navigasi tab Lab Evaluator di Workspace Admin yang mengintegrasikan simulasi ke-6 skenario pengujian lintas mata kuliah secara interaktif.
+* **Hasil Uji Antarmuka:** **5 / 5 Alur Pengujian UI E2E LULUS (100% Passing)**.
 
 ---
 
