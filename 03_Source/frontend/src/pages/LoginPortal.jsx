@@ -172,19 +172,10 @@ export function LoginPortal({
       <main className="flex-1 flex items-center justify-center py-10 sm:py-14 px-4 sm:px-6 relative z-10">
         <div className="w-full max-w-lg space-y-5 animate-page-enter">
           {/* Header Judul di Tengah */}
-          <div className="text-center space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold shadow-2xs">
-              <Sparkles className="w-3 h-3 text-indigo-500" />
-              <span>D4 Teknik Informatika Multimedia • Tema P2</span>
-            </div>
-
+          <div className="text-center">
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Pintu Masuk Ruang Kerja
             </h1>
-
-            <p className="text-xs text-slate-500 dark:text-neutral-400 max-w-md mx-auto leading-relaxed">
-              Hubungkan dompet Web3 untuk mengakses fitur sesuai peran terverifikasi on-chain, atau masuki galeri koleksi sebagai pengunjung tamu.
-            </p>
           </div>
 
           {/* Kartu Utama yang Elegan & Terpusat */}
