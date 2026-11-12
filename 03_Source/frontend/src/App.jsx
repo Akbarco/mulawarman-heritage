@@ -43,8 +43,30 @@ const ROLE_TABS = {
   ],
 }
 
+function extractWeb3ErrorMessage(err) {
+  const nested =
+    err?.info?.error?.data?.message ||
+    err?.info?.error?.message ||
+    err?.error?.data?.message ||
+    err?.error?.message ||
+    err?.data?.message ||
+    err?.reason
+  const fallback =
+    nested ||
+    (err?.shortMessage && err.shortMessage !== 'could not coalesce error'
+      ? err.shortMessage
+      : err?.message) ||
+    'Kesalahan RPC tidak diketahui.'
+  const text = String(fallback)
+  const lower = text.toLowerCase()
+  if (lower.includes('nonce too high') || lower.includes('nonce too low') || lower.includes('invalid nonce')) {
+    return `${text} — Di MetaMask buka Settings -> Advanced -> Clear activity tab data, lalu ulangi transaksi.`
+  }
+  return text
+}
+
 function isContractRevertError(err) {
-  const msg = `${err?.code || ''} ${err?.shortMessage || ''} ${err?.reason || ''} ${err?.message || ''}`.toLowerCase()
+  const msg = `${err?.code || ''} ${extractWeb3ErrorMessage(err)} ${err?.message || ''}`.toLowerCase()
   return (
     err?.code === 'CALL_EXCEPTION' ||
     msg.includes('revert') ||
@@ -144,6 +166,85 @@ export default function App() {
     loadInitialBackend()
   }, [])
 
+  // Sinkronisasi kepemilikan asli dari Smart Contract saat halaman dimuat
+  useEffect(() => {
+    async function syncOnChainOwners() {
+      if (networkMode !== 'localhost') return
+      try {
+        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+        const contract = new ethers.Contract(
+          NETWORK_CONFIGS.localhost.contractAddress,
+          contractData.abi,
+          provider
+        )
+        const supply = Number(await contract.totalSupply())
+        if (!supply || supply <= 0) return
+
+        const ownerMap = {}
+        const onChainExtras = []
+        for (let tid = 1; tid <= supply; tid++) {
+          const realOwner = await contract.ownerOf(tid)
+          ownerMap[tid] = realOwner
+          const existsInInitial = INITIAL_EDITIONS.some((e) => e.tokenId === tid)
+          if (!existsInInitial) {
+            const ed = await contract.getArtifactEdition(tid)
+            const cid = ed.metadataURI.replace('ipfs://', '')
+            let metaName = `${ed.artifactCode} (On-Chain Edisi v${Number(ed.version)})`
+            let metaDesc = `Sertifikat ERC-721 terverifikasi on-chain untuk kode artefak ${ed.artifactCode}.`
+            let metaImg = '/sample-image/senjata_tradisional/senjata_tradisional_001.jpg'
+            try {
+              const mRes = await fetch(`/ipfs/${cid}`)
+              if (mRes.ok) {
+                const mJson = await mRes.json()
+                if (mJson.name) metaName = mJson.name
+                if (mJson.description) metaDesc = mJson.description
+                if (mJson.image_gateway_url) metaImg = mJson.image_gateway_url
+              }
+            } catch {
+              // ignore ipfs fetch error
+            }
+            onChainExtras.push({
+              tokenId: Number(ed.tokenId),
+              artifactCode: ed.artifactCode,
+              name: metaName,
+              category: ed.category,
+              categoryLabel: CATEGORY_LABELS[ed.category] || ed.category,
+              version: Number(ed.version),
+              parentTokenId: Number(ed.parentTokenId),
+              publisher: ed.publisher,
+              owner: realOwner,
+              eraAndOrigin: 'Tercatat langsung di Smart Contract Hardhat Lokal',
+              description: metaDesc,
+              license: 'CC-BY-SA 4.0 / Arsip Kuratorial Museum Mulawarman',
+              metadataURI: ed.metadataURI,
+              mediaCid: cid,
+              metadataCid: cid,
+              contentHash: ed.contentHash,
+              imageUrl: metaImg,
+              txHash: '0x(Synced from On-Chain)',
+              gasUsed: '412890',
+              aiConfidence: 0.99,
+              svmPrediction: ed.category,
+              status: 'Verified On-Chain',
+            })
+          }
+        }
+
+        setEditions((prev) => {
+          const updated = prev.map((item) =>
+            ownerMap[item.tokenId] ? { ...item, owner: ownerMap[item.tokenId] } : item
+          )
+          const existingIds = new Set(updated.map((u) => u.tokenId))
+          const newItems = onChainExtras.filter((ex) => !existingIds.has(ex.tokenId))
+          return [...updated, ...newItems]
+        })
+      } catch {
+        // Fallback ke state awal jika RPC lokal belum siap
+      }
+    }
+    syncOnChainOwners()
+  }, [networkMode])
+
   // Listen to MetaMask account changes
   useEffect(() => {
     if (typeof window !== 'undefined' && window.ethereum) {
@@ -181,7 +282,7 @@ export default function App() {
       admin: 'governance',
     }
     setActiveTab(defaultTabs[roleKey] || 'catalog')
-    if (walletMode !== 'metamask' && ROLE_ACCOUNTS[roleKey]) {
+    if (ROLE_ACCOUNTS[roleKey]) {
       setWalletAddress(ROLE_ACCOUNTS[roleKey].address)
     }
   }
@@ -192,6 +293,13 @@ export default function App() {
     setWalletAddress('')
     setActiveRole('visitor')
     setActiveTab('catalog')
+  }
+
+  // Putus dompet / kembali ke portal login awal
+  const handleDisconnectWallet = () => {
+    setWalletMode('simulation')
+    setWalletAddress(ROLE_ACCOUNTS.visitor.address)
+    setActiveRole('login')
   }
 
   // Pilih Akun Simulasi Hardhat untuk Evaluator / Pengujian
@@ -217,6 +325,48 @@ export default function App() {
     }
   }
 
+  // Memastikan MetaMask terhubung ke jaringan yang tepat (Localhost 31337 / Sepolia)
+  const ensureCorrectNetwork = async (targetMode = networkMode) => {
+    if (typeof window === 'undefined' || !window.ethereum) return
+    const activeNetwork = NETWORK_CONFIGS[targetMode] || NETWORK_CONFIGS.localhost
+    try {
+      await window.ethereum.request({
+        method: 'wallet_switchEthereumChain',
+        params: [{ chainId: activeNetwork.chainIdHex }],
+      })
+    } catch (switchError) {
+      if (switchError.code === 4902 || switchError?.data?.originalError?.code === 4902) {
+        try {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [
+              {
+                chainId: activeNetwork.chainIdHex,
+                chainName: activeNetwork.name,
+                rpcUrls: [activeNetwork.rpcUrl],
+                nativeCurrency: {
+                  name: activeNetwork.currency || 'ETH',
+                  symbol: 'ETH',
+                  decimals: 18,
+                },
+              },
+            ],
+          })
+        } catch (addError) {
+          console.error('Gagal menambahkan jaringan otomatis:', addError)
+        }
+      }
+    }
+  }
+
+  // Switch network handler yang sinkron dengan MetaMask
+  const handleSwitchNetwork = async (mode) => {
+    setNetworkMode(mode)
+    if (typeof window !== 'undefined' && window.ethereum && walletMode === 'metamask') {
+      await ensureCorrectNetwork(mode)
+    }
+  }
+
   // MetaMask connection handler
   const handleConnectMetaMask = async () => {
     if (typeof window !== 'undefined' && window.ethereum) {
@@ -227,6 +377,7 @@ export default function App() {
         if (accounts && accounts.length > 0) {
           setWalletAddress(accounts[0])
           setWalletMode('metamask')
+          await ensureCorrectNetwork()
         }
       } catch (err) {
         console.warn('Koneksi MetaMask dibatalkan:', err)
@@ -236,7 +387,43 @@ export default function App() {
     } else {
       setWalletAddress(ROLE_ACCOUNTS.curator.address)
       setWalletMode('simulation')
-      alert('Ekstensi MetaMask tidak ditemukan di peramban ini. Mengaktifkan Mode Simulasi Sandox lokal.')
+      alert('Ekstensi MetaMask tidak ditemukan di peramban ini. Mengaktifkan Mode Simulasi Sandbox lokal.')
+    }
+  }
+
+  // MetaMask switch account prompt (meminta MetaMask membuka popup pemilihan akun)
+  const handleSwitchMetaMaskAccount = async () => {
+    if (typeof window !== 'undefined' && window.ethereum) {
+      setIsConnectingWallet(true)
+      try {
+        await window.ethereum.request({
+          method: 'wallet_requestPermissions',
+          params: [{ eth_accounts: {} }],
+        })
+        const accounts = await window.ethereum.request({ method: 'eth_accounts' })
+        if (accounts && accounts.length > 0) {
+          const newAddr = accounts[0]
+          setWalletAddress(newAddr)
+          setWalletMode('metamask')
+          await ensureCorrectNetwork()
+          const newRole = detectRoleFromAddress(newAddr)
+          if (activeRole !== 'login') {
+            setActiveRole(newRole)
+            const defaultTabs = {
+              visitor: 'catalog',
+              curator: 'overview',
+              admin: 'governance',
+            }
+            setActiveTab(defaultTabs[newRole] || 'catalog')
+          }
+        }
+      } catch (err) {
+        console.warn('Ganti akun MetaMask dibatalkan:', err)
+      } finally {
+        setIsConnectingWallet(false)
+      }
+    } else {
+      handleConnectMetaMask()
     }
   }
 
@@ -333,6 +520,7 @@ export default function App() {
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
       if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+        await ensureCorrectNetwork()
         const browserProvider = new ethers.BrowserProvider(window.ethereum)
         const signer = await browserProvider.getSigner()
         const contract = new ethers.Contract(
@@ -374,9 +562,7 @@ export default function App() {
         throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
       }
       if (walletMode === 'metamask' || isContractRevertError(err)) {
-        throw new Error(
-          `Transaksi On-Chain Ditolak: ${err.shortMessage || err.reason || err.message}`
-        )
+        throw new Error(`Transaksi On-Chain Ditolak: ${extractWeb3ErrorMessage(err)}`)
       }
       console.warn('Fallback state used (local RPC offline):', err)
     }
@@ -466,6 +652,7 @@ export default function App() {
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
       if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+        await ensureCorrectNetwork()
         const browserProvider = new ethers.BrowserProvider(window.ethereum)
         const signer = await browserProvider.getSigner()
         const contract = new ethers.Contract(
@@ -505,9 +692,7 @@ export default function App() {
         throw new Error('Transaksi dibatalkan di MetaMask oleh pengguna.')
       }
       if (walletMode === 'metamask' || isContractRevertError(err)) {
-        throw new Error(
-          `Transaksi Revisi Katalog Ditolak: ${err.shortMessage || err.reason || err.message}`
-        )
+        throw new Error(`Transaksi Revisi Katalog Ditolak: ${extractWeb3ErrorMessage(err)}`)
       }
       console.warn('Fallback on-chain publish v2 ke simulasi state (local RPC offline):', err)
     }
@@ -553,15 +738,42 @@ export default function App() {
       throw new Error('Artefak ini sudah terdaftar di dompet Anda.')
     }
 
+    let claimTxHash = `0x${Array.from({ length: 64 }, () =>
+      Math.floor(Math.random() * 16).toString(16)
+    ).join('')}`
+
+    if (networkMode === 'localhost') {
+      try {
+        const provider = new ethers.JsonRpcProvider(NETWORK_CONFIGS.localhost.rpcUrl)
+        const contractRead = new ethers.Contract(
+          NETWORK_CONFIGS.localhost.contractAddress,
+          contractData.abi,
+          provider
+        )
+        const realOwner = await contractRead.ownerOf(Number(tokenId))
+        if (realOwner.toLowerCase() !== walletAddress.toLowerCase()) {
+          const ownerSigner = await provider.getSigner(realOwner)
+          const contractWrite = new ethers.Contract(
+            NETWORK_CONFIGS.localhost.contractAddress,
+            contractData.abi,
+            ownerSigner
+          )
+          const tx = await contractWrite.transferFrom(realOwner, walletAddress, Number(tokenId))
+          const receipt = await tx.wait()
+          claimTxHash = receipt.hash
+        }
+      } catch (err) {
+        console.warn('Klaim on-chain gagal atau node tidak merespons:', err)
+      }
+    }
+
     setEditions((prev) =>
       prev.map((ed) =>
         ed.tokenId === Number(tokenId)
           ? {
               ...ed,
               owner: walletAddress,
-              txHash: `0x${Array.from({ length: 64 }, () =>
-                Math.floor(Math.random() * 16).toString(16)
-              ).join('')}`,
+              txHash: claimTxHash,
             }
           : ed
       )
@@ -571,6 +783,7 @@ export default function App() {
       tokenId,
       name: target.name,
       newOwner: walletAddress,
+      txHash: claimTxHash,
     }
   }
 
@@ -603,6 +816,7 @@ export default function App() {
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
       if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+        await ensureCorrectNetwork()
         const browserProvider = new ethers.BrowserProvider(window.ethereum)
         const signer = await browserProvider.getSigner()
         const contract = new ethers.Contract(
@@ -643,7 +857,7 @@ export default function App() {
         )
       }
       if (walletMode === 'metamask') {
-        throw new Error(`Gagal transfer on-chain: ${err.shortMessage || err.reason || err.message}`)
+        throw new Error(`Gagal transfer on-chain: ${extractWeb3ErrorMessage(err)}`)
       }
     }
 
@@ -725,6 +939,7 @@ export default function App() {
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
       if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
+        await ensureCorrectNetwork()
         const browserProvider = new ethers.BrowserProvider(window.ethereum)
         const signer = await browserProvider.getSigner()
         const contract = new ethers.Contract(
@@ -751,7 +966,7 @@ export default function App() {
       }
       if (walletMode === 'metamask') {
         throw new Error(
-          `Gagal mengubah otorisasi kurator on-chain: ${err.shortMessage || err.reason || err.message}`
+          `Gagal mengubah otorisasi kurator on-chain: ${extractWeb3ErrorMessage(err)}`
         )
       }
     }
@@ -775,6 +990,8 @@ export default function App() {
         <LoginPortal
           onSelectRole={handleSelectRole}
           onConnectMetaMask={handleConnectMetaMask}
+          onSwitchMetaMaskAccount={handleSwitchMetaMaskAccount}
+          onDisconnectWallet={handleDisconnectWallet}
           onEnterGuest={handleEnterGuest}
           onSelectSandboxAccount={handleSelectSandboxAccount}
           walletAddress={walletAddress}
@@ -782,7 +999,7 @@ export default function App() {
           detectedRole={detectedRole}
           isConnectingWallet={isConnectingWallet}
           networkMode={networkMode}
-          onSwitchNetwork={setNetworkMode}
+          onSwitchNetwork={handleSwitchNetwork}
           editionsCount={editions.length}
           backendHealth={backendHealth}
         />
@@ -812,7 +1029,8 @@ export default function App() {
         walletAddress={walletAddress}
         walletMode={walletMode}
         isGuest={isGuest}
-        onConnectMetaMask={handleConnectMetaMask}
+        onConnectMetaMask={handleSwitchMetaMaskAccount}
+        onSwitchMetaMaskAccount={handleSwitchMetaMaskAccount}
         backendHealth={backendHealth}
         globalSearch={globalSearch}
         onGlobalSearchChange={handleSidebarSearch}
@@ -859,7 +1077,7 @@ export default function App() {
             activeTab={activeTab}
             onTabChange={setActiveTab}
             networkMode={networkMode}
-            onSwitchNetwork={setNetworkMode}
+            onSwitchNetwork={handleSwitchNetwork}
             curatorRegistry={curatorRegistry}
             onToggleCuratorAuth={handleToggleCuratorAuth}
             evaluationData={evaluationData}

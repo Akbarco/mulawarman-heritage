@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Search,
   ShieldCheck,
@@ -64,7 +64,19 @@ export function VisitorWorkspace({
       ed.owner &&
       ed.owner.toLowerCase() === walletAddress.toLowerCase()
   )
-  const [transferTokenId, setTransferTokenId] = useState(myEditions[0]?.tokenId || 1)
+  const [transferTokenId, setTransferTokenId] = useState(myEditions[0]?.tokenId || 0)
+  const isTransferIdValid = myEditions.some(
+    (ed) => Number(ed.tokenId) === Number(transferTokenId)
+  )
+  const activeTransferTokenId = isTransferIdValid
+    ? Number(transferTokenId)
+    : Number(myEditions[0]?.tokenId || 0)
+
+  useEffect(() => {
+    if (myEditions.length > 0 && !isTransferIdValid) {
+      setTransferTokenId(Number(myEditions[0].tokenId))
+    }
+  }, [myEditions, isTransferIdValid])
   const [recipientAddress, setRecipientAddress] = useState(
     '0x90F79bf6EB2c4f870365E785982E1f101E93b906'
   )
@@ -127,13 +139,14 @@ export function VisitorWorkspace({
 
   const handleExecuteTransfer = async (e) => {
     e.preventDefault()
+    if (!activeTransferTokenId) return
     setTransferring(true)
     setTransferFeedback(null)
     try {
-      const res = await onTransferEdition(Number(transferTokenId), recipientAddress.trim())
+      const res = await onTransferEdition(activeTransferTokenId, recipientAddress.trim())
       setTransferFeedback({
         type: 'success',
-        title: `Transfer Token #${transferTokenId} Berhasil`,
+        title: `Transfer Token #${activeTransferTokenId} Berhasil`,
         detail: `Kepemilikan sertifikat berpindah ke ${shortenHex(recipientAddress, 8, 6)}. TxHash: ${shortenHex(
           res?.txHash || '0x79f5fc4b...',
           10,
@@ -695,7 +708,10 @@ export function VisitorWorkspace({
                           variant="outline"
                           size="sm"
                           className="h-7 text-[11px] px-2.5"
-                          onClick={() => setTransferTokenId(ed.tokenId)}
+                          onClick={() => {
+                            setTransferTokenId(ed.tokenId)
+                            setTransferFeedback(null)
+                          }}
                         >
                           <ArrowRightLeft className="w-3 h-3 mr-1" />
                           Siapkan Transfer
@@ -738,8 +754,11 @@ export function VisitorWorkspace({
                     </label>
                     <select
                       id="transfer-token-select"
-                      value={transferTokenId}
-                      onChange={(e) => setTransferTokenId(Number(e.target.value))}
+                      value={activeTransferTokenId}
+                      onChange={(e) => {
+                        setTransferTokenId(Number(e.target.value))
+                        setTransferFeedback(null)
+                      }}
                       className="w-full rounded-xl bg-slate-50 dark:bg-[#2B2B2B] border border-slate-200 dark:border-[#3D3D3D] px-3 py-2 text-xs text-slate-900 dark:text-neutral-100 focus:outline-none focus:bg-white dark:focus:bg-[#222222] focus:border-indigo-400"
                     >
                       {myEditions.map((ed) => (
@@ -774,7 +793,7 @@ export function VisitorWorkspace({
                     <ArrowRightLeft className="w-3.5 h-3.5 mr-1" />
                     {transferring
                       ? 'Memproses di Blockchain...'
-                      : `Kirim Token #${transferTokenId} ke Penerima`}
+                      : `Kirim Token #${activeTransferTokenId} ke Penerima`}
                   </Button>
                 </form>
               )}

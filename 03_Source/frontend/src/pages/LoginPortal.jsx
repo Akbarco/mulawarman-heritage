@@ -24,6 +24,8 @@ import logoImg from '../assets/logo.jpg'
 export function LoginPortal({
   onSelectRole,
   onConnectMetaMask,
+  onSwitchMetaMaskAccount,
+  onDisconnectWallet,
   onEnterGuest,
   onSelectSandboxAccount,
   walletAddress,
@@ -205,12 +207,13 @@ export function LoginPortal({
                     </div>
                   </div>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    onClick={onConnectMetaMask}
-                    className="text-[11px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 shrink-0 h-7 px-2"
+                    onClick={onSwitchMetaMaskAccount || onConnectMetaMask}
+                    className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 border-indigo-200 dark:border-indigo-500/40 shrink-0 h-7 px-2.5 cursor-pointer"
+                    title="Buka pemilih akun MetaMask untuk berganti ke Kurator atau Kolektor"
                   >
-                    Ganti
+                    Ganti di MetaMask
                   </Button>
                 </div>
 
@@ -226,12 +229,70 @@ export function LoginPortal({
 
                 <Button
                   size="lg"
-                  className="w-full flex items-center justify-center gap-2 font-semibold shadow-md shadow-indigo-500/20"
+                  className="w-full flex items-center justify-center gap-2 font-semibold shadow-md shadow-indigo-500/20 cursor-pointer"
                   onClick={() => onSelectRole(detectedRole || 'visitor')}
                 >
                   Buka Ruang Kerja {activeRoleMeta.badge}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
+
+                {/* Pilihan Cepat Beralih ke Peran / Ruang Kerja Lain */}
+                <div className="pt-3 border-t border-indigo-100 dark:border-indigo-500/30 space-y-2">
+                  <div className="text-[11px] font-medium text-slate-600 dark:text-neutral-400">
+                    Atau langsung masuk sebagai peran lain:
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSelectRole('curator')}
+                      className={cn(
+                        "p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1",
+                        detectedRole === 'curator'
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                          : "bg-white dark:bg-[#1a1a1a] hover:bg-indigo-50/70 dark:hover:bg-[#252525] border-slate-200 dark:border-[#383838] text-slate-800 dark:text-neutral-200"
+                      )}
+                    >
+                      <UserCheck className="w-4 h-4" />
+                      <span className="text-xs font-semibold">Kurator</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectRole('visitor')}
+                      className={cn(
+                        "p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1",
+                        detectedRole === 'visitor'
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                          : "bg-white dark:bg-[#1a1a1a] hover:bg-indigo-50/70 dark:hover:bg-[#252525] border-slate-200 dark:border-[#383838] text-slate-800 dark:text-neutral-200"
+                      )}
+                    >
+                      <Eye className="w-4 h-4" />
+                      <span className="text-xs font-semibold">Pengunjung</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectRole('admin')}
+                      className={cn(
+                        "p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1",
+                        detectedRole === 'admin'
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                          : "bg-white dark:bg-[#1a1a1a] hover:bg-indigo-50/70 dark:hover:bg-[#252525] border-slate-200 dark:border-[#383838] text-slate-800 dark:text-neutral-200"
+                      )}
+                    >
+                      <SlidersHorizontal className="w-4 h-4" />
+                      <span className="text-xs font-semibold">Admin</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pt-1 text-center">
+                  <button
+                    type="button"
+                    onClick={onDisconnectWallet}
+                    className="text-[11px] text-slate-500 hover:text-rose-600 dark:text-neutral-400 dark:hover:text-rose-400 font-medium transition-colors cursor-pointer"
+                  >
+                    Putus MetaMask / Beralih ke Mode Sandbox
+                  </button>
+                </div>
               </div>
             ) : (
               /* KONDISI 2: METAMASK BELUM TERHUBUNG */
