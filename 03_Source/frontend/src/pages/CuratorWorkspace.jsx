@@ -15,6 +15,8 @@ import {
   ShieldCheck,
   Sparkles,
   Activity,
+  Copy,
+  Check,
 } from 'lucide-react'
 import { Card, CardTitle, CardDescription } from '../components/ui/card'
 import { Button } from '../components/ui/button'
@@ -110,6 +112,7 @@ export function CuratorWorkspace({
   // Step 3 IPFS & Mint State
   const [pinning, setPinning] = useState(false)
   const [pinnedBundle, setPinnedBundle] = useState(null)
+  const [copiedJson, setCopiedJson] = useState(false)
   const [minting, setMinting] = useState(false)
   const [mintReceipt, setMintReceipt] = useState(null)
   const [mintError, setMintError] = useState(null)
@@ -1217,13 +1220,13 @@ export function CuratorWorkspace({
                     <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#282828] border border-slate-200 dark:border-[#3B3B3B] space-y-1.5 text-[11px]">
                       <div>
                         <span className="text-slate-500 dark:text-neutral-400">Media CID:</span>{' '}
-                        <span className="text-slate-900 dark:text-neutral-100 font-semibold">
+                        <span className="text-slate-900 dark:text-neutral-100 font-semibold break-all">
                           {pinnedBundle.media_pin?.cid}
                         </span>
                       </div>
                       <div>
                         <span className="text-slate-500 dark:text-neutral-400">Metadata CID:</span>{' '}
-                        <span className="text-slate-900 dark:text-neutral-100 font-semibold">
+                        <span className="text-slate-900 dark:text-neutral-100 font-semibold break-all">
                           {pinnedBundle.metadata_pin?.cid}
                         </span>
                       </div>
@@ -1234,8 +1237,36 @@ export function CuratorWorkspace({
                         </span>
                       </div>
                     </div>
-                    <div className="p-3.5 rounded-xl bg-slate-900 dark:bg-[#161616] border border-slate-800 dark:border-[#323232] text-[11px] text-slate-200 dark:text-neutral-200 max-h-56 overflow-auto">
-                      <pre>{JSON.stringify(pinnedBundle.metadata_json, null, 2)}</pre>
+                    <div className="rounded-xl bg-slate-900 dark:bg-[#161616] border border-slate-800 dark:border-[#323232] overflow-hidden">
+                      <div className="px-3.5 py-2 border-b border-slate-800 dark:border-[#2a2a2a] flex items-center justify-between text-[11px] text-slate-400 dark:text-neutral-400 font-sans">
+                        <span>Pratinjau JSON Standar ERC-721:</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(JSON.stringify(pinnedBundle.metadata_json, null, 2))
+                            setCopiedJson(true)
+                            setTimeout(() => setCopiedJson(false), 2000)
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-400 hover:text-indigo-300 transition-colors cursor-pointer"
+                        >
+                          {copiedJson ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              <span className="text-emerald-400">Tersalin</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Salin JSON</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <div className="p-3.5 text-[11px] text-slate-200 dark:text-neutral-200 max-h-60 overflow-y-auto">
+                        <pre className="whitespace-pre-wrap break-all font-mono leading-relaxed select-text">
+                          {JSON.stringify(pinnedBundle.metadata_json, null, 2)}
+                        </pre>
+                      </div>
                     </div>
                   </div>
                 ) : (

@@ -11,6 +11,11 @@
     "type": "constructor"
   },
   {
+    "inputs": [],
+    "name": "CannotRevokeAdmin",
+    "type": "error"
+  },
+  {
     "inputs": [
       {
         "internalType": "string",

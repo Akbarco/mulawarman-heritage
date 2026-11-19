@@ -15,6 +15,7 @@ import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 contract MulawarmanArtifactNFT is ERC721 {
     error NotAdmin();
     error NotAuthorizedCurator();
+    error CannotRevokeAdmin();
     error InvalidRecipientAddress();
     error InvalidParameter(string field);
     error DuplicateArtifactCode(string artifactCode);
@@ -70,7 +71,7 @@ contract MulawarmanArtifactNFT is ERC721 {
     }
 
     modifier onlyCurator() {
-        if (!authorizedCurators[msg.sender]) {
+        if (!authorizedCurators[msg.sender] && msg.sender != admin) {
             revert NotAuthorizedCurator();
         }
         _;
@@ -93,6 +94,9 @@ contract MulawarmanArtifactNFT is ERC721 {
     function setCurator(address curator, bool status) external onlyAdmin {
         if (curator == address(0)) {
             revert InvalidRecipientAddress();
+        }
+        if (curator == admin && !status) {
+            revert CannotRevokeAdmin();
         }
         authorizedCurators[curator] = status;
         emit CuratorStatusUpdated(curator, status, msg.sender);

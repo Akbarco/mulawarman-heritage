@@ -102,9 +102,14 @@ export function AdminWorkspace({
   evaluationData,
   editions = [],
   walletAddress = '',
+  walletMode = 'simulation',
+  onSwitchAccount,
   onVerifyCid,
   onRunPrediction,
 }) {
+  const adminAddress = contractData.roles?.admin || '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266'
+  const isAdminWallet = !walletAddress || walletAddress.toLowerCase() === adminAddress.toLowerCase()
+
   const [newCuratorAddr, setNewCuratorAddr] = useState(
     '0x90F79bf6EB2c4f870365E785982E1f101E93b906'
   )
@@ -260,6 +265,12 @@ export function AdminWorkspace({
     e.preventDefault()
     setAuthFeedback(null)
     setAuthError(null)
+    if (walletMode === 'metamask' && !isAdminWallet) {
+      setAuthError(
+        `Aksi Ditolak: Dompet MetaMask aktif (${shortenHex(walletAddress, 6, 4)}) bukan Admin Kontrak (${shortenHex(adminAddress, 6, 4)}). Ganti akun MetaMask ke Akun #0 Hardhat untuk menjalankan setCurator on-chain.`
+      )
+      return
+    }
     if (!newCuratorAddr.startsWith('0x') || newCuratorAddr.length < 10) {
       setAuthError('Format alamat wallet Ethereum tidak valid.')
       return
@@ -277,6 +288,16 @@ export function AdminWorkspace({
   const handleToggleRow = async (item) => {
     setAuthFeedback(null)
     setAuthError(null)
+    if (item.address.toLowerCase() === adminAddress.toLowerCase()) {
+      setAuthError('Aksi Ditolak: Alamat Admin Utama Museum tidak dapat dicabut (CannotRevokeAdmin).')
+      return
+    }
+    if (walletMode === 'metamask' && !isAdminWallet) {
+      setAuthError(
+        `Aksi Ditolak: Dompet MetaMask aktif (${shortenHex(walletAddress, 6, 4)}) bukan Admin Kontrak (${shortenHex(adminAddress, 6, 4)}). Ganti akun MetaMask ke Admin untuk menjalankan setCurator on-chain.`
+      )
+      return
+    }
     try {
       const nextStatus = !item.authorized
       const res = await onToggleCuratorAuth(item.address, nextStatus, item.label)
@@ -427,6 +448,33 @@ export function AdminWorkspace({
               </CardDescription>
             </div>
 
+            {!isAdminWallet && walletMode === 'metamask' && (
+              <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="font-bold">
+                      Perhatian: Dompet MetaMask Aktif Bukan Admin Kontrak
+                    </p>
+                    <p className="text-[11px] leading-relaxed">
+                      Dompet yang terhubung ({shortenHex(walletAddress, 6, 4)}) tidak memiliki hak eksekusi <code className="font-mono bg-amber-100 dark:bg-amber-900/60 px-1 py-0.5 rounded">onlyAdmin</code> pada smart contract. Panggilan <code className="font-mono bg-amber-100 dark:bg-amber-900/60 px-1 py-0.5 rounded">setCurator</code> akan ditolak oleh EVM (revert <code className="font-mono">NotAdmin()</code>).
+                    </p>
+                    <div className="pt-1 text-[11px] space-y-1">
+                      <div>
+                        Ganti akun MetaMask ke <strong>Akun #0 Hardhat (Admin)</strong>:
+                      </div>
+                      <div className="font-mono text-[10px] select-all bg-white dark:bg-[#1a1a1a] border border-amber-300 dark:border-amber-800/80 px-2 py-1 rounded-md">
+                        Private Key: 0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+                      </div>
+                      <div className="text-[10px] text-amber-700 dark:text-amber-300">
+                        Alamat: {adminAddress}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <form onSubmit={handleAddOrAuthorize} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 text-xs items-end">
               <div className="sm:col-span-6 space-y-1">
                 <label
@@ -503,14 +551,26 @@ export function AdminWorkspace({
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant={item.authorized ? 'destructive-outline' : 'outline'}
-                        size="sm"
-                        className="h-7 px-2.5 text-[11px]"
-                        onClick={() => handleToggleRow(item)}
-                      >
-                        {item.authorized ? 'Cabut' : 'Beri Izin'}
-                      </Button>
+                      {item.address.toLowerCase() === adminAddress.toLowerCase() ? (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="h-7 px-2.5 text-[11px] opacity-75 cursor-not-allowed"
+                          disabled
+                          title="Akun Admin Utama (Deployer) tidak dapat dicabut hak kurasinya"
+                        >
+                          Admin Tetap
+                        </Button>
+                      ) : (
+                        <Button
+                          variant={item.authorized ? 'destructive-outline' : 'outline'}
+                          size="sm"
+                          className="h-7 px-2.5 text-[11px]"
+                          onClick={() => handleToggleRow(item)}
+                        >
+                          {item.authorized ? 'Cabut' : 'Beri Izin'}
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

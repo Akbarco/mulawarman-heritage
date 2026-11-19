@@ -517,6 +517,7 @@ export default function App() {
       )
     }
 
+    let isMintFallback = false
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
       if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
@@ -565,6 +566,7 @@ export default function App() {
         throw new Error(`Transaksi On-Chain Ditolak: ${extractWeb3ErrorMessage(err)}`)
       }
       console.warn('Fallback state used (local RPC offline):', err)
+      isMintFallback = true
     }
 
     const newEdition = {
@@ -588,7 +590,7 @@ export default function App() {
       txHash,
       gasUsed,
       aiConfidence: predictionResult.confidence,
-      status: 'Verified On-Chain',
+      status: isMintFallback ? 'Simulasi Lokal (Node Offline)' : 'Verified On-Chain',
     }
 
     setEditions((prev) => [newEdition, ...prev])
@@ -649,6 +651,7 @@ export default function App() {
       bundle.solidity_content_hash_bytes32 ||
       parentEdition.contentHash
 
+    let isPublishFallback = false
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
       if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
@@ -695,6 +698,7 @@ export default function App() {
         throw new Error(`Transaksi Revisi Katalog Ditolak: ${extractWeb3ErrorMessage(err)}`)
       }
       console.warn('Fallback on-chain publish v2 ke simulasi state (local RPC offline):', err)
+      isPublishFallback = true
     }
 
     const newVerEdition = {
@@ -718,7 +722,7 @@ export default function App() {
       txHash,
       gasUsed,
       aiConfidence: parentEdition.aiConfidence,
-      status: `Revised Catalog v${nextVersion}`,
+      status: isPublishFallback ? 'Simulasi Lokal (Node Offline)' : `Revised Catalog v${nextVersion}`,
     }
 
     setEditions((prev) => [newVerEdition, ...prev])
@@ -936,12 +940,19 @@ export default function App() {
 
   // Admin Toggle Curator Authorization
   const handleToggleCuratorAuth = async (address, status, label = 'Kurator Baru') => {
+    const adminAddress = contractData.roles?.admin || ROLE_ACCOUNTS.admin.address
     try {
       const activeNetwork = NETWORK_CONFIGS[networkMode] || NETWORK_CONFIGS.localhost
       if (walletMode === 'metamask' && typeof window !== 'undefined' && window.ethereum) {
         await ensureCorrectNetwork()
         const browserProvider = new ethers.BrowserProvider(window.ethereum)
         const signer = await browserProvider.getSigner()
+        const signerAddr = await signer.getAddress()
+        if (signerAddr.toLowerCase() !== adminAddress.toLowerCase()) {
+          throw new Error(
+            `Aksi Ditolak: Dompet MetaMask aktif (${shortenHex(signerAddr, 6, 4)}) bukan Admin Kontrak (${shortenHex(adminAddress, 6, 4)}). Smart contract menolak dengan NotAdmin(). Silakan ganti ke Akun #0 Hardhat.`
+          )
+        }
         const contract = new ethers.Contract(
           activeNetwork.contractAddress,
           contractData.abi,
@@ -964,11 +975,9 @@ export default function App() {
       if (err.code === 'ACTION_REJECTED' || err.message?.includes('rejected')) {
         throw new Error('Transaksi otorisasi kurator dibatalkan di MetaMask oleh pengguna.')
       }
-      if (walletMode === 'metamask') {
-        throw new Error(
-          `Gagal mengubah otorisasi kurator on-chain: ${extractWeb3ErrorMessage(err)}`
-        )
-      }
+      throw new Error(
+        `Gagal mengubah otorisasi kurator on-chain: ${extractWeb3ErrorMessage(err)}`
+      )
     }
 
     setCuratorRegistry((prev) => {
@@ -1083,6 +1092,8 @@ export default function App() {
             evaluationData={evaluationData}
             editions={editions}
             walletAddress={walletAddress}
+            walletMode={walletMode}
+            onSwitchAccount={handleSwitchMetaMaskAccount}
             onVerifyCid={handleVerifyCid}
             onRunPrediction={handleRunPrediction}
           />

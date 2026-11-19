@@ -41,7 +41,7 @@ describe("MulawarmanArtifactNFT (Tema P2: Museum Digital Terpadu)", function () 
     expect(await nftContract.authorizedCurators(visitor.address)).to.equal(false);
   });
 
-  it("Test 03: Harus menolak pengaturan kurator oleh akun non-admin atau alamat nol", async function () {
+  it("Test 03: Harus menolak pengaturan kurator oleh akun non-admin, alamat nol, atau pencabutan diri sendiri oleh admin", async function () {
     await expect(
       nftContract.connect(attacker).setCurator(attacker.address, true)
     ).to.be.revertedWithCustomError(nftContract, "NotAdmin");
@@ -49,6 +49,10 @@ describe("MulawarmanArtifactNFT (Tema P2: Museum Digital Terpadu)", function () 
     await expect(
       nftContract.connect(admin).setCurator(ethers.ZeroAddress, true)
     ).to.be.revertedWithCustomError(nftContract, "InvalidRecipientAddress");
+
+    await expect(
+      nftContract.connect(admin).setCurator(admin.address, false)
+    ).to.be.revertedWithCustomError(nftContract, "CannotRevokeAdmin");
   });
 
   it("Test 04: Penerbitan sah (mintArtifactEdition) oleh kurator resmi berhasil dan mencatat pemilik serta saldo", async function () {
