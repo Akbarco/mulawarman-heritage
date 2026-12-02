@@ -1,0 +1,51 @@
+{
+  "name": "Guci Porselen Biru-Putih Dinasti Ming (Tajau Naga) (Edisi Revisi v2)",
+  "description": "Revisi Katalog v2: Menambahkan hasil analisis metalurgi bilah dan nomor registrasi Tropenmuseum TMnr 518-38.",
+  "image": "ipfs://QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/KRM-001",
+  "artifact_code": "KRM-001",
+  "final_category": "keramik_kuno",
+  "creator": "Kurator Resmi (0x70997970C51812dc3A010C7d01b50e0d17dc79C8)",
+  "source_and_license": "CC-BY-SA 4.0 / Arsip Keramologika Museum Mulawarman",
+  "era_and_origin": "Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38), Kalimantan Timur",
+  "metadata_version": 2,
+  "parent_token_id": 2,
+  "media_cid": "QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv",
+  "media_raw_sha256": "40571674e525f4958667714ba5b35ea2d9b84e6b55bb26f884791fb28ae7d1a1",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "keramik_kuno",
+    "confidence": 0.998,
+    "was_corrected_by_curator": false,
+    "inference_report_cid": "QmThaf7B3Z5fgfRtL7C9BAej5hpxStvQVHWLfaEVRj3aff",
+    "inference_report_uri": "ipfs://QmThaf7B3Z5fgfRtL7C9BAej5hpxStvQVHWLfaEVRj3aff"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "KRM-001"
+    },
+    {
+      "trait_type": "Category",
+      "value": "keramik_kuno"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38), Kalimantan Timur"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v2"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "Kurator Resmi (0x70997970C51812dc3A010C7d01b50e0d17dc79C8)"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Arsip Keramologika Museum Mulawarman"
+    }
+  ],
+  "frozen_at": "2026-11-24 14:31:59"
+}
