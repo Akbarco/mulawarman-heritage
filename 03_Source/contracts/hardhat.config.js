@@ -20,6 +20,10 @@ module.exports = {
   networks: {
     hardhat: {
       chainId: 31337,
+      initialBaseFeePerGas: 0,
+      accounts: {
+        accountsBalance: "10000000000000000000000", // 10,000 ETH default saldo akun pengujian lokal Hardhat
+      },
     },
     localhost: {
       url: "http://127.0.0.1:8545",

@@ -1,5 +1,5 @@
 {
-  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "address": "0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1",
   "chainId": 31337,
   "networkName": "localhost",
   "roles": {
@@ -9,32 +9,32 @@
   },
   "gasObservations": {
     "mint_edition_1_MND001": {
-      "txHash": "0x45659dc19c79118773cf61bfc696972cfb8a8e8fb2a27d448da8e59979d9bf83",
-      "blockNumber": 2,
-      "gasUsed": "442493",
+      "txHash": "0x198ffd837c0a6230982080903e824c573c127f3decbbf759043d20f2c7504985",
+      "blockNumber": 29,
+      "gasUsed": "442670",
       "note": "Mint edisi perdana (inisialisasi storage mapping kode artefak & pemilik)"
     },
     "mint_edition_2_KRM001": {
-      "txHash": "0x352309a3a519d5ad5406c19af6a4ff97264f74aebdcfed9067f1db16a509f95d",
-      "blockNumber": 3,
-      "gasUsed": "408221",
+      "txHash": "0xadc38cb350b72cb4408058387baa74ca3394cf16bee40e7d10f4dd8f6d573f2d",
+      "blockNumber": 30,
+      "gasUsed": "408386",
       "note": "Mint edisi kedua (biaya warm storage counter _nextTokenId lebih rendah)"
     },
     "mint_edition_3_TPG001": {
-      "txHash": "0x5b15e64ea01ddae1764eaba486b4c51d355c4ee35a8c79cb6a55d886bda897d0",
-      "blockNumber": 4,
-      "gasUsed": "408269",
+      "txHash": "0x734b79ac64afbac4a41dc7b6ef386cc853d602ed620e73786b638832458dd071",
+      "blockNumber": 31,
+      "gasUsed": "408458",
       "note": "Mint edisi ketiga"
     },
     "publish_catalog_version_v2": {
-      "txHash": "0x9fef81e908aec8ec6e4a2d2a90a784008125860763ce6140c54d79e9a0f90273",
-      "blockNumber": 5,
-      "gasUsed": "394259",
+      "txHash": "0xc9040e075b8077c594dd818a3bc19b4a616ffb8725ab99606bce133fd4b73fa1",
+      "blockNumber": 32,
+      "gasUsed": "394855",
       "note": "Penerbitan versi katalog baru (v2) merujuk parentTokenId=1 tanpa menimpa versi 1"
     },
     "transfer_edition_token_1": {
-      "txHash": "0x79f5fc4bd4907fda9f6836afdbc728acf296905ac32568feddaac1054dafa12b",
-      "blockNumber": 6,
+      "txHash": "0xd15c1a1361c2afd40046dbab28aa7e13f0b746bba5f5986f890906ab8e53cfae",
+      "blockNumber": 33,
       "gasUsed": "59830",
       "note": "Transfer kepemilikan token ERC-721 standar tanpa menulis ulang string metadataURI"
     }
@@ -50,6 +50,11 @@
       ],
       "stateMutability": "nonpayable",
       "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "CannotRevokeAdmin",
+      "type": "error"
     },
     {
       "inputs": [
@@ -174,6 +179,22 @@
         }
       ],
       "name": "InvalidParameter",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "parentTokenId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "latestTokenId",
+          "type": "uint256"
+        }
+      ],
+      "name": "InvalidParentVersion",
       "type": "error"
     },
     {

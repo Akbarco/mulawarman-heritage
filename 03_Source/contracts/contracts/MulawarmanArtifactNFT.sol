@@ -15,10 +15,12 @@ import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 contract MulawarmanArtifactNFT is ERC721 {
     error NotAdmin();
     error NotAuthorizedCurator();
+    error CannotRevokeAdmin();
     error InvalidRecipientAddress();
     error InvalidParameter(string field);
     error DuplicateArtifactCode(string artifactCode);
     error NonExistentToken(uint256 tokenId);
+    error InvalidParentVersion(uint256 parentTokenId, uint256 latestTokenId);
 
     struct ArtifactEdition {
         uint256 tokenId;
@@ -69,7 +71,7 @@ contract MulawarmanArtifactNFT is ERC721 {
     }
 
     modifier onlyCurator() {
-        if (!authorizedCurators[msg.sender]) {
+        if (!authorizedCurators[msg.sender] && msg.sender != admin) {
             revert NotAuthorizedCurator();
         }
         _;
@@ -92,6 +94,9 @@ contract MulawarmanArtifactNFT is ERC721 {
     function setCurator(address curator, bool status) external onlyAdmin {
         if (curator == address(0)) {
             revert InvalidRecipientAddress();
+        }
+        if (curator == admin && !status) {
+            revert CannotRevokeAdmin();
         }
         authorizedCurators[curator] = status;
         emit CuratorStatusUpdated(curator, status, msg.sender);
@@ -129,8 +134,6 @@ contract MulawarmanArtifactNFT is ERC721 {
         _nextTokenId += 1;
         uint256 newTokenId = _nextTokenId;
 
-        _safeMint(recipient, newTokenId);
-
         _editions[newTokenId] = ArtifactEdition({
             tokenId: newTokenId,
             artifactCode: artifactCode,
@@ -145,6 +148,8 @@ contract MulawarmanArtifactNFT is ERC721 {
 
         initialTokenByArtifactCode[artifactCode] = newTokenId;
         latestTokenByArtifactCode[artifactCode] = newTokenId;
+
+        _safeMint(recipient, newTokenId);
 
         emit ArtifactEditionMinted(
             newTokenId,
@@ -184,12 +189,14 @@ contract MulawarmanArtifactNFT is ERC721 {
         }
 
         ArtifactEdition storage parentEdition = _editions[parentTokenId];
+        uint256 currentLatest = latestTokenByArtifactCode[parentEdition.artifactCode];
+        if (currentLatest != parentTokenId) {
+            revert InvalidParentVersion(parentTokenId, currentLatest);
+        }
         uint256 nextVersion = parentEdition.version + 1;
 
         _nextTokenId += 1;
         uint256 newTokenId = _nextTokenId;
-
-        _safeMint(recipient, newTokenId);
 
         _editions[newTokenId] = ArtifactEdition({
             tokenId: newTokenId,
@@ -204,6 +211,8 @@ contract MulawarmanArtifactNFT is ERC721 {
         });
 
         latestTokenByArtifactCode[parentEdition.artifactCode] = newTokenId;
+
+        _safeMint(recipient, newTokenId);
 
         emit CatalogVersionPublished(
             newTokenId,

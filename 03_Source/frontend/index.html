@@ -3,9 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MulawarmanHeritage — DApp Museum Digital Terpadu (AI & Blockchain)</title>
+    <link rel="icon" type="image/jpeg" href="/logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>MulawarmanHeritage — DApp Museum Digital Terpadu (AI &amp; Blockchain)</title>
+    <script>
+      try {
+        if (localStorage.getItem('mulawarman-ui-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {}
+    </script>
   </head>
-  <body class="bg-stone-950 text-stone-100 antialiased">
+  <body class="bg-[#F8FAFC] dark:bg-[#181818] text-slate-900 dark:text-neutral-100 antialiased transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

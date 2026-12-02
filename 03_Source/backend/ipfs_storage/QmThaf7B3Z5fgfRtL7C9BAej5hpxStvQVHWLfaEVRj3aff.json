@@ -1,0 +1,15 @@
+{
+  "schema": "MulawarmanHeritage.AIInferenceReport.v1",
+  "artifact_code": "KRM-001",
+  "timestamp": "2026-11-24 14:31:59",
+  "model_name": "MobileNetV2 (Fine-Tuned)",
+  "model_version": "1.0.0-mulawarman",
+  "predicted_category": "keramik_kuno",
+  "confidence": 0.998,
+  "baseline_svm_prediction": "keramik_kuno",
+  "curator_reviewed": true,
+  "curator_corrected": false,
+  "final_approved_category": "keramik_kuno",
+  "media_cid": "QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv",
+  "media_raw_sha256": "40571674e525f4958667714ba5b35ea2d9b84e6b55bb26f884791fb28ae7d1a1"
+}

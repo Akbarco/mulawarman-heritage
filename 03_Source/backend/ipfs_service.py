@@ -2,6 +2,7 @@ import os
 import json
 import time
 import hashlib
+import threading
 from typing import Dict, Any, Optional, Tuple
 import requests
 
@@ -50,23 +51,29 @@ class HybridIPFSService:
     - Mendukung pemeriksaan integritas berkas (membandingkan hash berkas terhadap catatan metadata).
     """
 
-    def __init__(self, base_gateway_url: str = "http://127.0.0.1:8000/ipfs"):
-        os.makedirs(IPFS_STORAGE_DIR, exist_ok=True)
+    def __init__(self, base_gateway_url: str = "http://127.0.0.1:8000/ipfs", storage_dir: Optional[str] = None):
+        self.storage_dir = storage_dir or IPFS_STORAGE_DIR
+        self.index_path = os.path.join(self.storage_dir, "pin_registry.json")
+        os.makedirs(self.storage_dir, exist_ok=True)
         self.base_gateway_url = base_gateway_url.rstrip("/")
+        self._lock = threading.Lock()
         self.registry: Dict[str, Dict[str, Any]] = self._load_registry()
 
     def _load_registry(self) -> Dict[str, Dict[str, Any]]:
-        if os.path.exists(IPFS_INDEX_PATH):
+        if os.path.exists(self.index_path):
             try:
-                with open(IPFS_INDEX_PATH, "r", encoding="utf-8") as f:
+                with open(self.index_path, "r", encoding="utf-8") as f:
                     return json.load(f)
             except Exception:
                 return {}
         return {}
 
     def _save_registry(self):
-        with open(IPFS_INDEX_PATH, "w", encoding="utf-8") as f:
-            json.dump(self.registry, f, indent=2, ensure_ascii=False)
+        with self._lock:
+            tmp_path = f"{self.index_path}.tmp"
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(self.registry, f, indent=2, ensure_ascii=False)
+            os.replace(tmp_path, self.index_path)
 
     def _try_pinata_upload(self, content: bytes, filename: str, mime_type: str) -> Optional[str]:
         pinata_jwt = os.getenv("PINATA_JWT", "").strip()
@@ -90,14 +97,18 @@ class HybridIPFSService:
         mime_type: str = "application/octet-stream",
         pin_note: str = "Curatorial Pin"
     ) -> Dict[str, Any]:
+        safe_filename = os.path.basename(filename or "artifact.bin")
         cid_local, raw_sha256 = compute_cidv0_from_bytes(content)
-        pinata_cid = self._try_pinata_upload(content, filename, mime_type)
+        pinata_cid = self._try_pinata_upload(content, safe_filename, mime_type)
         cid = pinata_cid or cid_local
         pin_strategy = "Pinata Cloud + Local Pinning Node" if pinata_cid else "Local Content-Addressable IPFS Node"
 
-        ext = os.path.splitext(filename)[1] or (".json" if "json" in mime_type else ".bin")
+        raw_ext = os.path.splitext(safe_filename)[1].lower()
+        allowed_exts = {".jpg", ".jpeg", ".png", ".json", ".bin"}
+        default_ext = ".json" if "json" in mime_type else (".jpg" if "image" in mime_type else ".bin")
+        ext = raw_ext if raw_ext in allowed_exts else default_ext
         stored_fname = f"{cid}{ext}"
-        stored_path = os.path.join(IPFS_STORAGE_DIR, stored_fname)
+        stored_path = os.path.join(self.storage_dir, stored_fname)
 
         with open(stored_path, "wb") as f:
             f.write(content)
@@ -106,7 +117,7 @@ class HybridIPFSService:
             "cid": cid,
             "ipfs_uri": f"ipfs://{cid}",
             "gateway_url": f"{self.base_gateway_url}/{cid}",
-            "filename": filename,
+            "filename": safe_filename,
             "stored_filename": stored_fname,
             "mime_type": mime_type,
             "size_bytes": len(content),
@@ -122,7 +133,7 @@ class HybridIPFSService:
 
     def pin_curated_artifact_bundle(
         self,
-        image_bytes: bytes,
+        image_bytes: Optional[bytes],
         image_filename: str,
         artifact_code: str,
         name: str,
@@ -133,21 +144,27 @@ class HybridIPFSService:
         era_and_origin: str,
         ai_inference_data: Dict[str, Any],
         metadata_version: int = 1,
-        parent_token_id: int = 0
+        parent_token_id: int = 0,
+        existing_media_cid: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Membekukan paket lengkap artefak museum ke IPFS sesuai spesifikasi Halaman 6 & 19:
-        1. Berkas media foto artefak -> menghasilkan Media CID & Raw SHA-256.
+        1. Berkas media foto artefak -> menghasilkan Media CID & Raw SHA-256 (atau merujuk media_cid versi sebelumnya).
         2. Laporan inferensi AI off-chain -> menghasilkan Inference Report CID.
         3. Berkas Metadata JSON Edisi (ERC-721 standard + ekstensi kuratorial P2) -> menghasilkan Metadata CID.
         """
-        # 1. Pin berkas foto
-        media_pin = self.pin_bytes(
-            image_bytes,
-            filename=image_filename,
-            mime_type="image/jpeg",
-            pin_note=f"Media foto koleksi {artifact_code}"
-        )
+        # 1. Pin berkas foto atau gunakan media_cid versi sebelumnya bila revisi v2+
+        if existing_media_cid and existing_media_cid in self.registry:
+            media_pin = self.registry[existing_media_cid]
+        elif image_bytes:
+            media_pin = self.pin_bytes(
+                image_bytes,
+                filename=image_filename,
+                mime_type="image/jpeg",
+                pin_note=f"Media foto koleksi {artifact_code}"
+            )
+        else:
+            raise ValueError("Berkas foto atau existing_media_cid yang valid diperlukan untuk pinning IPFS.")
 
         # 2. Pin laporan inferensi AI off-chain
         inference_report = {
@@ -215,6 +232,7 @@ class HybridIPFSService:
             pin_note=f"Metadata final kuratorial {artifact_code} v{metadata_version}"
         )
 
+        solidity_hash = f"0x{media_pin['raw_file_sha256']}"
         return {
             "artifact_code": artifact_code,
             "metadata_version": metadata_version,
@@ -223,7 +241,8 @@ class HybridIPFSService:
             "metadata_pin": meta_pin,
             "metadata_json": metadata_payload,
             "token_uri": meta_pin["ipfs_uri"],
-            "content_hash": f"0x{media_pin['raw_file_sha256']}"
+            "content_hash": solidity_hash,
+            "solidity_content_hash_bytes32": solidity_hash
         }
 
     def get_pinned_item(self, cid: str) -> Optional[Tuple[str, str, Dict[str, Any]]]:
@@ -232,7 +251,7 @@ class HybridIPFSService:
             return None
         if not rec.get("pinned", True):
             return None
-        fpath = os.path.join(IPFS_STORAGE_DIR, rec["stored_filename"])
+        fpath = os.path.join(self.storage_dir, rec["stored_filename"])
         if not os.path.exists(fpath):
             return None
         return fpath, rec["mime_type"], rec
@@ -251,7 +270,7 @@ class HybridIPFSService:
                 "reason": "CID tidak ditemukan pada registri pinning IPFS."
             }
 
-        fpath = os.path.join(IPFS_STORAGE_DIR, rec["stored_filename"])
+        fpath = os.path.join(self.storage_dir, rec["stored_filename"])
         if not rec.get("pinned", True) or not os.path.exists(fpath):
             return {
                 "cid": cid,

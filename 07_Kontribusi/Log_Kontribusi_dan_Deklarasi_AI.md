@@ -1,7 +1,6 @@
-# Log Kontribusi Tim & Deklarasi Penggunaan Alat Bantu AI Generatif
+# Log Kontribusi Individual, Log Pengujian Terpadu & Deklarasi Penggunaan AI (Form 14C)
 
-**Proyek:** MulawarmanHeritage — Tema P2: Museum Digital Terpadu  
-**Program Studi:** D4 Teknik Informatika Multimedia — Politeknik Negeri Samarinda  
+Dokumen ini memenuhi ketentuan **Bagian 12 (`07_Kontribusi/`)** dan **Lampiran C / Form 14C (Halaman 28)** pada *Panduan Proyek Terpadu AI & Blockchain*.
 
 ---
 

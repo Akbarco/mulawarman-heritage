@@ -1,0 +1,179 @@
+========================================================================
+NASKAH PRESENTASI 4 ORANG (SLIDE 1 - SLIDE 8)
+PROYEK TERPADU AI & BLOCKCHAIN: MULAWARMANHERITAGE
+========================================================================
+
+PEMBAGIAN SLIDE:
+- Muhammad Akbar      : Slide 1, 2, 3, 7 (API/Integrasi/Usability), 8
+- Anugrah Wicaksono   : Slide 4 (Dataset & AI Vision)
+- Muhammad Nur Arifin : Slide 5 (Basis Data & RAG Dialog)
+- Amdy Nurdianyah     : Slide 6, 7 (Unit Test Smart Contract & Gas)
+
+------------------------------------------------------------------------
+SLIDE 1 - JUDUL & PERKENALAN (Muhammad Akbar)
+------------------------------------------------------------------------
+"Assalamu'alaikum warahmatullahi wabarakatuh, selamat pagi/siang Bapak dosen.
+Kami dari kelompok MulawarmanHeritage akan mempresentasikan proyek terpadu AI
+dan Blockchain berjudul MulawarmanHeritage: Sistem Museum Digital Terpadu
+berbasis AI Vision, Pemandu Dialog RAG, dan Sertifikasi NFT ERC-721.
+
+Tim kami terdiri dari saya Muhammad Akbar di Frontend Web3, Muhammad Nur Arifin
+di Basis Data & RAG, Anugrah Wicaksono di Dataset & AI Vision, serta Amdy
+Nurdianyah di Blockchain & IPFS."
+
+------------------------------------------------------------------------
+SLIDE 2 - LATAR BELAKANG & SOLUSI (Muhammad Akbar)
+------------------------------------------------------------------------
+"Proyek ini berangkat dari tiga masalah utama museum daerah:
+1. Katalogisasi ribuan artefak secara manual masih sangat lambat.
+2. Minimnya akses edukasi sejarah yang interaktif bagi pengunjung.
+3. Arsip digital rentan dimanipulasi atau disengketakan keasliannya.
+
+Solusi kami menggabungkan tiga teknologi:
+1. AI Vision + Human-in-the-Loop untuk mempercepat klasifikasi dengan
+   pengawasan kurator.
+2. Pemandu RAG Virtual sebagai chatbot edukasi.
+3. Sertifikasi NFT ERC-721 dengan sidik jari SHA-256 untuk menjamin keaslian
+   koleksi."
+
+------------------------------------------------------------------------
+SLIDE 3 - ARSITEKTUR & 3 PERAN PENGGUNA (Muhammad Akbar)
+------------------------------------------------------------------------
+"Sistem kami terdiri dari tiga lapisan:
+- Frontend Web3 DApp menggunakan React, Vite, Tailwind, dan Ethers.js v6.
+- Backend API menggunakan FastAPI Python untuk inferensi AI, RAG, dan gateway
+  IPFS.
+- Blockchain Layer menggunakan Solidity 0.8.24 di Hardhat Local dan siap ke
+  Sepolia Testnet.
+
+Di dalamnya ada tiga peran pengguna:
+- Pengunjung/Kolektor: menjelajah galeri, bertanya ke chatbot, klaim NFT, dan
+  cek integritas hash.
+- Kurator Museum: menjalankan wizard katalogisasi 3 langkah, override anomali
+  AI, dan revisi versi katalog (v1 -> v2).
+- Admin Museum: mengatur otorisasi dompet kurator dan memantau matriks konfusi
+  3x3."
+
+------------------------------------------------------------------------
+SLIDE 4 - KLASIFIKASI ARTEFAK AI VISION (Anugrah Wicaksono)
+------------------------------------------------------------------------
+"Masuk ke bagian AI Vision. Kami mengkurasi 198 citra artefak dalam tiga kelas:
+Senjata Tradisional, Keramik Kuno, dan Topeng Tradisional. Data dibagi secara
+stratified dan bebas kebocoran menjadi 137 data latih, 30 validasi, dan 33 data
+uji (11 sampel seimbang per kelas).
+
+Pada pengujian 33 sampel, model MobileNetV2 Fine-Tuned kami mencapai akurasi
+100% dan Macro-F1 1,0000 dengan kecepatan rata-rata 10,16 milidetik per citra.
+Hasil ini jauh mengungguli baseline klasik SVM RBF di 81,82% dan KNN di 63,64%.
+
+Untuk menjaga akurasi di dunia nyata, kami memasang Confidence Gate di bawah
+65%. Jika gambar anomali atau di luar koleksi museum, sistem otomatis
+menahannya agar diverifikasi manual oleh kurator (Human-in-the-Loop)."
+
+------------------------------------------------------------------------
+SLIDE 5 - PEMANDU DIALOG VIRTUAL / RAG (Muhammad Nur Arifin)
+------------------------------------------------------------------------
+"Selanjutnya bagian Pemandu Dialog Virtual berbasis RAG (Retrieval-Augmented
+Generation). Chatbot mengambil fakta sejarah terverifikasi dari basis
+pengetahuan catalog_facts.json menggunakan pencarian vektor TF-IDF dan Cosine
+Similarity.
+
+Keunggulannya ada tiga:
+1. Mendukung memori multi-turn hingga 5 giliran percakapan.
+2. Memiliki sinkronisasi dinamis sehingga artefak baru yang baru di-mint
+   otomatis dikenali chatbot.
+3. Dilengkapi guardrail keamanan.
+
+Hasil pengujiannya 10 dari 10 skenario lulus 100%, meliputi 4 skenario faktual,
+2 multi-turn, 2 penolakan pertanyaan luar domain, dan 2 skenario keamanan yang
+berhasil memblokir prompt injection."
+
+------------------------------------------------------------------------
+SLIDE 6 - SMART CONTRACT ERC-721, IPFS & SILSILAH VERSI (Amdy Nurdianyah)
+------------------------------------------------------------------------
+"Masuk ke bagian Blockchain dan IPFS. Agar efisien biaya gas, kami menerapkan
+Strategi Penyimpanan Hibrida:
+- Off-Chain (IPFS): menyimpan berkas besar seperti foto asli (media_cid), log
+  inferensi AI (inference_cid), dan metadata JSON (metadata_cid).
+- On-Chain (Blockchain): smart contract hanya menyimpan alamat token, tokenURI
+  IPFS, dan hash SHA-256 untuk mendeteksi manipulasi file hingga 1-byte.
+
+Karena data blockchain bersifat immutable atau tidak bisa ditimpa, jika kurator
+perlu merevisi informasi sejarah, kami menyediakan fungsi
+publishNewCatalogVersion. Fungsi ini mencetak token versi baru (v2) yang
+merujuk ke parentTokenId (v1), sehingga riwayat revisi tercatat transparan dan
+bisa diaudit publik."
+
+------------------------------------------------------------------------
+SLIDE 7 - HASIL PENGUJIAN, GAS & USABILITY (Amdy & Akbar)
+------------------------------------------------------------------------
+[Amdy Nurdianyah - Smart Contract & Gas]
+"Dari sisi pengujian blockchain, 15 dari 15 unit test smart contract lulus 100%
+dengan cakupan kode 100% Statements dan Lines Coverage. Untuk biaya gas
+aktualnya: deploy kontrak sekitar 2.075.348 gas, minting edisi perdana sekitar
+408.432 gas, dan transfer NFT hanya sekitar 59.830 gas."
+
+[Muhammad Akbar - API, Integrasi & Usability]
+"Sementara untuk sisi sistem lainnya, pengujian Backend API dengan pytest lulus
+8 dari 8 endpoint, pengujian lintas mata kuliah lulus 6 dari 6 skenario
+integrasi termasuk uji file rusak dan penolakan non-kurator, serta pengujian
+Usability mendapat skor kepuasan 94,1 dengan tingkat keberhasilan tugas 100%."
+
+------------------------------------------------------------------------
+SLIDE 8 - KESIMPULAN & MASA DEPAN (Muhammad Akbar)
+------------------------------------------------------------------------
+"Kesimpulannya, MulawarmanHeritage berhasil mengintegrasikan AI Vision, RAG,
+dan Blockchain ERC-721 + IPFS dalam satu ekosistem museum digital yang aman dan
+teruji.
+
+Untuk pengembangan selanjutnya, kami merencanakan migrasi ke jaringan Layer-2
+seperti Polygon atau Arbitrum agar biaya gas jauh lebih murah, serta
+pengembangan klasifikasi 3D berbasis fotogrametri artefak fisik.
+
+Sekian presentasi dari kelompok kami, selanjutnya kami siap masuk ke sesi demo
+aplikasi dan tanya jawab. Terima kasih."
+
+
+========================================================================
+CONTEKAN TANYA JAWAB DOSEN - BAGIAN BLOCKCHAIN (Amdy Nurdianyah)
+========================================================================
+
+1. Kenapa pakai Blockchain, kenapa tidak database biasa (MySQL/PostgreSQL)?
+   -> Di database biasa admin bisa mengubah/menghapus data tanpa jejak. Di
+      blockchain, sertifikat & riwayat kurasi bersifat immutable (tidak bisa
+      diubah), transparan untuk audit publik, dan pengunjung memegang
+      kepemilikan aset digital langsung di dompet Web3 mereka.
+
+2. Kenapa pilih ERC-721, bukan ERC-20 atau ERC-1155?
+   -> Setiap artefak museum unik dan tidak bisa ditukar setara (non-fungible).
+      ERC-20 untuk token fungibel (seperti uang), sedangkan ERC-721 ideal untuk
+      sertifikat unik per artefak dengan tokenURI dan hash individual.
+
+3. Kenapa pakai Hybrid Storage (IPFS + On-Chain)?
+   -> Menyimpan file besar langsung di EVM storage sangat mahal (~20.000 gas
+      per 32 byte SSTORE). Maka foto & JSON disimpan Off-Chain di IPFS,
+      sedangkan On-Chain hanya menyimpan pointer tokenURI dan hash SHA-256.
+
+4. Bagaimana deteksi manipulasi hingga 1-byte bekerja?
+   -> Hash SHA-256 dari gambar asli dicatat on-chain saat minting. Karena sifat
+      avalanche effect SHA-256, perubahan 1 byte saja pada file di IPFS akan
+      mengubah total hasil hash barunya sehingga langsung terdeteksi tidak
+      cocok dengan hash di smart contract.
+
+5. Bagaimana revisi data jika blockchain immutable?
+   -> Tidak ada fungsi untuk menimpa metadata lama. Kurator memanggil
+      publishNewCatalogVersion(parentTokenId, ...) untuk mencetak token versi
+      baru (v2) yang menautkan parentTokenId (v1). Kontrak menolak jika
+      parentTokenId bukan versi terbaru (InvalidParentVersion).
+
+6. Bagaimana keamanan & kontrol akses smart contract?
+   -> Memakai Role-Based Access Control: onlyAdmin (atur kurator via
+      setCurator) dan onlyCurator (mintArtifactEdition &
+      publishNewCatalogVersion). Akun ilegal langsung di-revert dengan custom
+      error NotAuthorizedCurator(). Kode artefak ganda juga ditolak dengan
+      DuplicateArtifactCode().
+
+7. Kenapa rencana pengembangan ke Layer-2 (Polygon / Arbitrum)?
+   -> Biaya gas Ethereum Layer-1 mahal dan fluktuatif. Layer-2 memangkas biaya
+      gas hingga >95% dan mempercepat konfirmasi transaksi untuk skala
+      produksi museum.

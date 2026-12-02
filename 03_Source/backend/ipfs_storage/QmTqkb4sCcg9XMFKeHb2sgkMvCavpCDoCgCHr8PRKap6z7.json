@@ -1,0 +1,51 @@
+{
+  "name": "Guci Porselen Biru-Putih Dinasti Ming (Tajau Naga) (Edisi Revisi v2)",
+  "description": "Revisi Katalog v2: Menambahkan hasil analisis metalurgi bilah dan nomor registrasi Tropenmuseum TMnr 518-38.",
+  "image": "ipfs://QmXNaei6DB7sLZKoXzcvNkdQhQmcS3nSFMoXeSrJ3FaxJY",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/QmXNaei6DB7sLZKoXzcvNkdQhQmcS3nSFMoXeSrJ3FaxJY",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/KRM-002",
+  "artifact_code": "KRM-002",
+  "final_category": "keramik_kuno",
+  "creator": "Kurator Resmi (0x70997970C51812dc3A010C7d01b50e0d17dc79C8)",
+  "source_and_license": "CC-BY-SA 4.0 / Arsip Keramologika Museum & Koleksi GLAM Internasional",
+  "era_and_origin": "Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38), Kalimantan Timur",
+  "metadata_version": 2,
+  "parent_token_id": 5,
+  "media_cid": "QmXNaei6DB7sLZKoXzcvNkdQhQmcS3nSFMoXeSrJ3FaxJY",
+  "media_raw_sha256": "3f5ec9244af69921499de294d4049665a937434108afa8f55aba256bcf352a37",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "keramik_kuno",
+    "confidence": 1.0,
+    "was_corrected_by_curator": false,
+    "inference_report_cid": "QmXmgUXb4ZGstbsGbDBijMM9R9Kcq9NRUFdwn28QQpBMdf",
+    "inference_report_uri": "ipfs://QmXmgUXb4ZGstbsGbDBijMM9R9Kcq9NRUFdwn28QQpBMdf"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "KRM-002"
+    },
+    {
+      "trait_type": "Category",
+      "value": "keramik_kuno"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Abad ke-19 (c. 1880, Terverifikasi TMnr 518-38), Kalimantan Timur"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v2"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "Kurator Resmi (0x70997970C51812dc3A010C7d01b50e0d17dc79C8)"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Arsip Keramologika Museum & Koleksi GLAM Internasional"
+    }
+  ],
+  "frozen_at": "2026-11-10 14:17:30"
+}

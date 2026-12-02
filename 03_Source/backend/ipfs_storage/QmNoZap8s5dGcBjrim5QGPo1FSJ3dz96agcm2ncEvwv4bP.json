@@ -1,0 +1,51 @@
+{
+  "name": "Guci Porselen Biru-Putih Dinasti Ming (Tajau Naga)",
+  "description": "Guci porselen berglasir biru kobalt di bawah glasir bening dengan lukisan motif naga awan dan bunga teratai. Digunakan sebagai benda pusaka kerajaan dan adat di lembah Mahakam.",
+  "image": "ipfs://QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/KRM-002",
+  "artifact_code": "KRM-002",
+  "final_category": "keramik_kuno",
+  "creator": "Kurator Museum Mulawarman (0x7099...79c8)",
+  "source_and_license": "CC-BY-SA 4.0 / Arsip Keramologika Museum & Koleksi GLAM Internasional",
+  "era_and_origin": "Abad ke-16 – 17 (Dinasti Ming) — Jingdezhen, Tiongkok (Koleksi Keramologika Kutai)",
+  "metadata_version": 1,
+  "parent_token_id": 0,
+  "media_cid": "QmaxH8rXdCudLFu3sZixai3h8wfieKFqcVxN8unUKLnaKv",
+  "media_raw_sha256": "40571674e525f4958667714ba5b35ea2d9b84e6b55bb26f884791fb28ae7d1a1",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "keramik_kuno",
+    "confidence": 0.9999,
+    "was_corrected_by_curator": false,
+    "inference_report_cid": "QmVGVSEhxkZKevxnZ9bUHiviDrZUerHenFb4kEMXvTcpQy",
+    "inference_report_uri": "ipfs://QmVGVSEhxkZKevxnZ9bUHiviDrZUerHenFb4kEMXvTcpQy"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "KRM-002"
+    },
+    {
+      "trait_type": "Category",
+      "value": "keramik_kuno"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Abad ke-16 – 17 (Dinasti Ming) — Jingdezhen, Tiongkok (Koleksi Keramologika Kutai)"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v1"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "Kurator Museum Mulawarman (0x7099...79c8)"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Arsip Keramologika Museum & Koleksi GLAM Internasional"
+    }
+  ],
+  "frozen_at": "2026-11-08 21:03:43"
+}

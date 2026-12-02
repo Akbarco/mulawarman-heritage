@@ -1,0 +1,51 @@
+{
+  "name": "Guci Porselen Biru-Putih Dinasti Ming (Tajau Naga)",
+  "description": "Guci porselen berglasir biru kobalt di bawah glasir bening dengan lukisan motif naga awan dan bunga teratai. Digunakan sebagai benda pusaka kerajaan dan adat di lembah Mahakam.",
+  "image": "ipfs://QmcJH1KrDg2pkGeAsDth8TxzaBzLo4msipQbjFtprVnZQw",
+  "image_gateway_url": "http://127.0.0.1:8000/ipfs/QmcJH1KrDg2pkGeAsDth8TxzaBzLo4msipQbjFtprVnZQw",
+  "external_url": "https://mulawarmanheritage.polnes.ac.id/collection/KRM-002",
+  "artifact_code": "KRM-002",
+  "final_category": "keramik_kuno",
+  "creator": "Kurator Museum Mulawarman (0x7099...79c8)",
+  "source_and_license": "CC-BY-SA 4.0 / Arsip Keramologika Museum & Koleksi GLAM Internasional",
+  "era_and_origin": "Abad ke-16 – 17 (Dinasti Ming), Jingdezhen, Tiongkok (Koleksi Keramologika Kutai)",
+  "metadata_version": 1,
+  "parent_token_id": 0,
+  "media_cid": "QmcJH1KrDg2pkGeAsDth8TxzaBzLo4msipQbjFtprVnZQw",
+  "media_raw_sha256": "6ef077e7b351725041e8df247939833d0a9448098519ffbc3a5dd0629fbe1aa9",
+  "ai_assistance": {
+    "status": "Curator Reviewed & Approved (Human-in-the-Loop)",
+    "predicted_category": "keramik_kuno",
+    "confidence": 1.0,
+    "was_corrected_by_curator": false,
+    "inference_report_cid": "QmZurVxbyp692FB1i8MLXTx3rb3noV48t45q3XYF6wUXEH",
+    "inference_report_uri": "ipfs://QmZurVxbyp692FB1i8MLXTx3rb3noV48t45q3XYF6wUXEH"
+  },
+  "attributes": [
+    {
+      "trait_type": "Artifact Code",
+      "value": "KRM-002"
+    },
+    {
+      "trait_type": "Category",
+      "value": "keramik_kuno"
+    },
+    {
+      "trait_type": "Era & Origin",
+      "value": "Abad ke-16 – 17 (Dinasti Ming), Jingdezhen, Tiongkok (Koleksi Keramologika Kutai)"
+    },
+    {
+      "trait_type": "Catalog Version",
+      "value": "v1"
+    },
+    {
+      "trait_type": "Curator Publisher",
+      "value": "Kurator Museum Mulawarman (0x7099...79c8)"
+    },
+    {
+      "trait_type": "License",
+      "value": "CC-BY-SA 4.0 / Arsip Keramologika Museum & Koleksi GLAM Internasional"
+    }
+  ],
+  "frozen_at": "2026-11-11 22:38:33"
+}
